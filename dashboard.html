@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt"><head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>PITSTOP — Dashboard</title>
+  <meta name="description" content="Oficina de motos em Odivelas. Revisões, travões, pneus e manutenção completa — rápida, justa e transparente. PITSTOP Fast Service."/>
+  <meta name="keywords" content="oficina motos odivelas, pitstop, revisão moto, travões, pneus, mecânica motos lisboa"/>
+  <meta property="og:title" content="PITSTOP Fast Service — Oficina de Motos em Odivelas"/>
+  <meta property="og:description" content="Rápida, justa e transparente. Venha conhecer a PITSTOP Fast Service."/>
+  <meta property="og:image" content="img/logo-pitstop-square.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+</head><body>
+
+<header class="header">
+  <div class="container row">
+    <div class="brand">
+      <div class="brand-logo">
+      <img src="img/logo-pitstop-square.png" alt="PITSTOP Fast Service">
+      </div>
+      <div>
+        <div class="brand-name">PITSTOP</div>
+        <div class="brand-sub">Oficina de Motos • Odivelas</div>
+      </div>
+    </div>
+    <nav>
+      <a href="index.html">Início</a>
+      <a href="servicos.html">Serviços</a>
+      <a href="sobre.html">Sobre</a>
+      <a href="contactos.html">Contactos</a>
+      <a href="marcacao.html">Marcação</a>
+    </nav>
+    <div class="actions" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+      <a id="btnCart" class="btn btn-ghost" href="carrinho.html">🛒 Carrinho <span id="cartCount" class="cart-count">0</span></a>
+      <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
+      <a class="btn" href="https://wa.me/351924911520" target="_blank" rel="noreferrer">WhatsApp</a>
+    </div>
+  </div>
+</header>
+<script>
+  (function(){
+    try{
+      const u = localStorage.getItem('pitstop_user');
+      const b = document.getElementById('btnLogin');
+      if(u){ b.textContent='Conta'; b.href='dashboard.html'; }
+    }catch(e){}
+  })();
+</script>
+
+<main>
+<section class="section container">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+    <h1>Dashboard</h1>
+    <div>
+      <button class="btn btn-outline" onclick="logout()">Terminar sessão</button>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1rem;">
+    <h3>Marcações (armazenadas neste navegador)</h3>
+    <table class="table" id="bookingsTable">
+      <thead><tr><th>Data</th><th>Nome</th><th>Telemóvel</th><th>Serviço</th><th>Matrícula</th><th>Modelo</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+<script>
+(function protect(){ const u=localStorage.getItem('pitstop_user'); if(!u){ window.location.href='login.html'; } })();
+function logout(){ localStorage.removeItem('pitstop_user'); window.location.href='index.html'; }
+function loadBookings(){
+  const list = JSON.parse(localStorage.getItem('pitstop_bookings')||'[]');
+  const tb = document.querySelector('#bookingsTable tbody');
+  tb.innerHTML='';
+  for(const r of list){
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>'+new Date(r.created_at).toLocaleString('pt-PT')+'</td>'+
+                   '<td>'+(r.name||'')+'</td>'+
+                   '<td>'+(r.phone||'')+'</td>'+
+                   '<td>'+(r.service||'')+'</td>'+
+                   '<td>'+(r.plate||'')+'</td>'+
+                   '<td>'+(r.model||'')+'</td>';
+    tb.appendChild(tr);
+  }
+}
+loadBookings();
+</script>
+</main>
+
+<footer>
+  <div class="container footer-row">
+    <div>© 2025 PITSTOP — Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
+    <div>Seg–Sex 09:00–13:00 / 14:00–18:00 · Sáb 09:00–13:00 · Dom fechado</div>
+  </div>
+</footer>
+<a href="https://wa.me/351924911520" class="whatsapp-float" target="_blank" rel="noreferrer" aria-label="WhatsApp PITSTOP">💬</a>
+
+<script src="js/cart.js"></script>
+<script src="js/guard.js"></script>
+<script src="js/main.js"></script>
+
+<script>
+  (function(){
+    // Header shrink
+    var header = document.querySelector('.header');
+    window.addEventListener('scroll', function(){
+      if(!header) return;
+      header.classList.toggle('shrink', window.scrollY > 50);
+    });
+
+    // Reveal on scroll
+    var reveals = document.querySelectorAll('.reveal');
+    function onScroll(){
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      reveals.forEach(function(el){
+        var rect = el.getBoundingClientRect();
+        if(rect.top < vh - 80){
+          el.classList.add('visible');
+        }
+      });
+    }
+    window.addEventListener('scroll', onScroll);
+    window.addEventListener('load', onScroll);
+  })();
+</script>
+
+</body></html>
