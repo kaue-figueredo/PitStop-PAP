@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <title>Criar Conta - PitStop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link rel="stylesheet" href="css/login.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <!-- LOGO + TEXTO CENTRALIZADOS -->
+      <div class="logo">
+        <img src="img/logo-pitstop-wide.png" alt="Pit Stop" class="logo-img">
+        <div class="logo-text">PIT STOP</div>
+      </div>
+
+      <h1 class="auth-title">Criar nova conta</h1>
+      <p class="auth-subtitle">Preenche os campos abaixo para começares a usar o PitStop.</p>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="nome">Nome</label>
+          <input class="input-field" type="text" id="nome" name="nome" required>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input class="input-field" type="email" id="email" name="email" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Palavra-passe</label>
+          <input class="input-field" type="password" id="password" name="password" required>
+        </div>
+
+        <button class="btn-primary" type="submit">Criar conta</button>
+
+        <div id="msg"></div>
+      </form>
+
+      <div class="bottom-text">
+        Já tens conta?
+        <a href="login.html">Entrar</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const fd = new FormData(e.target);
+      const nome = fd.get("nome");
+      const email = fd.get("email");
+      const password = fd.get("password");
+      const msgEl = document.getElementById("msg");
+
+      msgEl.textContent = "";
+      msgEl.className = "";
+
+      try {
+        const res = await fetch("http://localhost:3000/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nome, email, password }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          let texto = data.message || "Erro ao criar conta.";
+          if (data.detalhe) {
+            texto += " (detalhe: " + data.detalhe + ")";
+          }
+          msgEl.textContent = texto;
+          msgEl.classList.add("error");
+          return;
+        }
+
+        msgEl.textContent = "Conta criada com sucesso! A redirecionar para o login...";
+        msgEl.classList.add("success");
+
+        setTimeout(() => {
+          window.location.href = "login.html";
+        }, 900);
+
+      } catch (err) {
+        console.error(err);
+        msgEl.textContent = "Não foi possível ligar ao servidor.";
+        msgEl.classList.add("error");
+      }
+    });
+  </script>
+</body>
+</html>
