@@ -66,7 +66,7 @@ body::after {
 }
 
 .logo-img {
-  height: 40px;      /* podes aumentar/diminuir */
+  height: 60px;      /* podes aumentar/diminuir */
   width: auto;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.9));
 }
@@ -83,12 +83,14 @@ body::after {
   font-size: 22px;
   font-weight: 600;
   margin-bottom: 4px;
+  text-align: center;
 }
 
 .auth-subtitle {
-  font-size: 13px;
-  color: #b3b3d4;
+  font-size: 15px;
+  color: #7a7878;
   margin-bottom: 20px;
+  text-align: center;
 }
 
 .form-group {
@@ -99,7 +101,7 @@ label {
   display: block;
   font-size: 13px;
   margin-bottom: 6px;
-  color: #dedeee;
+  color: #e0e0eb;
 }
 
 .input-field {
