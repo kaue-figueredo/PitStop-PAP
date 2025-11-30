@@ -80,7 +80,7 @@ app.post("/register", async (req, res) => {
   catch (err) {
     console.error("Erro em /register:", err);
 
-    // caso clássico: email duplicado (erro 11000)
+    // caso : email duplicado (erro 11000)
     if (err.code === 11000) {
       return res
         .status(400)
