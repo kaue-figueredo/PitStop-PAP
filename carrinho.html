@@ -1,29 +1,36 @@
 <!doctype html>
-<html lang="pt"><head>
-  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<html lang="pt">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>PITSTOP — Carrinho</title>
+
   <meta name="description" content="Oficina de motos em Odivelas. Revisões, travões, pneus e manutenção completa — rápida, justa e transparente. PITSTOP Fast Service."/>
   <meta name="keywords" content="oficina motos odivelas, pitstop, revisão moto, travões, pneus, mecânica motos lisboa"/>
   <meta property="og:title" content="PITSTOP Fast Service — Oficina de Motos em Odivelas"/>
   <meta property="og:description" content="Rápida, justa e transparente. Venha conhecer a PITSTOP Fast Service."/>
   <meta property="og:image" content="img/logo-pitstop-square.png"/>
+
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="css/main.css"/>
-</head><body>
+</head>
+
+<body>
 
 <header class="header">
   <div class="container row">
     <div class="brand">
       <div class="brand-logo">
-      <img src="img/logo-pitstop-square.png" alt="PITSTOP Fast Service">
+        <img src="img/logo-pitstop-square.png" alt="PITSTOP Fast Service">
       </div>
       <div>
         <div class="brand-name">PITSTOP</div>
         <div class="brand-sub">Oficina de Motos • Odivelas</div>
       </div>
     </div>
+
     <nav>
       <a href="index.html">Início</a>
       <a href="servicos.html">Serviços</a>
@@ -31,75 +38,58 @@
       <a href="contactos.html">Contactos</a>
       <a href="marcacao.html">Marcação</a>
     </nav>
+
     <div class="actions" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
-      <a id="btnCart" class="btn btn-ghost" href="carrinho.html">🛒 Carrinho <span id="cartCount" class="cart-count">0</span></a>
+      <a id="btnCart" class="btn btn-ghost" href="carrinho.html">🛒 Carrinho 
+        <span id="cartCount" class="cart-count">0</span>
+      </a>
       <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
       <a class="btn" href="https://wa.me/351924911520" target="_blank" rel="noreferrer">WhatsApp</a>
     </div>
   </div>
 </header>
+
 <script>
-  (function(){
-    try{
-      const u = localStorage.getItem('pitstop_user');
-      const b = document.getElementById('btnLogin');
-      if(u){ b.textContent='Conta'; b.href='login.html'; }
-    }catch(e){}
-  })();
+(function(){
+  try{
+    const u = localStorage.getItem('user');
+    const b = document.getElementById('btnLogin');
+    if(u){ b.textContent='Conta'; b.href='conta.html'; }
+  }catch(e){}
+})();
 </script>
 
 <main>
 <section class="section container">
   <h1>Carrinho</h1>
+
   <div class="card">
     <table class="table" id="cartTable">
-      <thead><tr><th>Serviço</th><th>Preço</th><th>Qtd</th><th>Total</th><th></th></tr></thead>
+      <thead>
+        <tr>
+          <th>Serviço</th>
+          <th>Preço</th>
+          <th>Qtd</th>
+          <th>Total</th>
+          <th></th>
+        </tr>
+      </thead>
       <tbody></tbody>
     </table>
+
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:.8rem;">
       <div class="small">* Valores indicativos “a partir de”. O preço final é confirmado na oficina.</div>
       <div><strong>Total: € <span id="grandTotal">0.00</span></strong></div>
     </div>
+
     <div style="display:flex;gap:.6rem;margin-top:1rem;">
       <a class="btn btn-outline" href="servicos.html">Continuar a escolher serviços</a>
-      <button class="btn" onclick="if(requireLogin('carrinho.html')) checkout();">Finalizar pedido</button>
+      <button class="btn" id="btnCheckout">Finalizar pedido</button>
     </div>
+
     <p id="cartMsg" class="small"></p>
   </div>
 </section>
-<script>
-function renderCart(){
-  const items = getCart();
-  const tbody = document.querySelector('#cartTable tbody');
-  tbody.innerHTML='';
-  let total=0;
-  items.forEach(it => {
-    const line = it.price * (it.qty||1);
-    total += line;
-    const tr = document.createElement('tr');
-    tr.innerHTML = '<td>'+it.title+'</td>'+
-                   '<td>€ '+Number(it.price).toFixed(2)+'</td>'+
-                   '<td><input type="number" min="1" value="'+(it.qty||1)+'" style="width:70px" data-slug="'+it.slug+'"/></td>'+
-                   '<td>€ '+line.toFixed(2)+'</td>'+
-                   '<td><button class="btn btn-ghost" data-remove="'+it.slug+'">Remover</button></td>';
-    tbody.appendChild(tr);
-  });
-  document.getElementById('grandTotal').textContent = total.toFixed(2);
-  tbody.querySelectorAll('input[type=number]').forEach(inp => {
-    inp.addEventListener('change', e => { setQty(inp.getAttribute('data-slug'), parseInt(e.target.value||'1')); renderCart(); });
-  });
-  tbody.querySelectorAll('button[data-remove]').forEach(btn => {
-    btn.addEventListener('click', () => { removeFromCart(btn.getAttribute('data-remove')); renderCart(); });
-  });
-}
-function checkout(){
-  const items = getCart();
-  if(!items.length){ document.getElementById('cartMsg').textContent='O carrinho está vazio.'; return; }
-  const msg = 'Olá, gostaria de agendar estes serviços:%0A- ' + items.map(i => i.title + ' (x'+(i.qty||1)+')').join('%0A- ') + '%0ATotal estimado: € ' + items.reduce((a,b)=>a + b.price*(b.qty||1),0).toFixed(2);
-  window.open('https://wa.me/351924911520?text='+msg, '_blank');
-}
-document.addEventListener('DOMContentLoaded', renderCart);
-</script>
 </main>
 
 <footer>
@@ -108,35 +98,14 @@ document.addEventListener('DOMContentLoaded', renderCart);
     <div>Seg–Sex 09:00–13:00 / 14:00–18:00 · Sáb 09:00–13:00 · Dom fechado</div>
   </div>
 </footer>
-<a href="https://wa.me/351924911520" class="whatsapp-float" target="_blank" rel="noreferrer" aria-label="WhatsApp PITSTOP">💬</a>
+
+<a href="https://wa.me/351924911520" class="whatsapp-float"
+  target="_blank" rel="noreferrer" aria-label="WhatsApp PITSTOP">💬</a>
 
 <script src="js/cart.js"></script>
 <script src="js/guard.js"></script>
 <script src="js/main.js"></script>
+<script src="js/carrinho.js"></script>
 
-<script>
-  (function(){
-    // Header shrink
-    var header = document.querySelector('.header');
-    window.addEventListener('scroll', function(){
-      if(!header) return;
-      header.classList.toggle('shrink', window.scrollY > 50);
-    });
-
-    // Reveal on scroll
-    var reveals = document.querySelectorAll('.reveal');
-    function onScroll(){
-      var vh = window.innerHeight || document.documentElement.clientHeight;
-      reveals.forEach(function(el){
-        var rect = el.getBoundingClientRect();
-        if(rect.top < vh - 80){
-          el.classList.add('visible');
-        }
-      });
-    }
-    window.addEventListener('scroll', onScroll);
-    window.addEventListener('load', onScroll);
-  })();
-</script>
-
-</body></html>
+</body>
+</html>

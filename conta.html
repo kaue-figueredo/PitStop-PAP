@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Conta | PitStop Motos</title>
+
+    <link rel="stylesheet" href="css/conta.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="perfil">
+            <img src="img/user.png" alt="Foto do utilizador">
+            <h3 id="userName">Carregando...</h3>
+        </div>
+
+        <ul class="menu">
+            <li class="ativo" onclick="abrirSecao('dados')">📄 Dados Pessoais</li>
+            <li onclick="abrirSecao('marcacoes')">📅 Marcações</li>
+            <li onclick="abrirSecao('carrinho')">🛒 Carrinho</li>
+            <li onclick="abrirSecao('historico')">📘 Histórico</li>
+            <li onclick="abrirSecao('config')">⚙️ Configurações</li>
+            <li onclick="logout()">🚪 Terminar Sessão</li>
+            <li class="whatsapp"><a href="https://wa.me/351924911520" target="_blank">📞 Contactar Oficina</a></li>
+        </ul>
+    </div>
+
+    <!-- CONTEÚDO -->
+    <div class="conteudo">
+
+        <!-- DADOS PESSOAIS -->
+        <section id="dados" class="secao ativa">
+            <h1>Dados Pessoais</h1>
+
+            <div class="card">
+                <label>Nome</label>
+                <input type="text" id="campoNome" disabled>
+
+                <label>Email</label>
+                <input type="email" id="campoEmail" disabled>
+
+                <p class="info">Os teus dados são carregados automaticamente da tua conta.</p>
+            </div>
+        </section>
+
+        <!-- MARCAÇÕES -->
+        <section id="marcacoes" class="secao">
+            <h1>As Minhas Marcações</h1>
+            <p>Aqui vai aparecer a tua lista de marcações (podemos integrar depois).</p>
+        </section>
+
+        <!-- CARRINHO -->
+        <section id="carrinho" class="secao">
+            <h1>Carrinho</h1>
+            <p>Aqui irá aparecer o teu carrinho.</p>
+        </section>
+
+        <!-- HISTÓRICO -->
+        <section id="historico" class="secao">
+            <h1>Histórico</h1>
+            <p>Irá mostrar serviços concluídos.</p>
+        </section>
+
+        <!-- CONFIGURAÇÕES -->
+        <section id="config" class="secao">
+            <h1>Configurações</h1>
+
+            <div class="card">
+                <label>Alterar Password (em breve)</label>
+                <input type="password" placeholder="Nova password">
+                <button class="btn">Guardar</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="js/conta.js"></script>
+</body>
+
+</html>

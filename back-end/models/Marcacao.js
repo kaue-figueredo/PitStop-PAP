@@ -1,25 +1,17 @@
 const mongoose = require("mongoose");
 
-const MarcacaoSchema = new mongoose.Schema(
-  {
-    cliente: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Cliente",
-      required: true
-    },
+const MarcacaoSchema = new mongoose.Schema({
+    clienteId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    servicoId: { type: mongoose.Schema.Types.ObjectId, ref: "Servico", required: true },
+    nome: String,
+    telefone: String,
+    email: String,
     matricula: String,
     modelo: String,
-    servico: { type: String, required: true },
-    data: { type: String, required: true },
-    hora: { type: String, required: true },
-    observacoes: String,
-    status: {
-      type: String,
-      enum: ["Pendente", "Confirmada", "Concluida"],
-      default: "Pendente"
-    }
-  },
-  { timestamps: true }
-);
+    data: String,   // yyyy-mm-dd
+    hora: String,   // hh:mm
+    notas: String,
+    duracao: Number // minutos
+});
 
 module.exports = mongoose.model("Marcacao", MarcacaoSchema);

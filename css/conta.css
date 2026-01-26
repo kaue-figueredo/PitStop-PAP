@@ -1,0 +1,88 @@
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: #111;
+    color: #fff;
+    display: flex;
+}
+
+.sidebar {
+    width: 260px;
+    background: #000;
+    height: 100vh;
+    position: fixed;
+    padding: 20px;
+    border-right: 2px solid #b30000;
+}
+
+.perfil {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.perfil img {
+    width: 90px;
+    border-radius: 50%;
+    border: 3px solid #b30000;
+}
+
+.menu {
+    list-style: none;
+    padding: 0;
+}
+
+.menu li {
+    padding: 12px;
+    border-bottom: 1px solid #222;
+    cursor: pointer;
+}
+
+.menu li:hover,
+.menu li.ativo {
+    background: #b30000;
+}
+
+.whatsapp {
+    margin-top: 20px;
+    background: #25D366;
+    border-radius: 6px;
+}
+
+.conteudo {
+    margin-left: 260px;
+    padding: 40px;
+    width: calc(100% - 260px);
+}
+
+.secao {
+    display: none;
+}
+
+.secao.ativa {
+    display: block;
+}
+
+.card {
+    background: #1b1b1b;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid #b30000;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0 16px;
+    border-radius: 5px;
+    border: none;
+}
+
+.btn {
+    background: #b30000;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}

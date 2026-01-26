@@ -1,25 +1,18 @@
 const express = require("express");
-const mongoose = require("mongoose");
 const cors = require("cors");
+const connectDB = require("./config/db");
 
 const app = express();
-
 app.use(cors());
 app.use(express.json());
 
-// Ligar ao MongoDB
-mongoose.connect("mongodb://127.0.0.1:27017/PITSTOP")
-  .then(() => console.log("MongoDB ligado"))
-  .catch(err => console.log("Erro MongoDB:", err));
+connectDB();
 
-// Rotas
-app.use("/auth", require("./routes/rotasAutenticacao"));
-app.use("/marcacoes", require("./routes/rotasMarcacoes"));
+// rotas
+app.use("/api/auth", require("./routes/auth"));
+app.use("/api/produtos", require("./routes/produtos"));
+app.use("/api/servicos", require("./routes/servicos"));
+app.use("/api/marcacoes", require("./routes/marcacoes1"));
+app.use("/api/pedidos", require("./routes/pedidos"));
 
-app.get("/", (req, res) => res.json({ message: "API PITSTOP ONLINE" }));
-
-// Iniciar servidor
-app.listen(3000, () =>
-  console.log("Servidor a correr em http://localhost:3000")
-);
-
+app.listen(3000, () => console.log("🚀 Servidor ON | http://localhost:3000"));

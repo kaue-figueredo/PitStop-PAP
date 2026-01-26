@@ -1,0 +1,185 @@
+/* ================================
+   FORMULÁRIO DE MARCAÇÃO PITSTOP
+================================ */
+
+/* Card do formulário */
+.booking-card {
+    background: #0e0e13;
+    padding: 2rem;
+    border-radius: 12px;
+    border: 1px solid #1f1f28;
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.35);
+    margin-top: 1.5rem;
+}
+
+/* Grid do formulário */
+.booking-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+/* Inputs e selects */
+.booking-input,
+.booking-select,
+.booking-textarea {
+    width: 100%;
+    padding: 14px;
+    background: #15151d;
+    border: 1px solid #262630;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 15px;
+    font-family: 'Poppins', sans-serif;
+    transition: 0.2s;
+}
+
+.booking-input:focus,
+.booking-select:focus,
+.booking-textarea:focus {
+    border-color: #ff3b30;
+    box-shadow: 0 0 8px rgba(255, 59, 48, 0.5);
+    outline: none;
+}
+
+/* Placeholder suave */
+.booking-input::placeholder,
+.booking-textarea::placeholder {
+    color: #888;
+}
+
+/* Select */
+.booking-select option {
+    background: #0e0e13;
+    color: #fff;
+}
+
+/* Textarea */
+.booking-textarea {
+    grid-column: span 2;
+    min-height: 110px;
+    resize: none;
+}
+
+/* Botões */
+.booking-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.2rem;
+}
+
+.booking-btn {
+    padding: 14px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 8px;
+    border: none;
+    transition: 0.25s;
+}
+
+/* Botão enviar */
+.booking-btn-primary {
+    background: #ff3b30;
+    color: white;
+}
+
+.booking-btn-primary:hover {
+    background: #d32a22;
+}
+
+/* Botão WhatsApp */
+.booking-btn-outline {
+    background: transparent;
+    border: 1px solid #ff3b30;
+    color: #ff3b30;
+}
+
+.booking-btn-outline:hover {
+    background: #ff3b30;
+    color: white;
+}
+
+/* Mensagem */
+#bookingMsg {
+    margin-top: .5rem;
+    color: #ff3b30;
+}
+
+/* Responsivo */
+@media (max-width: 760px) {
+    .booking-grid {
+        grid-template-columns: 1fr;
+    }
+    .booking-textarea {
+        grid-column: span 1;
+    }
+}
+/* ============================
+   ESTILO DO CALENDÁRIO FLATPICKR
+============================ */
+
+.flatpickr-calendar {
+    background: #0e0e13 !important;
+    border: 1px solid #222 !important;
+    color: #fff !important;
+    box-shadow: 0 0 25px rgba(0,0,0,0.4) !important;
+}
+
+.flatpickr-months {
+    background: #0e0e13 !important;
+    color: #fff !important;
+}
+
+.flatpickr-current-month input,
+.flatpickr-current-month {
+    color: #fff !important;
+}
+
+.flatpickr-day {
+    background: #15151d !important;
+    border: none !important;
+    color: #fff !important;
+}
+
+.flatpickr-day:hover {
+    background: #2a2a33 !important;
+}
+
+.flatpickr-day.today {
+    background: #333 !important;
+    border: 1px solid #ff3b30 !important;
+    color: #fff !important;
+}
+
+.flatpickr-day.selected {
+    background: #ff3b30 !important;
+    color: #fff !important;
+}
+
+.flatpickr-day.disabled,
+.flatpickr-day.disabled:hover {
+    background: #3c1f1f !important;  /* vermelho escuro */
+    color: #ff9999 !important;
+    cursor: not-allowed !important;
+}
+
+/* Botões de navegação */
+.flatpickr-prev-month svg,
+.flatpickr-next-month svg {
+    fill: #fff !important;
+}
+
+.flatpickr-weekday {
+    color: #bbb !important;
+}
+
+/* Bolinhas nos dias */
+.flatpickr-day {
+    border-radius: 50% !important;
+}
+
+/* Espaço interno */
+.flatpickr-days {
+    padding: .5rem !important;
+}
