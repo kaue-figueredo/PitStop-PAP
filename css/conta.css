@@ -1,88 +1,161 @@
-body {
-    margin: 0;
-    font-family: 'Inter', sans-serif;
-    background: #111;
-    color: #fff;
-    display: flex;
+/* ===========================================
+   PÁGINA DE CONTA — não altera NAVBAR
+=========================================== */
+
+.page-bg {
+  background: #0c0d11;
+  min-height: 100vh;
+  padding-top: 160px; /* distância perfeita da navbar */
 }
 
-.sidebar {
-    width: 260px;
-    background: #000;
-    height: 100vh;
-    position: fixed;
-    padding: 20px;
-    border-right: 2px solid #b30000;
+/* Container principal */
+.conta-container {
+  max-width: 1300px;
+  margin: auto;
+  padding: 20px;
+  display: flex;
+  gap: 2.4rem;
+  align-items: flex-start;
 }
 
-.perfil {
-    text-align: center;
-    margin-bottom: 30px;
+/* ===========================================
+   PERFIL
+=========================================== */
+
+.perfil-card {
+  background: #14151a;
+  padding: 2rem;
+  border-radius: 16px;
+  width: 330px;
+  text-align: center;
+  box-shadow: 0 0 25px rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.06);
 }
 
-.perfil img {
-    width: 90px;
-    border-radius: 50%;
-    border: 3px solid #b30000;
+.avatar {
+  width: 140px;
+  height: 140px;
+  border-radius: 100%;
+  object-fit: cover;
+  border: 3px solid #222;
+  margin-bottom: 1rem;
 }
 
-.menu {
-    list-style: none;
-    padding: 0;
+.perfil-card h2 {
+  margin: 0 0 .5rem 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #fff;
 }
 
-.menu li {
-    padding: 12px;
-    border-bottom: 1px solid #222;
-    cursor: pointer;
+.perfil-card p {
+  margin: .2rem 0;
+  color: #c9c9c9;
+  font-size: .9rem;
 }
 
-.menu li:hover,
-.menu li.ativo {
-    background: #b30000;
+.perfil-card .btn {
+  width: 100%;
+  margin-top: 1rem;
 }
 
-.whatsapp {
-    margin-top: 20px;
-    background: #25D366;
-    border-radius: 6px;
+/* ===========================================
+   COLUNA DIREITA
+=========================================== */
+
+.info-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2.4rem;
 }
 
-.conteudo {
-    margin-left: 260px;
-    padding: 40px;
-    width: calc(100% - 260px);
+.box {
+  background: #14151a;
+  padding: 1.8rem;
+  border-radius: 16px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.35);
+  border: 1px solid rgba(255,255,255,0.05);
 }
 
-.secao {
-    display: none;
+.box h3 {
+  margin-top: 0;
+  font-size: 1.35rem;
+  color: #fff;
+  font-weight: 700;
 }
 
-.secao.ativa {
-    display: block;
+.box p,
+.box li {
+  color: #d2d2d2;
+  font-size: .95rem;
 }
 
-.card {
-    background: #1b1b1b;
-    padding: 20px;
-    border-radius: 8px;
-    border-left: 4px solid #b30000;
-    margin-bottom: 20px;
+.box ul {
+  list-style: none;
+  padding: 0;
+  margin-top: .5rem;
 }
 
-input {
+.box ul li {
+  padding: .5rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  justify-content: space-between;
+}
+
+.box ul li:last-child {
+  border-bottom: none;
+}
+
+/* ===========================================
+   BOTÕES (apenas dentro da page-bg)
+=========================================== */
+
+.page-bg .btn {
+  background: #ef2b2b;
+  padding: .7rem 1.2rem;
+  border-radius: 10px;
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: .2s;
+  display: inline-block;
+}
+
+.page-bg .btn:hover {
+  filter: brightness(1.1);
+}
+
+.page-bg .btn-outline {
+  background: transparent;
+  border: 2px solid #555; /* mais elegante */
+  color: #e5e5e5;
+}
+
+.page-bg .btn-outline:hover {
+  border-color: #ef2b2b;
+  color: #ef2b2b;
+}
+
+/* ===========================================
+   RESPONSIVIDADE
+=========================================== */
+
+@media (max-width: 950px) {
+  .conta-container {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .perfil-card {
     width: 100%;
-    padding: 10px;
-    margin: 8px 0 16px;
-    border-radius: 5px;
-    border: none;
-}
+    max-width: 400px;
+  }
 
-.btn {
-    background: #b30000;
-    padding: 10px 15px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
+  .info-wrapper {
+    width: 100%;
+  }
 }

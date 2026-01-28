@@ -97,3 +97,34 @@ exports.getDisponibilidade = async (req, res) => {
         res.status(500).json({ message: "Erro ao obter disponibilidade." });
     }
 };
+// 🔥 OBTÉM TODAS AS MARCAÇÕES DO CLIENTE
+exports.getMarcacoesCliente = async (req, res) => {
+    try {
+        const { clienteId } = req.query;
+
+        if (!clienteId) {
+            return res.status(400).json({ message: "clienteId é obrigatório." });
+        }
+
+        // Buscar todas as marcações do cliente
+        const marcacoes = await Marcacao.find({ clienteId })
+            .populate("servicoId");
+
+        // separar futuras e histórico
+        const agora = new Date();
+
+        const futuras = marcacoes.filter(m => new Date(m.inicio) > agora);
+        const historico = marcacoes.filter(m => new Date(m.inicio) <= agora);
+
+        res.json({
+            futuras,
+            historico
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: "Erro ao carregar marcações." });
+    }
+};
+
+

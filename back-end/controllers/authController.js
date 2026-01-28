@@ -29,7 +29,16 @@ module.exports = {
 
             const token = jwt.sign({ id: user._id }, "SEGREDO123", { expiresIn: "7d" });
 
-            res.json({ msg: "Login efetuado", token });
+            res.json({
+                msg: "Login efetuado",
+                token,
+                user: {
+                    id: user._id,
+                    nome: user.nome,
+                    email: user.email,
+                    telefone: user.telefone
+                }
+            });
         } catch {
             res.status(500).json({ erro: "Erro no login" });
         }

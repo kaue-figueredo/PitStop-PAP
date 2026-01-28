@@ -39,13 +39,14 @@
 </header>
 <script>
   (function(){
-    try{
-      const u = localStorage.getItem('pitstop_user');
+    try {
+      const u = localStorage.getItem('user');
       const b = document.getElementById('btnLogin');
-      if(u){ b.textContent='Conta'; b.href='conta.html'; }
-    }catch(e){}
+      if (u) { b.textContent = 'Conta'; b.href = 'conta.html'; }
+    } catch(e){}
   })();
 </script>
+
 
 <main>
 <section class="hero">

@@ -8,4 +8,5 @@ router.post("/", marcacoesController.criarMarcacao);
 // Obter horários disponíveis
 router.get("/disponibilidade", marcacoesController.getDisponibilidade);
 
+router.get("/", marcacoesController.getMarcacoesCliente); 
 module.exports = router;

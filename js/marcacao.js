@@ -1,39 +1,42 @@
-// Seletores
+console.log("SCRIPT MARCACAO.JS CARREGADO");  // debug
+
+// =============================
+// SELETORES
+// =============================
 const dateInput = document.getElementById("date");
 const servicoSelect = document.getElementById("service");
 const horariosSelect = document.getElementById("time");
 
 
-// -------------------------------
-// 1. Carregar serviços
-// -------------------------------
+// =============================
+// 1. CARREGAR SERVIÇOS
+// =============================
 async function loadServices() {
+    console.log("Carregando serviços...");
     try {
         const res = await fetch("http://localhost:3000/api/servicos");
         const servicos = await res.json();
+        console.log("SERVICOS ->", servicos);
 
         servicoSelect.innerHTML = `<option value="">Selecione um serviço</option>`;
-
         servicos.forEach(s => {
-            servicoSelect.innerHTML += `
-                <option value="${s._id}">
-                    ${s.nome} — €${s.preco}
-                </option>`;
+            servicoSelect.innerHTML += `<option value="${s._id}">${s.nome} — €${s.preco}</option>`;
         });
 
     } catch (err) {
         console.error("Erro ao carregar serviços:", err);
-        servicoSelect.innerHTML = `<option value="">Erro ao carregar</option>`;
     }
 }
 
 
-// -------------------------------
-// 2. Carregar horários disponíveis
-// -------------------------------
+// =============================
+// 2. CARREGAR HORÁRIOS
+// =============================
 async function loadHorarios() {
-    const data = dateInput.dataset.iso;  // <-- formato correto
+    const data = dateInput.dataset.iso;
     const servicoId = servicoSelect.value;
+
+    console.log("Carregar horários:", data, servicoId);
 
     if (!data || !servicoId) {
         horariosSelect.innerHTML = `<option value="">Escolha um horário</option>`;
@@ -41,64 +44,55 @@ async function loadHorarios() {
     }
 
     try {
-        const res = await fetch(
-            `http://localhost:3000/api/marcacoes/disponibilidade?data=${data}&servicoId=${servicoId}`
-        );
-
+        const res = await fetch(`http://localhost:3000/api/marcacoes/disponibilidade?data=${data}&servicoId=${servicoId}`);
         const json = await res.json();
+
+        console.log("HORARIOS ->", json);
 
         horariosSelect.innerHTML = "";
 
-        if (!json.horarios || json.horarios.length === 0) {
+        if (!json.horarios?.length) {
             horariosSelect.innerHTML = `<option value="">Sem horários disponíveis</option>`;
             return;
         }
 
         json.horarios.forEach(h => {
-            horariosSelect.innerHTML += `
-                <option value="${h.hora}" ${h.livre ? "" : "disabled"}>
-                    ${h.hora} ${h.livre ? "" : "(ocupado)"}
-                </option>`;
+            horariosSelect.innerHTML += `<option value="${h.hora}" ${h.livre ? "" : "disabled"}>${h.hora}</option>`;
         });
 
     } catch (err) {
-        console.error("Erro ao carregar horários:", err);
-        horariosSelect.innerHTML = `<option value="">Erro ao carregar</option>`;
+        console.error("Erro ao obter horários:", err);
     }
 }
 
 
-// -------------------------------
-// 3. Flatpickr — CORRIGIDO
-// -------------------------------
+// =============================
+// 3. FLATPICKR
+// =============================
 flatpickr("#date", {
     dateFormat: "d/m/Y",
     altInput: true,
     altFormat: "d/m/Y",
     minDate: "today",
     locale: "pt",
-    disable: [
-        date => date.getDay() === 0
-    ],
-    onChange: function (selectedDates, dateStr) {
-        if (selectedDates.length > 0) {
-            const d = selectedDates[0];
-            dateInput.dataset.iso = d.toISOString().split("T")[0];  // <-- formato certo
-            loadHorarios();
-        }
+    disable: [d => d.getDay() === 0],
+    onChange: function (selected) {
+        if (!selected.length) return;
+        dateInput.dataset.iso = selected[0].toISOString().split("T")[0];
+        console.log("DATA ISO:", dateInput.dataset.iso);
+        loadHorarios();
     }
 });
 
-
-// Eventos
 servicoSelect.addEventListener("change", loadHorarios);
 
 
-// -------------------------------
-// 4. SUBMIT — agora funciona
-// -------------------------------
+// =============================
+// 4. SUBMIT FORM
+// =============================
 document.getElementById("bookingForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    console.log("SUBMIT DISPARADO");
 
     const user = JSON.parse(localStorage.getItem("user"));
     if (!user) return alert("Precisa de fazer login!");
@@ -111,10 +105,12 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
         email: document.querySelector("[name='email']").value,
         matricula: document.querySelector("[name='plate']").value,
         modelo: document.querySelector("[name='model']").value,
-        data: dateInput.dataset.iso,   // <-- data REAL em YYYY-MM-DD
+        data: dateInput.dataset.iso,
         hora: horariosSelect.value,
         notas: document.querySelector("[name='notes']").value
     };
+
+    console.log("PAYLOAD ->", payload);
 
     try {
         const res = await fetch("http://localhost:3000/api/marcacoes", {
@@ -123,10 +119,15 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
             body: JSON.stringify(payload)
         });
 
-        const json = await res.json();
+        const text = await res.text();
+        console.log("RAW RESPONSE:", text);
+
+        let json;
+        try { json = JSON.parse(text); }
+        catch { console.warn("Resposta NÃO é JSON!", text); }
 
         if (!res.ok) {
-            alert(json.message || "Erro ao enviar marcação.");
+            alert(json?.message || "Erro ao enviar.");
             return;
         }
 
@@ -135,11 +136,11 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
         horariosSelect.innerHTML = `<option value="">Escolha um horário</option>`;
 
     } catch (err) {
-        console.error(err);
-        alert("Erro ao comunicar com o servidor.");
+        console.error("ERRO FETCH:", err);
     }
 });
 
-
-// Inicializar
+// =============================
+// INICIAR
+// =============================
 loadServices();

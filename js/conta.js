@@ -1,50 +1,73 @@
-// SE O UTILIZADOR NÃO TIVER TOKEN, REDIRECIONA PARA LOGIN
-const token = localStorage.getItem("token");
-if (!token) {
-    window.location.href = "login.html";
-}
+const API_URL = "http://localhost:3000/api/user";
 
-// BUSCAR DADOS DO UTILIZADOR
-async function carregarUser() {
-    try {
-        const res = await fetch("http://localhost:3000/api/auth/me", {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": token
-            }
-        });
+// Carregar dados
+window.onload = async () => {
+  try {
+    const token = localStorage.getItem("token");
+    if (!token) return (window.location.href = "login.html");
 
-        const data = await res.json();
+    const resp = await fetch(`${API_URL}/me`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
 
-        // SE O TOKEN FOR INVÁLIDO → LOGOUT
-        if (!res.ok) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
-            window.location.href = "login.html";
-            return;
-        }
+    const user = await resp.json();
 
-        // MOSTRAR DADOS NA PÁGINA
-        document.getElementById("userInfo").innerHTML = `
-            <h2>Bem-vindo, ${data.nome}</h2>
-            <p><strong>Email:</strong> ${data.email}</p>
-            <p><strong>Telefone:</strong> ${data.telefone || "Não definido"}</p>
-            <p><strong>Conta criada em:</strong> ${new Date(data.dataRegisto).toLocaleDateString("pt-PT")}</p>
-        `;
+    document.getElementById("nomeUser").innerText = user.nome;
+    document.getElementById("emailUser").innerText = user.email;
+    document.getElementById("dataUser").innerText =
+      new Date(user.createdAt).toLocaleDateString("pt-PT");
 
-    } catch (err) {
-        console.log(err);
-        alert("Erro ao carregar os dados.");
-    }
-}
+    document.getElementById("editNome").value = user.nome;
+    document.getElementById("editEmail").value = user.email;
+  } catch (err) {
+    console.error(err);
+  }
+};
 
-// LOGOUT
-document.getElementById("logoutBtn").addEventListener("click", () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    window.location.href = "login.html";
-});
+// Mostrar editor
+document.getElementById("editarBtn").onclick = () => {
+  document.getElementById("editarCard").classList.remove("hide");
+};
 
-// INICIAR
-carregarUser();
+// Guardar alterações
+document.getElementById("editarForm").onsubmit = async (e) => {
+  e.preventDefault();
+
+  const token = localStorage.getItem("token");
+
+  const formData = new FormData();
+  formData.append("nome", document.getElementById("editNome").value);
+  formData.append("email", document.getElementById("editEmail").value);
+
+  const resp = await fetch(`${API_URL}/update`, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${token}` },
+    body: formData
+  });
+
+  if (resp.ok) {
+    alert("Perfil atualizado com sucesso!");
+    location.reload();
+  }
+};
+
+// Logout
+document.getElementById("logoutBtn").onclick = () => {
+  localStorage.removeItem("token");
+  window.location.href = "login.html";
+};
+
+// Apagar conta
+document.getElementById("deleteBtn").onclick = async () => {
+  if (!confirm("Tens a certeza que queres apagar a conta?")) return;
+
+  const token = localStorage.getItem("token");
+
+  await fetch(`${API_URL}/delete`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` }
+  });
+
+  localStorage.removeItem("token");
+  window.location.href = "index.html";
+};

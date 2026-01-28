@@ -1,86 +1,110 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minha Conta | PitStop Motos</title>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>PITSTOP — Conta do Cliente</title>
 
-    <link rel="stylesheet" href="css/conta.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+
+  <!-- CSS global -->
+  <link rel="stylesheet" href="css/main.css"/>
+  <!-- CSS desta página -->
+  <link rel="stylesheet" href="css/conta.css"/>
 </head>
 
 <body>
 
-    <!-- SIDEBAR -->
-    <div class="sidebar">
-        <div class="perfil">
-            <img src="img/user.png" alt="Foto do utilizador">
-            <h3 id="userName">Carregando...</h3>
-        </div>
-
-        <ul class="menu">
-            <li class="ativo" onclick="abrirSecao('dados')">📄 Dados Pessoais</li>
-            <li onclick="abrirSecao('marcacoes')">📅 Marcações</li>
-            <li onclick="abrirSecao('carrinho')">🛒 Carrinho</li>
-            <li onclick="abrirSecao('historico')">📘 Histórico</li>
-            <li onclick="abrirSecao('config')">⚙️ Configurações</li>
-            <li onclick="logout()">🚪 Terminar Sessão</li>
-            <li class="whatsapp"><a href="https://wa.me/351924911520" target="_blank">📞 Contactar Oficina</a></li>
-        </ul>
+<!-- ============= NAVBAR ORIGINAL ============= -->
+<header class="header">
+  <div class="container row">
+    <div class="brand">
+      <div class="brand-logo">
+        <img src="img/logo-pitstop-wide.png" alt="PITSTOP Fast Service">
+      </div>
+      <div>
+        <div class="brand-sub">Oficina de Motos • Odivelas</div>
+      </div>
     </div>
 
-    <!-- CONTEÚDO -->
-    <div class="conteudo">
+    <nav>
+      <a href="index.html">Início</a>
+      <a href="servicos.html">Serviços</a>
+      <a href="sobre.html">Sobre</a>
+      <a href="contactos.html">Contactos</a>
+      <a href="marcacao.html">Marcação</a>
+    </nav>
 
-        <!-- DADOS PESSOAIS -->
-        <section id="dados" class="secao ativa">
-            <h1>Dados Pessoais</h1>
+    <div class="actions" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+      <a id="btnCart" class="btn btn-ghost" href="carrinho.html">🛒 Carrinho <span id="cartCount" class="cart-count">0</span></a>
+      <a id="btnLogin" class="btn btn-outline" href="conta.html">Conta</a>
+      <a class="btn" href="https://wa.me/351924911520" target="_blank" rel="noreferrer">WhatsApp</a>
+    </div>
+  </div>
+</header>
 
-            <div class="card">
-                <label>Nome</label>
-                <input type="text" id="campoNome" disabled>
 
-                <label>Email</label>
-                <input type="email" id="campoEmail" disabled>
+<script>
+  (function(){
+    try {
+      const u = localStorage.getItem('user');
+      const b = document.getElementById('btnLogin');
+      if (u) { b.textContent = 'Conta'; b.href = 'conta.html'; }
+    } catch(e){}
+  })();
+</script>
 
-                <p class="info">Os teus dados são carregados automaticamente da tua conta.</p>
-            </div>
-        </section>
+<!-- ========== FUNDO DA PÁGINA (NÃO AFETA NAVBAR) ========== -->
+<div class="page-bg">
 
-        <!-- MARCAÇÕES -->
-        <section id="marcacoes" class="secao">
-            <h1>As Minhas Marcações</h1>
-            <p>Aqui vai aparecer a tua lista de marcações (podemos integrar depois).</p>
-        </section>
+  <main class="conta-container">
 
-        <!-- CARRINHO -->
-        <section id="carrinho" class="secao">
-            <h1>Carrinho</h1>
-            <p>Aqui irá aparecer o teu carrinho.</p>
-        </section>
+    <!-- PERFIL DO CLIENTE -->
+    <div class="perfil-card">
+        <img id="avatar" class="avatar" src="media/icon.jfif" alt="Foto do cliente"/>
+      <h2 id="nome"></h2>
+      <p id="email"></p>
+      <p id="telefone"></p>
+      <p id="morada"></p>
 
-        <!-- HISTÓRICO -->
-        <section id="historico" class="secao">
-            <h1>Histórico</h1>
-            <p>Irá mostrar serviços concluídos.</p>
-        </section>
+      <button class="btn editar-btn">Editar dados</button>
+      <button class="btn btn-outline logout-btn">Terminar sessão</button>
+    </div>
 
-        <!-- CONFIGURAÇÕES -->
-        <section id="config" class="secao">
-            <h1>Configurações</h1>
+    <!-- COLUNA DIREITA -->
+    <div class="info-wrapper">
 
-            <div class="card">
-                <label>Alterar Password (em breve)</label>
-                <input type="password" placeholder="Nova password">
-                <button class="btn">Guardar</button>
-            </div>
-        </section>
+      <!-- MOTO -->
+      <div class="box">
+        <h3>Minha Moto</h3>
+        <p><strong>Modelo:</strong> <span id="modelo-moto"></span></p>
+        <p><strong>Matrícula:</strong> <span id="matricula"></span></p>
+        <p><strong>KMs:</strong> <span id="kms"></span></p>
+        <p><strong>Ano:</strong> <span id="ano-moto"></span></p>
+
+        <button class="btn btn-outline">Atualizar quilometragem</button>
+      </div>
+
+      <!-- HISTÓRICO -->
+      <div class="box">
+        <h3>Histórico de Serviços</h3>
+        <ul id="historico-lista"></ul>
+      </div>
+
+      <!-- MARCAÇÕES -->
+      <div class="box">
+        <h3>Próximas Marcações</h3>
+        <ul id="agendamentos-lista"></ul>
+        <button class="btn btn-outline">Marcar novo serviço</button>
+      </div>
 
     </div>
 
-    <script src="js/conta.js"></script>
+  </main>
+
+</div>
+
 </body>
-
 </html>
