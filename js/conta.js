@@ -1,73 +1,122 @@
-const API_URL = "http://localhost:3000/api/user";
+const user = JSON.parse(localStorage.getItem("pitstop_user"));
+const token = localStorage.getItem("pitstop_token");
 
-// Carregar dados
-window.onload = async () => {
-  try {
-    const token = localStorage.getItem("token");
-    if (!token) return (window.location.href = "login.html");
+if (!user || !token) window.location.href = "login.html";
 
-    const resp = await fetch(`${API_URL}/me`, {
-      headers: { Authorization: `Bearer ${token}` }
+document.getElementById("nome").textContent = user.nome;
+document.getElementById("email").textContent = user.email;
+document.getElementById("telefone").textContent = user.telefone;
+
+async function api(url, method = "GET", body = null) {
+    return fetch(url, {
+        method,
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        },
+        body: body ? JSON.stringify(body) : null
+    }).then(r => r.json());
+}
+
+/* ----- Motos ----- */
+
+async function carregarMotos() {
+    const tabela = document.querySelector("#tabela-motos tbody");
+    tabela.innerHTML = "<tr><td colspan='3'>A carregar...</td></tr>";
+
+    const motos = await api(`http://localhost:3000/api/motos/minhas?id=${user.id}`);
+
+    tabela.innerHTML = "";
+
+    if (!motos || motos.length === 0) {
+        tabela.innerHTML = "<tr><td colspan='3'>Nenhuma moto registada.</td></tr>";
+        return;
+    }
+
+    motos.forEach(m => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${m.modelo}</td>
+            <td>${m.matricula}</td>
+            <td>${m.ano}</td>
+        `;
+        tabela.appendChild(tr);
+    });
+}
+
+document.getElementById("btnExpandirMoto").addEventListener("click", () => {
+    document.getElementById("areaAdicionarMoto").classList.toggle("esconder");
+});
+
+document.getElementById("btnGuardarMoto").addEventListener("click", async () => {
+    const modelo = document.getElementById("motoModelo").value.trim();
+    const matricula = document.getElementById("motoMatricula").value.trim();
+    const ano = document.getElementById("motoAno").value.trim();
+
+    if (!modelo || !matricula || !ano) {
+        alert("Preenche todos os campos.");
+        return;
+    }
+
+    await api("http://localhost:3000/api/motos/adicionar", "POST", {
+        clienteId: user.id,
+        modelo,
+        matricula,
+        ano
     });
 
-    const user = await resp.json();
+    carregarMotos();
+});
 
-    document.getElementById("nomeUser").innerText = user.nome;
-    document.getElementById("emailUser").innerText = user.email;
-    document.getElementById("dataUser").innerText =
-      new Date(user.createdAt).toLocaleDateString("pt-PT");
+/* ----- Histórico ----- */
+async function carregarHistorico() {
+    const lista = document.getElementById("historico-lista");
+    lista.innerHTML = "<li>A carregar...</li>";
 
-    document.getElementById("editNome").value = user.nome;
-    document.getElementById("editEmail").value = user.email;
-  } catch (err) {
-    console.error(err);
-  }
-};
+    const dados = await api(`http://localhost:3000/api/marcacoes?clienteId=${user.id}`);
 
-// Mostrar editor
-document.getElementById("editarBtn").onclick = () => {
-  document.getElementById("editarCard").classList.remove("hide");
-};
+    lista.innerHTML = "";
 
-// Guardar alterações
-document.getElementById("editarForm").onsubmit = async (e) => {
-  e.preventDefault();
+    if (!dados.historico || dados.historico.length === 0) {
+        lista.innerHTML = "<li>Nenhum serviço realizado.</li>";
+        return;
+    }
 
-  const token = localStorage.getItem("token");
+    dados.historico.forEach(m => {
+        const li = document.createElement("li");
+        li.innerHTML = `${m.servicoId.nome} — ${m.data}`;
+        lista.appendChild(li);
+    });
+}
 
-  const formData = new FormData();
-  formData.append("nome", document.getElementById("editNome").value);
-  formData.append("email", document.getElementById("editEmail").value);
+/* ----- Marcações ----- */
+async function carregarMarcacoes() {
+    const lista = document.getElementById("marcacoes-lista");
+    lista.innerHTML = "<li>A carregar...</li>";
 
-  const resp = await fetch(`${API_URL}/update`, {
-    method: "PUT",
-    headers: { Authorization: `Bearer ${token}` },
-    body: formData
-  });
+    const dados = await api(`http://localhost:3000/api/marcacoes?clienteId=${user.id}`);
 
-  if (resp.ok) {
-    alert("Perfil atualizado com sucesso!");
-    location.reload();
-  }
-};
+    lista.innerHTML = "";
 
-// Logout
-document.getElementById("logoutBtn").onclick = () => {
-  localStorage.removeItem("token");
-  window.location.href = "login.html";
-};
+    if (!dados.futuras || dados.futuras.length === 0) {
+        lista.innerHTML = "<li>Nenhuma marcação.</li>";
+        return;
+    }
 
-// Apagar conta
-document.getElementById("deleteBtn").onclick = async () => {
-  if (!confirm("Tens a certeza que queres apagar a conta?")) return;
+    dados.futuras.forEach(m => {
+        const li = document.createElement("li");
+        li.innerHTML = `${m.servicoId.nome} — ${m.data} ${m.hora}`;
+        lista.appendChild(li);
+    });
+}
 
-  const token = localStorage.getItem("token");
+/* ----- Logout ----- */
+document.querySelector(".logout-btn").addEventListener("click", () => {
+    localStorage.clear();
+    window.location.href = "login.html";
+});
 
-  await fetch(`${API_URL}/delete`, {
-    method: "DELETE",
-    headers: { Authorization: `Bearer ${token}` }
-  });
-
-  localStorage.removeItem("token");
-  window.location.href = "index.html";
-};
+/* ----- Iniciar ----- */
+carregarMotos();
+carregarHistorico();
+carregarMarcacoes();

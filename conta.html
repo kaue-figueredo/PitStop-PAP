@@ -5,26 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>PITSTOP — Conta do Cliente</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
-
-  <!-- CSS global -->
   <link rel="stylesheet" href="css/main.css"/>
-  <!-- CSS desta página -->
   <link rel="stylesheet" href="css/conta.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
 </head>
 
 <body>
 
-<!-- ============= NAVBAR ORIGINAL ============= -->
 <header class="header">
   <div class="container row">
     <div class="brand">
       <div class="brand-logo">
-        <img src="img/logo-pitstop-wide.png" alt="PITSTOP Fast Service">
+        <img src="img/logo-pitstop-square.png" alt="PITSTOP Fast Service">
       </div>
       <div>
+        <div class="brand-name">PITSTOP</div>
         <div class="brand-sub">Oficina de Motos • Odivelas</div>
       </div>
     </div>
@@ -34,17 +29,18 @@
       <a href="servicos.html">Serviços</a>
       <a href="sobre.html">Sobre</a>
       <a href="contactos.html">Contactos</a>
-      <a href="marcacao.html">Marcação</a>
+      <a href="marcacao.html" class="active">Marcação</a>
     </nav>
 
-    <div class="actions" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
-      <a id="btnCart" class="btn btn-ghost" href="carrinho.html">🛒 Carrinho <span id="cartCount" class="cart-count">0</span></a>
-      <a id="btnLogin" class="btn btn-outline" href="conta.html">Conta</a>
-      <a class="btn" href="https://wa.me/351924911520" target="_blank" rel="noreferrer">WhatsApp</a>
+    <div class="actions">
+      <a id="btnCart" class="btn btn-ghost" href="carrinho.html">
+        🛒 Carrinho <span id="cartCount" class="cart-count">0</span>
+      </a>
+      <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
+      <a class="btn" href="https://wa.me/351924911520" target="_blank">WhatsApp</a>
     </div>
   </div>
 </header>
-
 
 <script>
   (function(){
@@ -56,55 +52,70 @@
   })();
 </script>
 
-<!-- ========== FUNDO DA PÁGINA (NÃO AFETA NAVBAR) ========== -->
+
+
 <div class="page-bg">
 
-  <main class="conta-container">
+<main class="conta-container">
 
-    <!-- PERFIL DO CLIENTE -->
-    <div class="perfil-card">
-        <img id="avatar" class="avatar" src="media/icon.jfif" alt="Foto do cliente"/>
-      <h2 id="nome"></h2>
-      <p id="email"></p>
-      <p id="telefone"></p>
-      <p id="morada"></p>
+  <!-- PERFIL -->
+  <div class="perfil-card">
+    <img class="avatar" src="media/icon.jfif" alt="icon">
+    <h2 id="nome"></h2>
+    <p id="email"></p>
+    <p id="telefone"></p>
 
-      <button class="btn editar-btn">Editar dados</button>
-      <button class="btn btn-outline logout-btn">Terminar sessão</button>
+    <button class="btn btn-outline logout-btn">Terminar sessão</button>
+  </div>
+
+
+  <!-- COLUNA DIREITA -->
+  <div class="info-wrapper">
+
+    <!-- MINHAS MOTOS -->
+    <div class="box">
+      <h3>Minhas Motos</h3>
+
+      <table class="tabela-motos" id="tabela-motos">
+        <thead>
+          <tr>
+            <th>Modelo</th>
+            <th>Matrícula</th>
+            <th>Ano</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <button id="btnExpandirMoto" class="btn-outline expandir">+ Adicionar Moto</button>
+
+      <div id="areaAdicionarMoto" class="motobox esconder">
+        <input id="motoModelo" type="text" placeholder="Modelo">
+        <input id="motoMatricula" type="text" placeholder="Matrícula">
+        <input id="motoAno" type="number" placeholder="Ano">
+
+        <button id="btnGuardarMoto" class="btn">Guardar</button>
+      </div>
     </div>
 
-    <!-- COLUNA DIREITA -->
-    <div class="info-wrapper">
-
-      <!-- MOTO -->
-      <div class="box">
-        <h3>Minha Moto</h3>
-        <p><strong>Modelo:</strong> <span id="modelo-moto"></span></p>
-        <p><strong>Matrícula:</strong> <span id="matricula"></span></p>
-        <p><strong>KMs:</strong> <span id="kms"></span></p>
-        <p><strong>Ano:</strong> <span id="ano-moto"></span></p>
-
-        <button class="btn btn-outline">Atualizar quilometragem</button>
-      </div>
-
-      <!-- HISTÓRICO -->
-      <div class="box">
-        <h3>Histórico de Serviços</h3>
-        <ul id="historico-lista"></ul>
-      </div>
-
-      <!-- MARCAÇÕES -->
-      <div class="box">
-        <h3>Próximas Marcações</h3>
-        <ul id="agendamentos-lista"></ul>
-        <button class="btn btn-outline">Marcar novo serviço</button>
-      </div>
-
+    <!-- HISTÓRICO -->
+    <div class="box">
+      <h3>Histórico de Serviços</h3>
+      <ul id="historico-lista"></ul>
     </div>
 
-  </main>
+    <!-- MARCAÇÕES -->
+    <div class="box">
+      <h3>Marcações</h3>
+      <ul id="marcacoes-lista"></ul>
+    </div>
+
+  </div>
+
+</main>
 
 </div>
 
+<script src="js/conta.js"></script>
 </body>
 </html>

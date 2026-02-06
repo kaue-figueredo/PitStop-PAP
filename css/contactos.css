@@ -1,0 +1,53 @@
+.contactos-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  color: #fff;
+}
+
+.titulo-contactos {
+  font-size: 2.4rem;
+  font-weight: 700;
+  margin-bottom: 2rem;
+}
+
+.contactos-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.contactos-card {
+  background: #14151a;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.25);
+}
+
+.contacto-item {
+  display: flex;
+  align-items: flex-start;
+  gap: .8rem;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.contacto-item .icon {
+  font-size: 1.4rem;
+}
+
+.contactos-card a {
+  color: #4ea7ff;
+  text-decoration: none;
+}
+
+.contactos-card a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .contactos-grid {
+    grid-template-columns: 1fr;
+  }
+}

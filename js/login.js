@@ -18,9 +18,9 @@ document.querySelector("#loginForm").addEventListener("submit", async (e) => {
 
         const res = await req.json();
 
-        if (res.token) {
-            localStorage.setItem("token", res.token);
-            localStorage.setItem("user", JSON.stringify(res.user));
+        if (res.token && res.user) {
+            localStorage.setItem("pitstop_token", res.token);
+            localStorage.setItem("pitstop_user", JSON.stringify(res.user));
 
             alert("Login efetuado com sucesso!");
             window.location.href = "index.html";
