@@ -3,18 +3,17 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>PITSTOP — Marcação</title>
+  <title>PITSTOP - Marcacao</title>
 
-  <meta name="description" content="Oficina de motos em Odivelas. Revisões, travões, pneus e manutenção completa — rápida, justa e transparente."/>
-  <meta name="keywords" content="oficina motos odivelas, pitstop, revisão moto, travões, pneus, mecânica motos lisboa"/>
+  <meta name="description" content="Agende revisao, manutencao e servicos para a sua moto na PITSTOP em Odivelas."/>
+  <meta name="keywords" content="marcacao oficina motos, agendar revisao moto, pitstop odivelas"/>
 
   <link rel="stylesheet" href="css/main.css"/>
-  <link rel="stylesheet" href="css/marcacao.css">
+  <link rel="stylesheet" href="css/marcacao.css"/>
 
-
-  <!-- Flatpickr -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
 </head>
 
 <body>
@@ -27,24 +26,22 @@
       </div>
       <div>
         <div class="brand-name">PITSTOP</div>
-        <div class="brand-sub">Oficina de Motos • Odivelas</div>
+        <div class="brand-sub">Oficina de Motos - Odivelas</div>
       </div>
     </div>
 
     <nav>
-      <a href="index.html">Início</a>
-      <a href="servicos.html">Serviços</a>
+      <a href="index.html">Inicio</a>
+      <a href="servicos.html">Servicos</a>
       <a href="sobre.html">Sobre</a>
       <a href="contactos.html">Contactos</a>
-      <a href="marcacao.html" class="active">Marcação</a>
+      <a href="marcacao.html" class="active">Marcacao</a>
     </nav>
 
-    <div class="actions">
-      <a id="btnCart" class="btn btn-ghost" href="carrinho.html">
-        🛒 Carrinho <span id="cartCount" class="cart-count">0</span>
-      </a>
+    <div class="actions booking-actions-header">
+      <a id="btnCart" class="btn btn-ghost" href="carrinho.html">Carrinho <span id="cartCount" class="cart-count">0</span></a>
       <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
-      <a class="btn" href="https://wa.me/351924911520" target="_blank">WhatsApp</a>
+      <a class="btn" href="https://wa.me/351924911520" target="_blank" rel="noreferrer">WhatsApp</a>
     </div>
   </div>
 </header>
@@ -52,72 +49,114 @@
 <script>
   (function(){
     try {
-      const u = localStorage.getItem('pitstop_user');
-      const b = document.getElementById('btnLogin');
-      if (u) { 
-        b.textContent = 'Conta'; 
-        b.href = 'conta.html'; 
+      const usuarioRaw = localStorage.getItem("pitstop_user") || localStorage.getItem("user");
+      const botaoLogin = document.getElementById("btnLogin");
+      if (usuarioRaw && botaoLogin) {
+        botaoLogin.textContent = "Conta";
+        botaoLogin.href = "conta.html";
       }
-    } catch(e){}
+    } catch (erroSessao) {}
   })();
 </script>
 
+<main class="section container booking-page">
+  <section class="booking-intro">
+    <h1 class="booking-title">Marcacao de servico</h1>
+    <p class="booking-subtitle">Selecione servico, data e horario. A confirmacao fica associada a sua conta de cliente.</p>
+  </section>
 
-<main>
-<section class="section container">
+  <section class="booking-layout">
+    <form class="booking-card" id="bookingForm" novalidate>
+      <div class="booking-grid">
+        <div class="booking-field">
+          <label for="bookingName">Nome *</label>
+          <input id="bookingName" class="booking-input" name="name" placeholder="Nome" required />
+        </div>
 
-  <h1 class="page-title">Marcação</h1>
-  <p class="page-subtitle">Preencha o formulário para agendar a sua visita.</p>
+        <div class="booking-field">
+          <label for="bookingPhone">Telemovel *</label>
+          <input id="bookingPhone" class="booking-input" name="phone" placeholder="Telemovel" required />
+        </div>
 
-  <form class="booking-card" id="bookingForm">
-    <div class="booking-grid">
+        <div class="booking-field">
+          <label for="bookingEmail">Email</label>
+          <input id="bookingEmail" class="booking-input" name="email" placeholder="Email (opcional)" />
+        </div>
 
-      <input class="booking-input" name="name" placeholder="Nome" required />
-      <input class="booking-input" name="phone" placeholder="Telemóvel" required />
+        <div class="booking-field">
+          <label for="bookingPlate">Matricula</label>
+          <input id="bookingPlate" class="booking-input" name="plate" placeholder="Matricula (opcional)" />
+        </div>
 
-      <input class="booking-input" name="email" placeholder="Email (opcional)" />
-      <input class="booking-input" name="plate" placeholder="Matrícula" />
+        <div class="booking-field booking-field-full">
+          <label for="bookingModel">Marca / Modelo</label>
+          <input id="bookingModel" class="booking-input" name="model" placeholder="Ex: Honda CB500" />
+        </div>
 
-      <input class="booking-input" name="model" placeholder="Marca/Modelo" />
+        <div class="booking-field">
+          <label for="service">Servico *</label>
+          <select class="booking-select" id="service" name="service" required>
+            <option value="">Selecione um servico</option>
+          </select>
+        </div>
 
-      <select class="booking-select" id="service" name="service" required>
-        <option value="">Selecione um serviço</option>
-      </select>
+        <div class="booking-field">
+          <label for="date">Data *</label>
+          <input class="booking-input" type="text" id="date" name="date" placeholder="Escolha a data" required />
+        </div>
 
-      <input class="booking-input" type="text" id="date" name="date" placeholder="Escolha a data" required />
-      
-      <select class="booking-select" id="time" name="time" required>
-        <option value="">Escolha um horário</option>
-      </select>
+        <div class="booking-field booking-field-full">
+          <label for="time">Horario *</label>
+          <select class="booking-select" id="time" name="time" required>
+            <option value="">Escolha um horario</option>
+          </select>
+          <p class="booking-help">Os horarios disponiveis mudam conforme servico e agenda da oficina.</p>
+        </div>
 
-      <textarea class="booking-textarea" name="notes" placeholder="Notas adicionais"></textarea>
+        <div class="booking-field booking-field-full">
+          <label for="bookingNotes">Notas adicionais</label>
+          <textarea id="bookingNotes" class="booking-textarea" name="notes" placeholder="Descreva o que precisa (opcional)"></textarea>
+        </div>
+      </div>
 
-    </div>
+      <div class="booking-actions-row">
+        <button class="booking-btn booking-btn-primary" type="submit">Marcar marcacao</button>
+        <a class="booking-btn booking-btn-outline" target="_blank" rel="noreferrer"
+           href="https://wa.me/351924911520?text=Ola,%20quero%20agendar%20um%20servico%20para%20a%20minha%20moto.">
+           Falar no WhatsApp
+        </a>
+      </div>
 
-    <div class="booking-actions">
-      <button class="booking-btn booking-btn-primary" type="submit">Enviar pedido</button>
-      
-      <a class="booking-btn booking-btn-outline" target="_blank"
-         href="https://wa.me/351924911520?text=Olá,%20quero%20agendar%20um%20serviço%20para%20a%20minha%20moto.">
-         Falar no WhatsApp
-      </a>
-    </div>
+      <p id="bookingMsg" class="booking-message" role="status" aria-live="polite"></p>
+    </form>
 
-    <p id="bookingMsg"></p>
-</form>
+    <aside class="card booking-side-panel">
+      <h2>Informacao rapida</h2>
+      <ul class="booking-side-list">
+        <li><strong>Morada:</strong> Praceta Augusto Castilho 20B, Odivelas</li>
+        <li><strong>Telefone:</strong> +351 924 911 520</li>
+        <li><strong>Horario:</strong> Seg-Sex 09:00-13:00 / 14:00-18:00</li>
+        <li><strong>Sabado:</strong> 09:00-13:00</li>
+      </ul>
 
+      <div class="booking-side-tip">
+        <h3>Dica</h3>
+        <p>Para acelerar o atendimento, inclua modelo, matricula e sintoma nas notas.</p>
+      </div>
 
-</section>
+      <a class="btn booking-side-btn" href="servicos.html">Ver servicos</a>
+    </aside>
+  </section>
 </main>
 
 <footer>
   <div class="container footer-row">
-    <div>© 2025 PITSTOP — Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
-    <div>Seg–Sex 09:00–13:00 / 14:00–18:00 · Sáb 09:00–13:00 · Dom fechado</div>
+    <div>(c) 2025 PITSTOP - Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
+    <div>Seg-Sex 09:00-13:00 / 14:00-18:00 - Sab 09:00-13:00 - Dom fechado</div>
   </div>
 </footer>
 
-<a href="https://wa.me/351924911520" class="whatsapp-float" target="_blank">💬</a>
+<a href="https://wa.me/351924911520" class="whatsapp-float" target="_blank" rel="noreferrer" aria-label="WhatsApp PITSTOP">W</a>
 
 <script src="js/cart.js"></script>
 <script src="js/guard.js"></script>
@@ -126,10 +165,10 @@
 
 <script>
   (function(){
-    const header = document.querySelector('.header');
-    window.addEventListener('scroll', () => {
-      if(!header) return;
-      header.classList.toggle('shrink', window.scrollY > 50);
+    const cabecalho = document.querySelector('.header');
+    window.addEventListener('scroll', function(){
+      if(!cabecalho) return;
+      cabecalho.classList.toggle('shrink', window.scrollY > 50);
     });
   })();
 </script>

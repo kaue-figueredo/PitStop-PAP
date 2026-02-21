@@ -1,14 +1,15 @@
+// Rotas de servicos da oficina.
 const express = require("express");
 const router = express.Router();
 const Servico = require("../models/Servico");
 
-// Buscar todos os serviços
-router.get("/", async (req, res) => {
+// Endpoint publico para listar todos os servicos disponiveis.
+router.get("/", async (requisicaoHttp, respostaHttp) => {
   try {
-    const servicos = await Servico.find();
-    res.json(servicos);
-  } catch (err) {
-    res.status(500).json({ message: "Erro ao buscar serviços" });
+    const listaServicos = await Servico.find();
+    return respostaHttp.json(listaServicos);
+  } catch (erroServicos) {
+    return respostaHttp.status(500).json({ message: "Erro ao buscar servicos" });
   }
 });
 

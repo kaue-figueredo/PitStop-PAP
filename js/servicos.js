@@ -1,30 +1,31 @@
+// Carrega os servicos da API e renderiza cards na pagina de servicos.
 async function carregarServicos() {
     try {
-        const res = await fetch("http://localhost:3000/api/servicos");
-        const servicos = await res.json();
+        const respostaHttp = await fetch("http://localhost:3000/api/servicos");
+        const listaServicos = await respostaHttp.json();
 
-        const container = document.getElementById("servicosLista");
-        container.innerHTML = "";
+        const containerServicos = document.getElementById("servicosLista");
+        containerServicos.innerHTML = "";
 
-        servicos.forEach(serv => {
-            container.innerHTML += `
+        // Renderiza cada servico com link direto para agendamento.
+        listaServicos.forEach(servicoItem => {
+            containerServicos.innerHTML += `
                 <div class="servico-card">
-                    <h3>${serv.nome}</h3>
-                    <p>${serv.descricao}</p>
-                    <p><strong>Preço:</strong> ${serv.preco}€</p>
-                    <p><strong>Duração:</strong> ${serv.duracao} min</p>
-                    <a href="marcacao.html?servico=${serv._id}" class="btn">
+                    <h3>${servicoItem.nome}</h3>
+                    <p>${servicoItem.descricao}</p>
+                    <p><strong>Preco:</strong> ${servicoItem.preco} EUR</p>
+                    <p><strong>Duracao:</strong> ${servicoItem.duracao} min</p>
+                    <a href="marcacao.html?servico=${servicoItem._id}" class="btn">
                         Agendar
                     </a>
                 </div>
             `;
         });
-
-    } catch (err) {
-        console.log(err);
-        alert("Erro ao carregar serviços.");
+    } catch (erroServicos) {
+        console.log(erroServicos);
+        alert("Erro ao carregar servicos.");
     }
 }
 
-// Iniciar quando a página abrir
+// Arranque automatico ao abrir a pagina.
 carregarServicos();

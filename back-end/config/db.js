@@ -1,11 +1,15 @@
+// Ligacao MongoDB da aplicacao.
 const mongoose = require("mongoose");
+const { MONGO_URI } = require("./env");
 
 async function connectDB() {
     try {
-        await mongoose.connect("mongodb://127.0.0.1:27017/oficina");
-        console.log("📌 MongoDB ligado com sucesso");
-    } catch (error) {
-        console.log("Erro ao ligar à base de dados", error);
+        // Abre conexao com a base definida no .env.
+        await mongoose.connect(MONGO_URI);
+        console.log("MongoDB ligado com sucesso");
+    } catch (erroConexao) {
+        // Interrompe arranque caso a base nao esteja acessivel.
+        console.error("Erro ao ligar a base de dados:", erroConexao);
         process.exit(1);
     }
 }

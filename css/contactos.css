@@ -1,53 +1,220 @@
-.contactos-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 40px 20px;
-  color: #fff;
+.contact-page {
+  padding-top: 110px;
 }
 
-.titulo-contactos {
-  font-size: 2.4rem;
-  font-weight: 700;
-  margin-bottom: 2rem;
-}
-
-.contactos-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-}
-
-.contactos-card {
-  background: #14151a;
-  padding: 2rem;
-  border-radius: 16px;
-  box-shadow: 0 0 10px rgba(0,0,0,0.25);
-}
-
-.contacto-item {
+.contact-actions {
   display: flex;
-  align-items: flex-start;
-  gap: .8rem;
-  margin-bottom: 1rem;
-  font-size: 1rem;
-  line-height: 1.4;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
 }
 
-.contacto-item .icon {
-  font-size: 1.4rem;
+.contact-header {
+  margin-bottom: 1.4rem;
+  max-width: 760px;
 }
 
-.contactos-card a {
-  color: #4ea7ff;
+.contact-title {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  letter-spacing: 0.02em;
+  margin-bottom: 0.5rem;
+}
+
+.contact-subtitle {
+  color: #c2c4d7;
+  line-height: 1.6;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 1.2rem;
+  align-items: stretch;
+}
+
+.contact-card {
+  padding: 1.35rem;
+}
+
+.contact-card h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.2rem;
+}
+
+.contact-list {
+  list-style: none;
+  display: grid;
+  gap: 0.95rem;
+  margin-top: 0.75rem;
+}
+
+.contact-item {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.contact-label {
+  color: #8b8ea4;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.contact-value {
+  color: #f6f7ff;
   text-decoration: none;
+  line-height: 1.45;
 }
 
-.contactos-card a:hover {
+a.contact-value:hover {
+  color: #ff8080;
+}
+
+.contact-action-row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.contact-action-row .btn {
+  padding: 0.52rem 0.95rem;
+  font-size: 0.84rem;
+}
+
+.contact-map {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-map iframe {
+  width: 100%;
+  min-height: 360px;
+  border: 0;
+  display: block;
+}
+
+.contact-map-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.map-link {
+  color: #8fc2ff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.map-link:hover {
+  color: #bfdcff;
   text-decoration: underline;
 }
 
-@media (max-width: 900px) {
-  .contactos-grid {
+.contact-quick-grid {
+  margin-top: 1.2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 1.2rem;
+}
+
+.schedule-list {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+}
+
+.schedule-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 0.7rem 0.8rem;
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 0.92rem;
+}
+
+.schedule-row strong {
+  color: #f9f9ff;
+  font-size: 0.88rem;
+}
+
+.schedule-note {
+  margin-top: 0.9rem;
+  color: #a4a7bf;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.quick-form-subtitle {
+  color: #aeb1c6;
+  margin-top: 0.25rem;
+  margin-bottom: 0.7rem;
+  font-size: 0.92rem;
+}
+
+.quick-form {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.quick-form .textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.quick-form .btn {
+  width: fit-content;
+}
+
+@media (max-width: 980px) {
+  .contact-grid {
     grid-template-columns: 1fr;
+  }
+
+  .contact-map {
+    min-height: 360px;
+  }
+
+  .contact-quick-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .contact-page {
+    padding-top: 96px;
+  }
+
+  .contact-card {
+    padding: 1rem;
+  }
+
+  .contact-action-row .btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .contact-map iframe {
+    min-height: 300px;
+  }
+
+  .schedule-row {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

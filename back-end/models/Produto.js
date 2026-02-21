@@ -1,3 +1,4 @@
+// Model de produtos para a loja.
 const mongoose = require("mongoose");
 
 const ProdutoSchema = new mongoose.Schema({

@@ -1,46 +1,66 @@
+// Controller de autenticacao (registo e login).
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
+const { JWT_SECRET, JWT_EXPIRES_IN } = require("../config/env");
 
 module.exports = {
-    async register(req, res) {
+    async register(requisicaoHttp, respostaHttp) {
         try {
-            const { nome, email, password, telefone } = req.body;
+            // Dados recebidos do formulario de registo.
+            const { nome, email, password, telefone } = requisicaoHttp.body;
 
-            const existe = await User.findOne({ email });
-            if (existe) return res.status(400).json({ erro: "Email já registado" });
+            // Impede registo duplicado pelo mesmo email.
+            const utilizadorExistente = await User.findOne({ email });
+            if (utilizadorExistente) {
+                return respostaHttp.status(400).json({ erro: "Email ja registado" });
+            }
 
+            // Cria utilizador novo (password e encriptada no pre-save do model).
             await User.create({ nome, email, password, telefone });
 
-            res.json({ msg: "Conta criada com sucesso" });
+            return respostaHttp.json({ msg: "Conta criada com sucesso" });
         } catch {
-            res.status(500).json({ erro: "Erro ao criar conta" });
+            return respostaHttp.status(500).json({ erro: "Erro ao criar conta" });
         }
     },
 
-    async login(req, res) {
+    async login(requisicaoHttp, respostaHttp) {
         try {
-            const { email, password } = req.body;
+            // Credenciais de acesso enviadas pelo frontend.
+            const { email, password } = requisicaoHttp.body;
 
-            const user = await User.findOne({ email });
-            if (!user) return res.status(404).json({ erro: "Utilizador não encontrado" });
+            // Procura utilizador por email.
+            const utilizador = await User.findOne({ email });
+            if (!utilizador) {
+                return respostaHttp.status(404).json({ erro: "Utilizador nao encontrado" });
+            }
 
-            const valido = await user.validarPassword(password);
-            if (!valido) return res.status(401).json({ erro: "Password incorreta" });
+            // Compara password enviada com hash guardada na base.
+            const passwordValida = await utilizador.validarPassword(password);
+            if (!passwordValida) {
+                return respostaHttp.status(401).json({ erro: "Password incorreta" });
+            }
 
-            const token = jwt.sign({ id: user._id }, "SEGREDO123", { expiresIn: "7d" });
+            // Gera JWT assinado com validade definida no .env.
+            const tokenAutenticacao = jwt.sign(
+                { id: utilizador._id },
+                JWT_SECRET,
+                { expiresIn: JWT_EXPIRES_IN }
+            );
 
-            res.json({
+            // Resposta de sessao enviada para o frontend.
+            return respostaHttp.json({
                 msg: "Login efetuado",
-                token,
+                token: tokenAutenticacao,
                 user: {
-                    id: user._id,
-                    nome: user.nome,
-                    email: user.email,
-                    telefone: user.telefone
+                    id: utilizador._id,
+                    nome: utilizador.nome,
+                    email: utilizador.email,
+                    telefone: utilizador.telefone
                 }
             });
         } catch {
-            res.status(500).json({ erro: "Erro no login" });
+            return respostaHttp.status(500).json({ erro: "Erro no login" });
         }
     }
 };

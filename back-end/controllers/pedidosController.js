@@ -1,13 +1,16 @@
+// Controller de pedidos (checkout de carrinho).
 const Pedido = require("../models/Pedido");
 
 module.exports = {
-    async criar(req, res) {
-        const pedido = await Pedido.create(req.body);
-        res.json(pedido);
+    async criar(requisicaoHttp, respostaHttp) {
+        // Cria novo pedido com dados enviados pelo frontend.
+        const pedidoCriado = await Pedido.create(requisicaoHttp.body);
+        return respostaHttp.json(pedidoCriado);
     },
 
-    async listar(req, res) {
-        const pedidos = await Pedido.find();
-        res.json(pedidos);
+    async listar(requisicaoHttp, respostaHttp) {
+        // Lista todos os pedidos guardados na base.
+        const listaPedidos = await Pedido.find();
+        return respostaHttp.json(listaPedidos);
     }
 };

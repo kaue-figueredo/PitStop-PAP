@@ -1,3 +1,4 @@
+// Model de motos associadas ao cliente.
 const mongoose = require("mongoose");
 
 const MotoSchema = new mongoose.Schema({

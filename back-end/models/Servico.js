@@ -1,3 +1,4 @@
+// Model de servicos da oficina.
 const mongoose = require("mongoose");
 
 const ServicoSchema = new mongoose.Schema({
