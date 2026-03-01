@@ -14,6 +14,13 @@ function limparTexto(valor) {
     return typeof valor === "string" ? valor.trim() : "";
 }
 
+function normalizarMetodoPagamento(valorMetodo) {
+    // Normaliza metodo de pagamento para os valores suportados.
+    const metodo = limparTexto(valorMetodo).toLowerCase();
+    const metodosAceites = new Set(["oficina", "mbway", "cartao", "transferencia"]);
+    return metodosAceites.has(metodo) ? metodo : "oficina";
+}
+
 function criarDataHoraLocal(data, hora) {
     // Junta data e hora em objeto Date local.
     return new Date(`${data}T${hora}:00`);
@@ -32,7 +39,7 @@ function periodosDoDia(diaSemana) {
 // Criar marcacao -----------------------------------------------------
 exports.criarMarcacao = async (req, res) => {
     try {
-        const { servicoId, nome, telefone, email, matricula, modelo, data, hora, notas } = req.body;
+        const { servicoId, nome, telefone, email, matricula, modelo, data, hora, notas, metodoPagamento } = req.body;
         const clienteId = req.userId;
 
         const nomeLimpo = limparTexto(nome);
@@ -41,6 +48,7 @@ exports.criarMarcacao = async (req, res) => {
         const matriculaLimpa = limparTexto(matricula);
         const modeloLimpo = limparTexto(modelo);
         const notasLimpas = limparTexto(notas);
+        const metodoPagamentoNormalizado = normalizarMetodoPagamento(metodoPagamento);
 
         // Obrigatorios reais
         if (!servicoId || !nomeLimpo || !telefoneLimpo || !data || !hora) {
@@ -65,7 +73,8 @@ exports.criarMarcacao = async (req, res) => {
 
         const conflito = await Marcacao.findOne({
             status: { $ne: "cancelled" },
-            $or: [{ inicio: { $lt: fim }, fim: { $gt: inicio } }]
+            inicio: { $lt: fim },
+            fim: { $gt: inicio }
         });
 
         if (conflito) {
@@ -88,7 +97,9 @@ exports.criarMarcacao = async (req, res) => {
             fim,
             notas: notasLimpas || null,
             referenceNumber,
-            status: "confirmed"
+            status: "confirmed",
+            metodoPagamento: metodoPagamentoNormalizado,
+            estadoPagamento: "pendente"
         });
 
         res.status(201).json(nova);
@@ -137,7 +148,8 @@ exports.getDisponibilidade = async (req, res) => {
 
                 const conflito = await Marcacao.findOne({
                     status: { $ne: "cancelled" },
-                    $or: [{ inicio: { $lt: fim }, fim: { $gt: inicio } }]
+                    inicio: { $lt: fim },
+                    fim: { $gt: inicio }
                 });
 
                 horarios.push({
@@ -240,7 +252,8 @@ exports.remarcarMarcacao = async (req, res) => {
         const conflito = await Marcacao.findOne({
             _id: { $ne: id },
             status: { $ne: "cancelled" },
-            $or: [{ inicio: { $lt: novoFim }, fim: { $gt: novoInicio } }]
+            inicio: { $lt: novoFim },
+            fim: { $gt: novoInicio }
         });
 
         if (conflito) {
@@ -307,7 +320,8 @@ exports.getResumoDisponibilidade = async (req, res) => {
 
                     const conflito = await Marcacao.findOne({
                         status: { $ne: "cancelled" },
-                        $or: [{ inicio: { $lt: fim }, fim: { $gt: inicio } }]
+                        inicio: { $lt: fim },
+                        fim: { $gt: inicio }
                     });
 
                     if (!conflito) {

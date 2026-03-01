@@ -33,6 +33,18 @@ const MarcacaoSchema = new mongoose.Schema({
         default: "confirmed"
     },
 
+    // Metodo de pagamento escolhido no checkout da marcacao.
+    metodoPagamento: {
+        type: String,
+        enum: ["oficina", "mbway", "cartao", "transferencia"],
+        default: "oficina"
+    },
+    estadoPagamento: {
+        type: String,
+        enum: ["pendente", "pago", "falhou"],
+        default: "pendente"
+    },
+
     // Momento de criacao do registo.
     criadoEm: { type: Date, default: Date.now }
 });

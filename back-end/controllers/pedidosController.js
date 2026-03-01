@@ -1,16 +1,96 @@
 // Controller de pedidos (checkout de carrinho).
 const Pedido = require("../models/Pedido");
 
+function normalizarTexto(valorTexto) {
+    return typeof valorTexto === "string" ? valorTexto.trim() : "";
+}
+
+function normalizarMetodoPagamento(valorMetodo) {
+    const metodo = normalizarTexto(valorMetodo).toLowerCase();
+    const metodosAceites = new Set(["balcao", "mbway", "cartao", "transferencia"]);
+    if (metodo === "oficina") return "balcao";
+    return metodosAceites.has(metodo) ? metodo : "balcao";
+}
+
+function normalizarItemPedido(itemBruto = {}) {
+    const produtoId = normalizarTexto(itemBruto.produtoId || itemBruto.slug);
+    const nome = normalizarTexto(itemBruto.nome || itemBruto.title) || "Servico";
+    const quantidade = Math.max(1, Number(itemBruto.quantidade ?? itemBruto.qty ?? 1) || 1);
+    const preco = Math.max(0, Number(itemBruto.preco ?? itemBruto.price ?? 0) || 0);
+
+    return { produtoId, nome, quantidade, preco };
+}
+
+function normalizarItensPedido(itensBrutos) {
+    if (!Array.isArray(itensBrutos)) return [];
+
+    return itensBrutos
+        .map(normalizarItemPedido)
+        .filter(itemNormalizado => itemNormalizado.nome && itemNormalizado.quantidade > 0);
+}
+
+function calcularTotalItens(itensPedido) {
+    return itensPedido.reduce((total, itemPedido) => {
+        return total + itemPedido.preco * itemPedido.quantidade;
+    }, 0);
+}
+
 module.exports = {
     async criar(requisicaoHttp, respostaHttp) {
-        // Cria novo pedido com dados enviados pelo frontend.
-        const pedidoCriado = await Pedido.create(requisicaoHttp.body);
-        return respostaHttp.json(pedidoCriado);
+        try {
+            if (!requisicaoHttp.userId) {
+                return respostaHttp.status(401).json({ erro: "Utilizador nao autenticado." });
+            }
+
+            // Cria novo pedido com dados enviados pelo frontend.
+            const itensPedido = normalizarItensPedido(requisicaoHttp.body?.itens);
+
+            if (!itensPedido.length) {
+                return respostaHttp.status(400).json({
+                    erro: "Pedido invalido. Adicione pelo menos um item ao carrinho."
+                });
+            }
+
+            const totalFinal = calcularTotalItens(itensPedido);
+
+            const payloadPedido = {
+                userId: requisicaoHttp.userId,
+                itens: itensPedido,
+                total: Number(totalFinal.toFixed(2)),
+                metodoPagamento: normalizarMetodoPagamento(requisicaoHttp.body?.metodoPagamento),
+                cliente: {
+                    nome: normalizarTexto(requisicaoHttp.body?.cliente?.nome),
+                    telefone: normalizarTexto(requisicaoHttp.body?.cliente?.telefone),
+                    email: normalizarTexto(requisicaoHttp.body?.cliente?.email)
+                },
+                endereco: {
+                    morada: normalizarTexto(requisicaoHttp.body?.endereco?.morada),
+                    codigoPostal: normalizarTexto(requisicaoHttp.body?.endereco?.codigoPostal),
+                    localidade: normalizarTexto(requisicaoHttp.body?.endereco?.localidade)
+                },
+                notas: normalizarTexto(requisicaoHttp.body?.notas)
+            };
+
+            const pedidoCriado = await Pedido.create(payloadPedido);
+            return respostaHttp.status(201).json(pedidoCriado);
+        } catch (erroCriarPedido) {
+            console.error("Erro ao criar pedido:", erroCriarPedido);
+            return respostaHttp.status(500).json({
+                erro: "Nao foi possivel criar o pedido neste momento."
+            });
+        }
     },
 
     async listar(requisicaoHttp, respostaHttp) {
-        // Lista todos os pedidos guardados na base.
-        const listaPedidos = await Pedido.find();
-        return respostaHttp.json(listaPedidos);
+        try {
+            // Lista todos os pedidos guardados na base.
+            const listaPedidos = await Pedido.find().sort({ data: -1 });
+            return respostaHttp.json(listaPedidos);
+        } catch (erroListarPedidos) {
+            console.error("Erro ao listar pedidos:", erroListarPedidos);
+            return respostaHttp.status(500).json({
+                erro: "Nao foi possivel carregar os pedidos."
+            });
+        }
     }
 };

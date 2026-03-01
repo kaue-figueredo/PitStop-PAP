@@ -1,24 +1,43 @@
 // Model de pedidos realizados no carrinho.
 const mongoose = require("mongoose");
 
+const PedidoItemSchema = new mongoose.Schema(
+    {
+        produtoId: { type: String, trim: true },
+        nome: { type: String, trim: true },
+        quantidade: { type: Number, min: 1, default: 1 },
+        preco: { type: Number, min: 0, default: 0 }
+    },
+    { _id: false }
+);
+
 const PedidoSchema = new mongoose.Schema({
     // Cliente associado ao pedido.
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
 
     // Lista de itens comprados.
-    itens: [
-        {
-            produtoId: String,
-            nome: String,
-            quantidade: Number,
-            preco: Number
-        }
-    ],
+    itens: { type: [PedidoItemSchema], default: [] },
 
     // Resumo financeiro do pedido.
-    total: Number,
-    metodoPagamento: String,
+    total: { type: Number, min: 0, default: 0 },
+    metodoPagamento: {
+        type: String,
+        enum: ["balcao", "mbway", "cartao", "transferencia"],
+        default: "balcao"
+    },
+    estadoPagamento: { type: String, default: "pendente" },
     estado: { type: String, default: "pendente" },
+    cliente: {
+        nome: { type: String, trim: true, default: "" },
+        telefone: { type: String, trim: true, default: "" },
+        email: { type: String, trim: true, default: "" }
+    },
+    endereco: {
+        morada: { type: String, trim: true, default: "" },
+        codigoPostal: { type: String, trim: true, default: "" },
+        localidade: { type: String, trim: true, default: "" }
+    },
+    notas: { type: String, trim: true, default: "" },
     data: { type: Date, default: Date.now }
 });
 

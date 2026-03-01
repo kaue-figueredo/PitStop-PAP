@@ -1,0 +1,277 @@
+// Controller da area administrativa.
+const User = require("../models/User");
+const Servico = require("../models/Servico");
+const Marcacao = require("../models/Marcacao");
+const Pedido = require("../models/Pedido");
+
+const STATUS_MARCACAO_VALIDOS = new Set(["pending", "confirmed", "cancelled"]);
+const STATUS_PAGAMENTO_VALIDOS = new Set(["pendente", "pago", "falhou"]);
+const STATUS_PEDIDO_VALIDOS = new Set(["pendente", "em_processamento", "concluido", "cancelado"]);
+
+function limparTexto(valorOriginal) {
+    return typeof valorOriginal === "string" ? valorOriginal.trim() : "";
+}
+
+function normalizarNumero(valorOriginal) {
+    const numero = Number(valorOriginal);
+    return Number.isFinite(numero) ? numero : NaN;
+}
+
+function inicioDoDia(dataRef = new Date()) {
+    const data = new Date(dataRef);
+    data.setHours(0, 0, 0, 0);
+    return data;
+}
+
+function fimDoDia(dataRef = new Date()) {
+    const data = new Date(dataRef);
+    data.setHours(23, 59, 59, 999);
+    return data;
+}
+
+function obterLimiteConsulta(req) {
+    const limiteNumero = Number(req.query?.limite);
+    if (!Number.isFinite(limiteNumero)) return 40;
+    return Math.min(Math.max(Math.floor(limiteNumero), 1), 200);
+}
+
+function validarStatusMarcacao(statusMarcacao) {
+    const status = limparTexto(statusMarcacao).toLowerCase();
+    return STATUS_MARCACAO_VALIDOS.has(status) ? status : "";
+}
+
+function validarStatusPagamento(statusPagamento) {
+    const status = limparTexto(statusPagamento).toLowerCase();
+    return STATUS_PAGAMENTO_VALIDOS.has(status) ? status : "";
+}
+
+function validarStatusPedido(statusPedido) {
+    const status = limparTexto(statusPedido).toLowerCase();
+    return STATUS_PEDIDO_VALIDOS.has(status) ? status : "";
+}
+
+function normalizarServicoPayload(payloadBruto = {}) {
+    const nome = limparTexto(payloadBruto.nome);
+    const descricao = limparTexto(payloadBruto.descricao);
+    const preco = normalizarNumero(payloadBruto.preco);
+    const duracao = normalizarNumero(payloadBruto.duracao);
+
+    if (!nome) return { erro: "Nome do servico e obrigatorio." };
+    if (!Number.isFinite(preco) || preco < 0) return { erro: "Preco invalido." };
+    if (!Number.isFinite(duracao) || duracao <= 0) return { erro: "Duracao invalida." };
+
+    return {
+        dados: {
+            nome,
+            descricao,
+            preco: Number(preco.toFixed(2)),
+            duracao: Math.round(duracao)
+        }
+    };
+}
+
+module.exports = {
+    async resumo(req, res) {
+        try {
+            const hojeInicio = inicioDoDia();
+            const hojeFim = fimDoDia();
+
+            const [
+                totalUtilizadores,
+                totalServicos,
+                totalMarcacoesHoje,
+                marcacoesPendentesPagamento,
+                pedidosPendentes,
+                receitaTotalPago
+            ] = await Promise.all([
+                User.countDocuments(),
+                Servico.countDocuments(),
+                Marcacao.countDocuments({
+                    inicio: { $gte: hojeInicio, $lte: hojeFim },
+                    status: { $ne: "cancelled" }
+                }),
+                Marcacao.countDocuments({
+                    status: { $ne: "cancelled" },
+                    estadoPagamento: "pendente"
+                }),
+                Pedido.countDocuments({ estado: { $in: ["pendente", "em_processamento"] } }),
+                Pedido.aggregate([
+                    { $match: { estadoPagamento: "pago" } },
+                    { $group: { _id: null, total: { $sum: "$total" } } }
+                ])
+            ]);
+
+            return res.json({
+                totalUtilizadores,
+                totalServicos,
+                totalMarcacoesHoje,
+                marcacoesPendentesPagamento,
+                pedidosPendentes,
+                receitaTotal: Number(receitaTotalPago?.[0]?.total || 0)
+            });
+        } catch (erroResumoAdmin) {
+            console.error("Erro ao obter resumo admin:", erroResumoAdmin);
+            return res.status(500).json({ erro: "Nao foi possivel carregar o resumo administrativo." });
+        }
+    },
+
+    async listarMarcacoes(req, res) {
+        try {
+            const limite = obterLimiteConsulta(req);
+            const listaMarcacoes = await Marcacao.find()
+                .populate("servicoId", "nome preco duracao")
+                .populate("clienteId", "nome email telefone role")
+                .sort({ inicio: -1, criadoEm: -1 })
+                .limit(limite);
+
+            return res.json(listaMarcacoes);
+        } catch (erroListarMarcacoesAdmin) {
+            console.error("Erro ao listar marcacoes (admin):", erroListarMarcacoesAdmin);
+            return res.status(500).json({ erro: "Nao foi possivel carregar as marcacoes." });
+        }
+    },
+
+    async atualizarMarcacao(req, res) {
+        try {
+            const { id } = req.params;
+            const statusMarcacao = validarStatusMarcacao(req.body?.status);
+            const statusPagamento = validarStatusPagamento(req.body?.estadoPagamento);
+
+            const dadosAtualizar = {};
+            if (statusMarcacao) dadosAtualizar.status = statusMarcacao;
+            if (statusPagamento) dadosAtualizar.estadoPagamento = statusPagamento;
+
+            if (!Object.keys(dadosAtualizar).length) {
+                return res.status(400).json({ erro: "Nenhum campo valido para atualizar na marcacao." });
+            }
+
+            const marcacaoAtualizada = await Marcacao.findByIdAndUpdate(
+                id,
+                dadosAtualizar,
+                { new: true }
+            )
+                .populate("servicoId", "nome preco duracao")
+                .populate("clienteId", "nome email telefone role");
+
+            if (!marcacaoAtualizada) {
+                return res.status(404).json({ erro: "Marcacao nao encontrada." });
+            }
+
+            return res.json(marcacaoAtualizada);
+        } catch (erroAtualizarMarcacaoAdmin) {
+            console.error("Erro ao atualizar marcacao (admin):", erroAtualizarMarcacaoAdmin);
+            return res.status(500).json({ erro: "Nao foi possivel atualizar a marcacao." });
+        }
+    },
+
+    async listarPedidos(req, res) {
+        try {
+            const limite = obterLimiteConsulta(req);
+            const listaPedidos = await Pedido.find()
+                .populate("userId", "nome email telefone role")
+                .sort({ data: -1 })
+                .limit(limite);
+
+            return res.json(listaPedidos);
+        } catch (erroListarPedidosAdmin) {
+            console.error("Erro ao listar pedidos (admin):", erroListarPedidosAdmin);
+            return res.status(500).json({ erro: "Nao foi possivel carregar os pedidos." });
+        }
+    },
+
+    async atualizarPedido(req, res) {
+        try {
+            const { id } = req.params;
+            const statusPedido = validarStatusPedido(req.body?.estado);
+            const statusPagamento = validarStatusPagamento(req.body?.estadoPagamento);
+
+            const dadosAtualizar = {};
+            if (statusPedido) dadosAtualizar.estado = statusPedido;
+            if (statusPagamento) dadosAtualizar.estadoPagamento = statusPagamento;
+
+            if (!Object.keys(dadosAtualizar).length) {
+                return res.status(400).json({ erro: "Nenhum campo valido para atualizar no pedido." });
+            }
+
+            const pedidoAtualizado = await Pedido.findByIdAndUpdate(
+                id,
+                dadosAtualizar,
+                { new: true }
+            ).populate("userId", "nome email telefone role");
+
+            if (!pedidoAtualizado) {
+                return res.status(404).json({ erro: "Pedido nao encontrado." });
+            }
+
+            return res.json(pedidoAtualizado);
+        } catch (erroAtualizarPedidoAdmin) {
+            console.error("Erro ao atualizar pedido (admin):", erroAtualizarPedidoAdmin);
+            return res.status(500).json({ erro: "Nao foi possivel atualizar o pedido." });
+        }
+    },
+
+    async listarServicos(req, res) {
+        try {
+            const listaServicos = await Servico.find().sort({ nome: 1 });
+            return res.json(listaServicos);
+        } catch (erroListarServicosAdmin) {
+            console.error("Erro ao listar servicos (admin):", erroListarServicosAdmin);
+            return res.status(500).json({ erro: "Nao foi possivel carregar os servicos." });
+        }
+    },
+
+    async criarServico(req, res) {
+        try {
+            const { dados, erro } = normalizarServicoPayload(req.body);
+            if (erro) return res.status(400).json({ erro });
+
+            const servicoCriado = await Servico.create(dados);
+            return res.status(201).json(servicoCriado);
+        } catch (erroCriarServicoAdmin) {
+            console.error("Erro ao criar servico (admin):", erroCriarServicoAdmin);
+            return res.status(500).json({ erro: "Nao foi possivel criar o servico." });
+        }
+    },
+
+    async atualizarServico(req, res) {
+        try {
+            const { id } = req.params;
+            const { dados, erro } = normalizarServicoPayload(req.body);
+            if (erro) return res.status(400).json({ erro });
+
+            const servicoAtualizado = await Servico.findByIdAndUpdate(id, dados, { new: true });
+            if (!servicoAtualizado) return res.status(404).json({ erro: "Servico nao encontrado." });
+
+            return res.json(servicoAtualizado);
+        } catch (erroAtualizarServicoAdmin) {
+            console.error("Erro ao atualizar servico (admin):", erroAtualizarServicoAdmin);
+            return res.status(500).json({ erro: "Nao foi possivel atualizar o servico." });
+        }
+    },
+
+    async removerServico(req, res) {
+        try {
+            const { id } = req.params;
+
+            const marcacaoAtivaServico = await Marcacao.findOne({
+                servicoId: id,
+                status: { $ne: "cancelled" },
+                inicio: { $gte: new Date() }
+            }).select("_id");
+
+            if (marcacaoAtivaServico) {
+                return res.status(409).json({
+                    erro: "Este servico tem marcacoes futuras ativas e nao pode ser removido."
+                });
+            }
+
+            const servicoRemovido = await Servico.findByIdAndDelete(id);
+            if (!servicoRemovido) return res.status(404).json({ erro: "Servico nao encontrado." });
+
+            return res.json({ msg: "Servico removido com sucesso." });
+        } catch (erroRemoverServicoAdmin) {
+            console.error("Erro ao remover servico (admin):", erroRemoverServicoAdmin);
+            return res.status(500).json({ erro: "Nao foi possivel remover o servico." });
+        }
+    }
+};

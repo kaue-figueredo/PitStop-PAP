@@ -4,9 +4,14 @@ const bcrypt = require("bcrypt");
 
 const UserSchema = new mongoose.Schema({
     nome: String,
-    email: { type: String, unique: true },
+    email: { type: String, unique: true, trim: true, lowercase: true },
     password: String,
     telefone: String,
+    role: {
+        type: String,
+        enum: ["cliente", "admin"],
+        default: "cliente"
+    },
     dataRegisto: { type: Date, default: Date.now }
 });
 

@@ -16,11 +16,12 @@ const motosRoutes = require("./routes/motos");
 
 // Rotas da API.
 app.use("/api/auth", require("./routes/auth"));
-app.use("/api/produtos", require("./routes/produtos"));
+app.use("/api/produtos", require("./routes/Produtos"));
 app.use("/api/servicos", require("./routes/servicos"));
 app.use("/api/marcacoes", require("./routes/marcacoes1"));
 app.use("/api/pedidos", require("./routes/pedidos"));
 app.use("/api/motos", motosRoutes);
+app.use("/api/admin", require("./routes/admin"));
 
 // Arranca servidor HTTP.
 app.listen(PORT, () => {
