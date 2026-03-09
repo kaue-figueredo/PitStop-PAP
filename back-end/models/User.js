@@ -1,12 +1,18 @@
 // Model de utilizador/cliente.
 const mongoose = require("mongoose");
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 
 const UserSchema = new mongoose.Schema({
     nome: String,
     email: { type: String, unique: true, trim: true, lowercase: true },
     password: String,
     telefone: String,
+    emailVerificado: { type: Boolean, default: false },
+    emailVerificadoEm: Date,
+    emailVerificacaoTokenHash: String,
+    emailVerificacaoExpiraEm: Date,
+    resetPasswordTokenHash: String,
+    resetPasswordExpiraEm: Date,
     role: {
         type: String,
         enum: ["cliente", "admin"],
