@@ -1,4 +1,10 @@
 // Trata o envio do formulario de registo de cliente.
+function obterUrlApiBase() {
+    const hostnameAtual = window.location.hostname;
+    const emAmbienteLocal = hostnameAtual === "localhost" || hostnameAtual === "127.0.0.1";
+    return emAmbienteLocal ? "http://localhost:3000" : "https://pitstop-pap.onrender.com";
+}
+
 document.querySelector("#regForm").addEventListener("submit", async (eventoSubmit) => {
     eventoSubmit.preventDefault();
 
@@ -16,7 +22,7 @@ document.querySelector("#regForm").addEventListener("submit", async (eventoSubmi
 
     try {
         // Faz registo do utilizador no backend.
-        const requisicaoHttp = await fetch("http://localhost:3000/api/auth/register", {
+        const requisicaoHttp = await fetch(`${obterUrlApiBase()}/api/auth/register`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ nome, email, password, telefone })

@@ -1,5 +1,11 @@
-// URL base da API usada pelas chamadas da pagina de conta.
-const URL_API_BASE = "http://localhost:3000";
+// URL base da API (local vs producao).
+function obterUrlApiBase() {
+    const hostnameAtual = window.location.hostname;
+    const emAmbienteLocal = hostnameAtual === "localhost" || hostnameAtual === "127.0.0.1";
+    return emAmbienteLocal ? "http://localhost:3000" : "https://pitstop-pap.onrender.com";
+}
+
+const URL_API_BASE = obterUrlApiBase();
 
 // Mapa de elementos da UI para evitar querySelector repetido.
 const elementosConta = {
@@ -19,6 +25,7 @@ const elementosConta = {
     botaoGuardarMoto: document.getElementById("botaoGuardarMoto"),
     listaMarcacoes: document.getElementById("marcacoesLista"),
     listaHistorico: document.getElementById("historicoLista"),
+    botaoAdminPainel: document.getElementById("botaoAdminPainel"),
     botaoLogout: document.getElementById("botaoLogout")
 };
 
@@ -156,6 +163,19 @@ function preencherDadosPerfil(usuarioAtual) {
     if (elementosConta.telefonePerfil) {
         elementosConta.telefonePerfil.textContent = usuarioAtual.telefone || "Telemovel nao definido";
     }
+}
+
+// Mostra acesso ao painel admin apenas para perfis administradores.
+function atualizarAcessoAdmin(usuarioAtual) {
+    if (!elementosConta.botaoAdminPainel) return;
+
+    const roleUtilizador = String(usuarioAtual?.role || "").toLowerCase();
+    if (roleUtilizador === "admin") {
+        elementosConta.botaoAdminPainel.classList.remove("escondido");
+        return;
+    }
+
+    elementosConta.botaoAdminPainel.classList.add("escondido");
 }
 
 // Atualiza os indicadores numericos do painel lateral.
@@ -621,6 +641,7 @@ function validarSessaoInicial() {
     }
 
     preencherDadosPerfil(dadosSessaoConta.usuarioAtual);
+    atualizarAcessoAdmin(dadosSessaoConta.usuarioAtual);
     return true;
 }
 

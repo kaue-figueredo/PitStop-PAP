@@ -4,10 +4,20 @@ const elementSelectServico = document.getElementById("service");
 const elementSelectHorarios = document.getElementById("time");
 const formularioMarcacao = document.getElementById("bookingForm");
 const elementMensagemMarcacao = document.getElementById("bookingMsg");
+const elementPeriodoCalendario = document.getElementById("calendarMonthYear");
+const elementEstadoCalendario = document.getElementById("calendarStatus");
 
-// URL base da API.
-const URL_API_BASE = "http://localhost:3000";
+// URL base da API (local vs producao).
+function obterUrlApiBase() {
+    const hostnameAtual = window.location.hostname;
+    const emAmbienteLocal = hostnameAtual === "localhost" || hostnameAtual === "127.0.0.1";
+    return emAmbienteLocal ? "http://localhost:3000" : "https://pitstop-pap.onrender.com";
+}
+
+const URL_API_BASE = obterUrlApiBase();
 const conjuntoDatasBloqueadas = new Set();
+const cacheResumoMensal = new Map();
+let idUltimoPedidoResumo = 0;
 let instanciaCalendario = null;
 let dadosModoRemarcacao = null;
 
@@ -68,6 +78,20 @@ function definirMensagem(tipoMensagem, textoMensagem) {
     }
 }
 
+// Mensagem dedicada ao calendario (carregamento, resumo, erro).
+function definirEstadoCalendario(tipoEstado, textoEstado) {
+    if (!elementEstadoCalendario) return;
+
+    elementEstadoCalendario.classList.remove("is-loading", "is-ready", "is-error");
+    elementEstadoCalendario.textContent = textoEstado || "";
+
+    if (!textoEstado) return;
+
+    if (tipoEstado === "loading") elementEstadoCalendario.classList.add("is-loading");
+    if (tipoEstado === "ready") elementEstadoCalendario.classList.add("is-ready");
+    if (tipoEstado === "error") elementEstadoCalendario.classList.add("is-error");
+}
+
 // Limpa mensagem de estado.
 function limparMensagem() {
     definirMensagem("", "");
@@ -96,6 +120,11 @@ function criarChaveData(ano, mes, dia) {
     return `${ano}-${mesFormatado}-${diaFormatado}`;
 }
 
+// Chave usada para cache de disponibilidade por servico/mes.
+function criarChaveResumoMensal(ano, mes, servicoId) {
+    return `${ano}-${String(mes).padStart(2, "0")}::${servicoId}`;
+}
+
 // Atualiza conjunto de datas bloqueadas (cheias + inativas).
 function atualizarDatasBloqueadas(ano, mes, diasCheios = [], diasInativos = []) {
     conjuntoDatasBloqueadas.clear();
@@ -115,9 +144,84 @@ function limparHorarios() {
     elementSelectHorarios.innerHTML = `<option value="">Escolha um horario</option>`;
 }
 
+// Limpa data escolhida no campo e no flatpickr.
+function limparDataSelecionada() {
+    delete elementInputData.dataset.iso;
+    if (instanciaCalendario) instanciaCalendario.clear();
+}
+
+// Remove classes de disponibilidade aplicadas nos dias.
+function limparEstilosDiasCalendario() {
+    document.querySelectorAll(".flatpickr-day").forEach(diaCalendario => {
+        diaCalendario.classList.remove("disabled-day", "full-day", "available-day");
+    });
+}
+
+// Ativa/desativa campo de data de forma consistente no input real e no altInput.
+function definirInteracaoCampoData(permitirInteracao) {
+    if (!elementInputData) return;
+
+    elementInputData.disabled = !permitirInteracao;
+    elementInputData.classList.toggle("is-disabled", !permitirInteracao);
+
+    if (instanciaCalendario?.altInput) {
+        instanciaCalendario.altInput.disabled = !permitirInteracao;
+        instanciaCalendario.altInput.classList.toggle("is-disabled", !permitirInteracao);
+    }
+}
+
+// Marca visualmente carregamento de disponibilidade no campo de data.
+function definirCarregamentoCampoData(emCarregamento) {
+    if (!elementInputData) return;
+
+    elementInputData.classList.toggle("is-loading", emCarregamento);
+    if (instanciaCalendario?.altInput) {
+        instanciaCalendario.altInput.classList.toggle("is-loading", emCarregamento);
+    }
+}
+
 // Remove espacos de texto para evitar valores sujos.
 function normalizarTexto(textoOriginal) {
     return (textoOriginal || "").trim();
+}
+
+// Normaliza e deduplica lista de dias vinda da API.
+function normalizarListaDias(listaDias) {
+    if (!Array.isArray(listaDias)) return [];
+
+    return [...new Set(
+        listaDias
+            .map(Number)
+            .filter(numeroDia => Number.isInteger(numeroDia) && numeroDia > 0)
+    )].sort((a, b) => a - b);
+}
+
+// Formata mes/ano para mensagens de estado do calendario.
+function formatarMesAno(ano, mes) {
+    const dataMes = new Date(ano, mes - 1, 1);
+    const texto = new Intl.DateTimeFormat("pt-PT", { month: "long", year: "numeric" }).format(dataMes);
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+// Atualiza o texto de mes/ano na caixa informativa e no topo do popup.
+function atualizarPeriodoCalendario(ano, mes) {
+    const textoPeriodo = `Mes/Ano: ${formatarMesAno(ano, mes)}`;
+
+    if (elementPeriodoCalendario) {
+        elementPeriodoCalendario.textContent = textoPeriodo;
+    }
+
+    const containerCalendario = instanciaCalendario?.calendarContainer;
+    if (!containerCalendario) return;
+
+    let etiquetaPeriodoPopup = containerCalendario.querySelector(".flatpickr-month-year-pill");
+    if (!etiquetaPeriodoPopup) {
+        etiquetaPeriodoPopup = document.createElement("div");
+        etiquetaPeriodoPopup.className = "flatpickr-month-year-pill";
+        containerCalendario.prepend(etiquetaPeriodoPopup);
+    }
+
+    etiquetaPeriodoPopup.textContent = textoPeriodo;
 }
 
 // Devolve primeiro dia do mes visivel no calendario.
@@ -128,6 +232,94 @@ function obterMesVisivelCalendario() {
     }
 
     return new Date(instanciaCalendario.currentYear, instanciaCalendario.currentMonth, 1);
+}
+
+// Aplica classes no grid do calendario e devolve contagem visual do mes.
+function aplicarResumoVisualCalendario(ano, mes, diasCheios = [], diasInativos = []) {
+    limparEstilosDiasCalendario();
+
+    const conjuntoDiasCheios = new Set(diasCheios);
+    const conjuntoDiasInativos = new Set(diasInativos);
+    const dataHoje = new Date();
+    const mesAtual = ano === dataHoje.getFullYear() && mes === (dataHoje.getMonth() + 1);
+
+    const contagem = {
+        disponiveis: 0,
+        cheios: 0,
+        inativos: 0
+    };
+
+    document.querySelectorAll(".flatpickr-day").forEach(diaCalendario => {
+        if (diaCalendario.classList.contains("prevMonthDay") || diaCalendario.classList.contains("nextMonthDay")) {
+            return;
+        }
+
+        const numeroDia = Number.parseInt(diaCalendario.textContent, 10);
+        if (!Number.isFinite(numeroDia)) return;
+
+        if (mesAtual && numeroDia < dataHoje.getDate()) return;
+
+        if (conjuntoDiasInativos.has(numeroDia)) {
+            diaCalendario.classList.add("disabled-day");
+            contagem.inativos += 1;
+            return;
+        }
+
+        if (conjuntoDiasCheios.has(numeroDia)) {
+            diaCalendario.classList.add("full-day");
+            contagem.cheios += 1;
+            return;
+        }
+
+        diaCalendario.classList.add("available-day");
+        contagem.disponiveis += 1;
+    });
+
+    return contagem;
+}
+
+// Mostra resumo de disponibilidade do mes ao utilizador.
+function mostrarResumoCalendario(contagemResumo, ano, mes) {
+    const etiquetaMes = formatarMesAno(ano, mes);
+    const { disponiveis, cheios, inativos } = contagemResumo;
+
+    if (disponiveis > 0) {
+        definirEstadoCalendario(
+            "ready",
+            `${etiquetaMes}: ${disponiveis} dia(s) com vagas, ${cheios} cheio(s) e ${inativos} fechado(s).`
+        );
+        return;
+    }
+
+    definirEstadoCalendario(
+        "",
+        `${etiquetaMes}: sem dias com vagas para este servico.`
+    );
+}
+
+// Obtem resumo mensal de disponibilidade com cache para evitar pedidos repetidos.
+async function obterResumoDisponibilidade(ano, mes, servicoSelecionadoId) {
+    const chaveResumo = criarChaveResumoMensal(ano, mes, servicoSelecionadoId);
+    if (cacheResumoMensal.has(chaveResumo)) {
+        return cacheResumoMensal.get(chaveResumo);
+    }
+
+    const respostaHttp = await fetch(
+        `${URL_API_BASE}/api/marcacoes/resumo-disponibilidade?ano=${ano}&mes=${mes}&servicoId=${servicoSelecionadoId}`
+    );
+
+    if (!respostaHttp.ok) {
+        throw new Error(`Erro ao obter resumo (HTTP ${respostaHttp.status})`);
+    }
+
+    const respostaResumo = await respostaHttp.json();
+    const resumoNormalizado = {
+        diasCheios: normalizarListaDias(respostaResumo.diasCheios),
+        diasInativos: normalizarListaDias(respostaResumo.diasInativos)
+    };
+
+    cacheResumoMensal.set(chaveResumo, resumoNormalizado);
+    return resumoNormalizado;
 }
 
 // Preenche dados do cliente no formulario de marcacao.
@@ -163,9 +355,107 @@ function ativarModoRemarcacaoSeNecessario() {
     }
 }
 
+// Aplica cores/estados no calendario conforme disponibilidade do servico.
+async function colorirCalendario(dataReferencia) {
+    const dataBase = dataReferencia || obterMesVisivelCalendario();
+    const anoReferencia = dataBase.getFullYear();
+    const mesReferencia = dataBase.getMonth() + 1;
+    atualizarPeriodoCalendario(anoReferencia, mesReferencia);
+
+    const servicoSelecionadoId = elementSelectServico.value;
+
+    if (!servicoSelecionadoId) {
+        conjuntoDatasBloqueadas.clear();
+        limparEstilosDiasCalendario();
+        if (instanciaCalendario) instanciaCalendario.redraw();
+        definirCarregamentoCampoData(false);
+        definirEstadoCalendario("", "Escolha um servico para desbloquear o calendario.");
+        return;
+    }
+
+    const idPedidoAtual = ++idUltimoPedidoResumo;
+
+    definirCarregamentoCampoData(true);
+    definirEstadoCalendario("loading", "A carregar disponibilidade do mes...");
+
+    try {
+        const resumoDisponibilidade = await obterResumoDisponibilidade(anoReferencia, mesReferencia, servicoSelecionadoId);
+        if (idPedidoAtual !== idUltimoPedidoResumo) return;
+
+        atualizarDatasBloqueadas(
+            anoReferencia,
+            mesReferencia,
+            resumoDisponibilidade.diasCheios,
+            resumoDisponibilidade.diasInativos
+        );
+
+        if (instanciaCalendario) instanciaCalendario.redraw();
+
+        const contagemResumo = aplicarResumoVisualCalendario(
+            anoReferencia,
+            mesReferencia,
+            resumoDisponibilidade.diasCheios,
+            resumoDisponibilidade.diasInativos
+        );
+
+        const dataSelecionada = instanciaCalendario?.selectedDates?.[0];
+        if (dataSelecionada && dataBloqueadaNoCalendario(dataSelecionada)) {
+            limparDataSelecionada();
+            limparHorarios();
+        }
+
+        mostrarResumoCalendario(contagemResumo, anoReferencia, mesReferencia);
+    } catch (erroCalendario) {
+        if (idPedidoAtual !== idUltimoPedidoResumo) return;
+        console.error("Erro ao atualizar calendario:", erroCalendario);
+        definirEstadoCalendario("error", "Nao foi possivel carregar a disponibilidade do calendario.");
+    } finally {
+        if (idPedidoAtual === idUltimoPedidoResumo) {
+            definirCarregamentoCampoData(false);
+        }
+    }
+}
+
+// Atualiza interacao do campo de data conforme servico selecionado.
+async function atualizarEstadoCalendarioPorServico(opcoes = {}) {
+    const limparDataAtual = Boolean(opcoes.limparData);
+    const servicoSelecionadoId = elementSelectServico.value;
+
+    if (!servicoSelecionadoId) {
+        const dataBase = obterMesVisivelCalendario();
+        atualizarPeriodoCalendario(dataBase.getFullYear(), dataBase.getMonth() + 1);
+
+        if (limparDataAtual) limparDataSelecionada();
+        limparHorarios();
+
+        conjuntoDatasBloqueadas.clear();
+        limparEstilosDiasCalendario();
+        if (instanciaCalendario) instanciaCalendario.redraw();
+
+        definirInteracaoCampoData(false);
+        definirCarregamentoCampoData(false);
+        definirEstadoCalendario("", "Escolha um servico para desbloquear o calendario.");
+        return;
+    }
+
+    definirInteracaoCampoData(true);
+
+    if (limparDataAtual) {
+        limparDataSelecionada();
+        limparHorarios();
+    }
+
+    await colorirCalendario(obterMesVisivelCalendario());
+
+    if (elementInputData.dataset.iso) {
+        await carregarHorariosDisponiveis();
+    }
+}
+
 // Carrega servicos da API e pre-seleciona quando aplicavel.
 async function carregarServicos() {
     try {
+        elementSelectServico.innerHTML = `<option value="">A carregar servicos...</option>`;
         const respostaHttp = await fetch(`${URL_API_BASE}/api/servicos`);
 
         if (!respostaHttp.ok) {
@@ -176,6 +466,8 @@ async function carregarServicos() {
 
         if (!Array.isArray(listaServicos) || listaServicos.length === 0) {
             elementSelectServico.innerHTML = `<option value="">Sem servicos disponiveis</option>`;
+            definirInteracaoCampoData(false);
+            definirEstadoCalendario("error", "Sem servicos disponiveis para agendamento.");
             return;
         }
 
@@ -196,86 +488,13 @@ async function carregarServicos() {
             elementSelectServico.value = dadosModoRemarcacao.servicoId;
         }
 
-        if (elementSelectServico.value) {
-            await colorirCalendario(obterMesVisivelCalendario());
-        }
+        await atualizarEstadoCalendarioPorServico({ limparData: false });
     } catch (erroCarregamento) {
         console.error(erroCarregamento);
         elementSelectServico.innerHTML = `<option value="">Erro ao carregar servicos</option>`;
+        definirInteracaoCampoData(false);
+        definirEstadoCalendario("error", "Nao foi possivel carregar servicos e disponibilidade.");
         definirMensagem("erro", "Nao foi possivel carregar os servicos neste momento.");
-    }
-}
-
-// Aplica cores/estados no calendario conforme disponibilidade do servico.
-async function colorirCalendario(dataReferencia) {
-    document.querySelectorAll(".flatpickr-day").forEach(diaCalendario => {
-        diaCalendario.classList.remove("disabled-day", "full-day", "available-day");
-    });
-
-    const servicoSelecionadoId = elementSelectServico.value;
-
-    if (!servicoSelecionadoId) {
-        conjuntoDatasBloqueadas.clear();
-        if (instanciaCalendario) instanciaCalendario.redraw();
-        return;
-    }
-
-    try {
-        const anoReferencia = dataReferencia.getFullYear();
-        const mesReferencia = dataReferencia.getMonth() + 1;
-
-        const respostaHttp = await fetch(
-            `${URL_API_BASE}/api/marcacoes/resumo-disponibilidade?ano=${anoReferencia}&mes=${mesReferencia}&servicoId=${servicoSelecionadoId}`
-        );
-
-        if (!respostaHttp.ok) return;
-
-        const respostaResumo = await respostaHttp.json();
-
-        const diasCheios = Array.isArray(respostaResumo.diasCheios)
-            ? respostaResumo.diasCheios.map(Number).filter(Number.isFinite)
-            : [];
-
-        const diasInativos = Array.isArray(respostaResumo.diasInativos)
-            ? respostaResumo.diasInativos.map(Number).filter(Number.isFinite)
-            : [];
-
-        atualizarDatasBloqueadas(anoReferencia, mesReferencia, diasCheios, diasInativos);
-        if (instanciaCalendario) instanciaCalendario.redraw();
-
-        const dataSelecionada = instanciaCalendario?.selectedDates?.[0];
-        if (dataSelecionada && dataBloqueadaNoCalendario(dataSelecionada)) {
-            instanciaCalendario.clear();
-            delete elementInputData.dataset.iso;
-            limparHorarios();
-        }
-
-        const conjuntoDiasCheios = new Set(diasCheios);
-        const conjuntoDiasInativos = new Set(diasInativos);
-
-        const dataHoje = new Date();
-        const mesAtual = anoReferencia === dataHoje.getFullYear() && mesReferencia === (dataHoje.getMonth() + 1);
-
-        document.querySelectorAll(".flatpickr-day").forEach(diaCalendario => {
-            if (diaCalendario.classList.contains("prevMonthDay") || diaCalendario.classList.contains("nextMonthDay")) {
-                return;
-            }
-
-            const numeroDia = parseInt(diaCalendario.textContent, 10);
-            if (Number.isNaN(numeroDia)) return;
-
-            if (mesAtual && numeroDia < dataHoje.getDate()) return;
-
-            if (conjuntoDiasInativos.has(numeroDia)) {
-                diaCalendario.classList.add("disabled-day");
-            } else if (conjuntoDiasCheios.has(numeroDia)) {
-                diaCalendario.classList.add("full-day");
-            } else {
-                diaCalendario.classList.add("available-day");
-            }
-        });
-    } catch (erroCalendario) {
-        console.error("Erro ao atualizar calendario:", erroCalendario);
     }
 }
 
@@ -347,13 +566,17 @@ function iniciarFlatpickr() {
             }
         ],
         onReady: function onReadyCalendario(datasSelecionadas, dataTexto, instanciaFlatpickr) {
-            const primeiroDiaMesAtual = new Date(instanciaFlatpickr.currentYear, instanciaFlatpickr.currentMonth, 1);
-            colorirCalendario(primeiroDiaMesAtual);
+            atualizarPeriodoCalendario(instanciaFlatpickr.currentYear, instanciaFlatpickr.currentMonth + 1);
+            definirInteracaoCampoData(false);
         },
         onChange: function onChangeCalendario(datasSelecionadas) {
             limparMensagem();
 
-            if (!datasSelecionadas.length) return;
+            if (!datasSelecionadas.length) {
+                delete elementInputData.dataset.iso;
+                limparHorarios();
+                return;
+            }
 
             elementInputData.dataset.iso = formatarDataISO(datasSelecionadas[0]);
             carregarHorariosDisponiveis();
@@ -395,6 +618,40 @@ function validarDadosMinimos(dadosMarcacao) {
     return "";
 }
 
+// Extrai nome/preco do servico selecionado para mostrar no pagamento.
+function obterResumoServicoSelecionado() {
+    const opcaoSelecionada = elementSelectServico?.selectedOptions?.[0];
+    const textoOpcao = normalizarTexto(opcaoSelecionada?.textContent);
+
+    if (!textoOpcao) {
+        return { servicoNome: "Servico", servicoPreco: null };
+    }
+
+    const matchPreco = textoOpcao.match(/^(.*?)-\s*EUR\s*([0-9]+(?:[.,][0-9]+)?)/i);
+    if (!matchPreco) {
+        return { servicoNome: textoOpcao, servicoPreco: null };
+    }
+
+    const nomeServico = normalizarTexto(matchPreco[1]) || "Servico";
+    const precoServico = Number(String(matchPreco[2]).replace(",", "."));
+
+    return {
+        servicoNome: nomeServico,
+        servicoPreco: Number.isFinite(precoServico) ? precoServico : null
+    };
+}
+
+// Guarda os dados da marcacao para o passo de pagamento.
+function guardarMarcacaoParaPagamento(dadosMarcacao) {
+    const resumoServico = obterResumoServicoSelecionado();
+
+    localStorage.setItem("pagamentoMarcacaoDraft", JSON.stringify({
+        ...dadosMarcacao,
+        ...resumoServico,
+        criadoEm: new Date().toISOString()
+    }));
+}
+
 // Envia nova marcacao ou remarcacao para a API autenticada.
 async function submeterFormulario(eventoSubmit) {
     eventoSubmit.preventDefault();
@@ -422,6 +679,13 @@ async function submeterFormulario(eventoSubmit) {
     const erroValidacao = validarDadosMinimos(dadosMarcacao);
     if (erroValidacao) {
         definirMensagem("erro", erroValidacao);
+        return;
+    }
+
+    // Nova marcacao: passa primeiro pela pagina de pagamento.
+    if (!dadosModoRemarcacao) {
+        guardarMarcacaoParaPagamento(dadosMarcacao);
+        window.location.href = "/pagamento.html?tipo=marcacao";
         return;
     }
 
@@ -481,7 +745,7 @@ async function submeterFormulario(eventoSubmit) {
         }
     } catch (erroSubmit) {
         console.error("Erro ao enviar marcacao:", erroSubmit);
-        definirMensagem("erro", "Erro de ligacao ao servidor. Confirme se o backend esta ativo em http://localhost:3000.");
+        definirMensagem("erro", `Erro de ligacao ao servidor. Confirme se o backend esta ativo em ${URL_API_BASE}.`);
     } finally {
         definirEstadoBotaoSubmeter(false);
     }
@@ -491,8 +755,7 @@ async function submeterFormulario(eventoSubmit) {
 function registrarEventosFormulario() {
     elementSelectServico.addEventListener("change", async function onServicoChange() {
         limparMensagem();
-        await carregarHorariosDisponiveis();
-        await colorirCalendario(obterMesVisivelCalendario());
+        await atualizarEstadoCalendarioPorServico({ limparData: true });
     });
 
     elementSelectHorarios.addEventListener("change", limparMensagem);
@@ -507,6 +770,8 @@ function iniciarPaginaMarcacao() {
     ativarModoRemarcacaoSeNecessario();
     iniciarFlatpickr();
     registrarEventosFormulario();
+
+    definirEstadoCalendario("loading", "A carregar servicos e disponibilidade...");
     carregarServicos();
 }
 

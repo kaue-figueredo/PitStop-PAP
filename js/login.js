@@ -1,7 +1,14 @@
 // Elementos principais da pagina de login.
 const formularioLogin = document.getElementById("loginForm");
 const elementoMensagemLogin = document.getElementById("loginMsg");
-const URL_API_LOGIN = "http://localhost:3000/api/auth/login";
+
+function obterUrlApiBase() {
+    const hostnameAtual = window.location.hostname;
+    const emAmbienteLocal = hostnameAtual === "localhost" || hostnameAtual === "127.0.0.1";
+    return emAmbienteLocal ? "http://localhost:3000" : "https://pitstop-pap.onrender.com";
+}
+
+const URL_API_LOGIN = `${obterUrlApiBase()}/api/auth/login`;
 
 function definirMensagemLogin(textoMensagem, tipoMensagem = "") {
     // Atualiza mensagem visual com estado (erro/sucesso).
@@ -39,11 +46,38 @@ function limparDestinoRedirect(destinoOriginal) {
     }
 }
 
-function obterDestinoPosLogin() {
+function obterDestinoPosLogin(utilizadorSessao = null) {
     // Decide para onde o utilizador deve ir depois do login.
     const parametrosPagina = new URLSearchParams(window.location.search);
     const redirectNaUrl = parametrosPagina.get("redirect");
-    return limparDestinoRedirect(redirectNaUrl) || "conta.html";
+    const redirectSeguro = limparDestinoRedirect(redirectNaUrl);
+    if (redirectSeguro) return redirectSeguro;
+
+    const roleUtilizador = String(utilizadorSessao?.role || "").toLowerCase();
+    if (roleUtilizador === "admin") return "admin.html";
+
+    return "conta.html";
+}
+
+function mostrarResultadoVerificacaoViaUrl() {
+    const parametrosUrl = new URLSearchParams(window.location.search);
+    const estadoVerificacao = (parametrosUrl.get("verify") || "").trim().toLowerCase();
+    const mensagemUrl = (parametrosUrl.get("mensagem") || "").trim();
+
+    if (!estadoVerificacao) return;
+
+    if (estadoVerificacao === "ok") {
+        definirMensagemLogin(mensagemUrl || "Email verificado com sucesso. Pode iniciar sessao.", "success");
+    } else if (estadoVerificacao === "erro") {
+        definirMensagemLogin(mensagemUrl || "Nao foi possivel verificar o email.", "error");
+    }
+
+    // Limpa query de verificacao para nao repetir mensagem no refresh.
+    parametrosUrl.delete("verify");
+    parametrosUrl.delete("mensagem");
+    const queryLimpa = parametrosUrl.toString();
+    const novaUrl = `${window.location.pathname}${queryLimpa ? `?${queryLimpa}` : ""}${window.location.hash}`;
+    window.history.replaceState({}, document.title, novaUrl);
 }
 
 async function submeterLogin(eventoSubmit) {
@@ -92,7 +126,7 @@ async function submeterLogin(eventoSubmit) {
 
         definirMensagemLogin("Login efetuado com sucesso!", "success");
 
-        const destinoPosLogin = obterDestinoPosLogin();
+        const destinoPosLogin = obterDestinoPosLogin(respostaApi.user);
         setTimeout(function redirecionarPosLogin() {
             window.location.href = destinoPosLogin;
         }, 650);
@@ -109,6 +143,7 @@ async function submeterLogin(eventoSubmit) {
 }
 
 if (formularioLogin) {
+    mostrarResultadoVerificacaoViaUrl();
     // So regista o evento se o formulario existir na pagina.
     formularioLogin.addEventListener("submit", submeterLogin);
 }

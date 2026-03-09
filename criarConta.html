@@ -55,7 +55,13 @@
     </div>
   </div>
 
- <script>
+<script>
+  function obterUrlApiBase() {
+    const hostnameAtual = window.location.hostname;
+    const emAmbienteLocal = hostnameAtual === "localhost" || hostnameAtual === "127.0.0.1";
+    return emAmbienteLocal ? "http://localhost:3000" : "https://pitstop-pap.onrender.com";
+  }
+
   document.getElementById("registerForm").addEventListener("submit", async (e) => {
     e.preventDefault();
 
@@ -70,7 +76,7 @@
     msgEl.className = "";
 
     try {
-      const res = await fetch("http://localhost:3000/api/auth/register", {
+      const res = await fetch(`${obterUrlApiBase()}/api/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ nome, telefone, email, password }),
@@ -84,12 +90,21 @@
         return;
       }
 
-      msgEl.textContent = "Conta criada com sucesso! A redirecionar para o login...";
+      let mensagemSucesso = data.msg || "Conta criada com sucesso!";
+      if (data.emailVerificacaoPendente) {
+        mensagemSucesso += " Verifique o seu email para ativar a conta.";
+      }
+      if (data.linkVerificacaoDev) {
+        mensagemSucesso += " [Ambiente DEV: abra o link de verificacao na resposta da API.]";
+        console.info("Link verificacao DEV:", data.linkVerificacaoDev);
+      }
+
+      msgEl.textContent = `${mensagemSucesso} A redirecionar para o login...`;
       msgEl.classList.add("success");
 
       setTimeout(() => {
         window.location.href = "login.html";
-      }, 900);
+      }, 1400);
 
     } catch (err) {
       console.error(err);
