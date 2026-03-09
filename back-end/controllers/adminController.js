@@ -3,6 +3,14 @@ const User = require("../models/User");
 const Servico = require("../models/Servico");
 const Marcacao = require("../models/Marcacao");
 const Pedido = require("../models/Pedido");
+const {
+    enviarAtualizacaoMarcacao,
+    enviarPagamentoMarcacao,
+    enviarReciboMarcacao,
+    enviarPagamentoPedido,
+    enviarReciboPedido,
+    enviarPedidoFeedback
+} = require("../utils/notificacoesEmail");
 
 const STATUS_MARCACAO_VALIDOS = new Set(["pending", "confirmed", "cancelled"]);
 const STATUS_PAGAMENTO_VALIDOS = new Set(["pendente", "pago", "falhou"]);
@@ -70,6 +78,39 @@ function normalizarServicoPayload(payloadBruto = {}) {
     };
 }
 
+function obterEmailMarcacao(marcacao) {
+    const emailMarcacao = limparTexto(marcacao?.email);
+    if (emailMarcacao) return emailMarcacao;
+    return limparTexto(marcacao?.clienteId?.email);
+}
+
+function obterNomeMarcacao(marcacao) {
+    const nomeMarcacao = limparTexto(marcacao?.nome);
+    if (nomeMarcacao) return nomeMarcacao;
+    return limparTexto(marcacao?.clienteId?.nome) || "cliente";
+}
+
+function obterEmailPedido(pedido) {
+    const emailCliente = limparTexto(pedido?.cliente?.email);
+    if (emailCliente) return emailCliente;
+    return limparTexto(pedido?.userId?.email);
+}
+
+function obterNomePedido(pedido) {
+    const nomeCliente = limparTexto(pedido?.cliente?.nome);
+    if (nomeCliente) return nomeCliente;
+    return limparTexto(pedido?.userId?.nome) || "cliente";
+}
+
+async function enviarNotificacaoSegura(fnNotificacao, etiqueta) {
+    try {
+        return await fnNotificacao();
+    } catch (erroNotificacao) {
+        console.error(`[EMAIL] Falha na notificacao ${etiqueta}:`, erroNotificacao?.message || erroNotificacao);
+        return { enviado: false, motivo: "erro_excecao" };
+    }
+}
+
 module.exports = {
     async resumo(req, res) {
         try {
@@ -82,7 +123,8 @@ module.exports = {
                 totalMarcacoesHoje,
                 marcacoesPendentesPagamento,
                 pedidosPendentes,
-                receitaTotalPago
+                receitaPedidosPagos,
+                receitaMarcacoesPagas
             ] = await Promise.all([
                 User.countDocuments(),
                 Servico.countDocuments(),
@@ -98,8 +140,55 @@ module.exports = {
                 Pedido.aggregate([
                     { $match: { estadoPagamento: "pago" } },
                     { $group: { _id: null, total: { $sum: "$total" } } }
+                ]),
+                Marcacao.aggregate([
+                    { $match: { estadoPagamento: "pago", status: { $ne: "cancelled" } } },
+                    {
+                        $lookup: {
+                            from: "servicos",
+                            localField: "servicoId",
+                            foreignField: "_id",
+                            as: "servicoRef"
+                        }
+                    },
+                    {
+                        $addFields: {
+                            valorServicoNormalizado: {
+                                $convert: {
+                                    input: "$valorServico",
+                                    to: "double",
+                                    onError: 0,
+                                    onNull: 0
+                                }
+                            },
+                            precoServicoNormalizado: {
+                                $convert: {
+                                    input: { $arrayElemAt: ["$servicoRef.preco", 0] },
+                                    to: "double",
+                                    onError: 0,
+                                    onNull: 0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        $addFields: {
+                            valorReceita: {
+                                $cond: [
+                                    { $gt: ["$valorServicoNormalizado", 0] },
+                                    "$valorServicoNormalizado",
+                                    "$precoServicoNormalizado"
+                                ]
+                            }
+                        }
+                    },
+                    { $group: { _id: null, total: { $sum: { $ifNull: ["$valorReceita", 0] } } } }
                 ])
             ]);
+
+            const totalReceitaPedidos = Number(receitaPedidosPagos?.[0]?.total || 0);
+            const totalReceitaMarcacoes = Number(receitaMarcacoesPagas?.[0]?.total || 0);
+            const receitaTotal = totalReceitaPedidos + totalReceitaMarcacoes;
 
             return res.json({
                 totalUtilizadores,
@@ -107,7 +196,9 @@ module.exports = {
                 totalMarcacoesHoje,
                 marcacoesPendentesPagamento,
                 pedidosPendentes,
-                receitaTotal: Number(receitaTotalPago?.[0]?.total || 0)
+                receitaTotal,
+                receitaPedidos: totalReceitaPedidos,
+                receitaMarcacoes: totalReceitaMarcacoes
             });
         } catch (erroResumoAdmin) {
             console.error("Erro ao obter resumo admin:", erroResumoAdmin);
@@ -136,6 +227,13 @@ module.exports = {
             const { id } = req.params;
             const statusMarcacao = validarStatusMarcacao(req.body?.status);
             const statusPagamento = validarStatusPagamento(req.body?.estadoPagamento);
+            const marcacaoAntes = await Marcacao.findById(id)
+                .populate("servicoId", "nome preco duracao")
+                .populate("clienteId", "nome email telefone role");
+
+            if (!marcacaoAntes) {
+                return res.status(404).json({ erro: "Marcacao nao encontrada." });
+            }
 
             const dadosAtualizar = {};
             if (statusMarcacao) dadosAtualizar.status = statusMarcacao;
@@ -143,6 +241,17 @@ module.exports = {
 
             if (!Object.keys(dadosAtualizar).length) {
                 return res.status(400).json({ erro: "Nenhum campo valido para atualizar na marcacao." });
+            }
+
+            // Garante valorServico quando a marcacao passa para pago.
+            if (statusPagamento === "pago") {
+                const valorServicoAtual = normalizarNumero(marcacaoAntes.valorServico);
+                if (!Number.isFinite(valorServicoAtual) || valorServicoAtual <= 0) {
+                    const precoServicoAtual = normalizarNumero(marcacaoAntes?.servicoId?.preco);
+                    if (Number.isFinite(precoServicoAtual) && precoServicoAtual > 0) {
+                        dadosAtualizar.valorServico = Number(precoServicoAtual.toFixed(2));
+                    }
+                }
             }
 
             const marcacaoAtualizada = await Marcacao.findByIdAndUpdate(
@@ -155,6 +264,81 @@ module.exports = {
 
             if (!marcacaoAtualizada) {
                 return res.status(404).json({ erro: "Marcacao nao encontrada." });
+            }
+
+            const statusAnterior = limparTexto(marcacaoAntes.status).toLowerCase();
+            const statusAtual = limparTexto(marcacaoAtualizada.status).toLowerCase();
+            const pagamentoAnterior = limparTexto(marcacaoAntes.estadoPagamento).toLowerCase();
+            const pagamentoAtual = limparTexto(marcacaoAtualizada.estadoPagamento).toLowerCase();
+            const emailDestinoMarcacao = obterEmailMarcacao(marcacaoAtualizada);
+            const nomeDestinoMarcacao = obterNomeMarcacao(marcacaoAtualizada);
+
+            if (statusAnterior !== statusAtual) {
+                await enviarNotificacaoSegura(
+                    () => enviarAtualizacaoMarcacao({
+                        para: emailDestinoMarcacao,
+                        nome: nomeDestinoMarcacao,
+                        referencia: marcacaoAtualizada.referenceNumber,
+                        status: statusAtual,
+                        servicoNome: marcacaoAtualizada?.servicoId?.nome,
+                        data: marcacaoAtualizada.data,
+                        hora: marcacaoAtualizada.hora,
+                        mensagemExtra: statusAtual === "cancelled"
+                            ? "Marcacao cancelada pela equipa PITSTOP."
+                            : "Estado da marcacao atualizado pela equipa PITSTOP."
+                    }),
+                    "atualizacao_marcacao_admin"
+                );
+            }
+
+            let requerGravacaoMarcacao = false;
+            if (
+                pagamentoAtual === "pago" &&
+                !marcacaoAtualizada.pagamentoConfirmadoEnviadoEm &&
+                pagamentoAnterior !== "pago"
+            ) {
+                const resultadoPagamentoMarcacao = await enviarNotificacaoSegura(
+                    () => enviarPagamentoMarcacao({
+                        para: emailDestinoMarcacao,
+                        nome: nomeDestinoMarcacao,
+                        referencia: marcacaoAtualizada.referenceNumber,
+                        servicoNome: marcacaoAtualizada?.servicoId?.nome,
+                        valorServico: marcacaoAtualizada.valorServico,
+                        metodoPagamento: marcacaoAtualizada.metodoPagamento
+                    }),
+                    "pagamento_marcacao"
+                );
+
+                if (resultadoPagamentoMarcacao?.enviado) {
+                    marcacaoAtualizada.pagamentoConfirmadoEnviadoEm = new Date();
+                    requerGravacaoMarcacao = true;
+                }
+            }
+
+            if (
+                pagamentoAtual === "pago" &&
+                !marcacaoAtualizada.reciboEnviadoEm &&
+                pagamentoAnterior !== "pago"
+            ) {
+                const resultadoReciboMarcacao = await enviarNotificacaoSegura(
+                    () => enviarReciboMarcacao({
+                        para: emailDestinoMarcacao,
+                        nome: nomeDestinoMarcacao,
+                        referencia: marcacaoAtualizada.referenceNumber,
+                        idMarcacao: marcacaoAtualizada._id,
+                        valorServico: marcacaoAtualizada.valorServico
+                    }),
+                    "recibo_marcacao"
+                );
+
+                if (resultadoReciboMarcacao?.enviado) {
+                    marcacaoAtualizada.reciboEnviadoEm = new Date();
+                    requerGravacaoMarcacao = true;
+                }
+            }
+
+            if (requerGravacaoMarcacao) {
+                await marcacaoAtualizada.save();
             }
 
             return res.json(marcacaoAtualizada);
@@ -184,6 +368,12 @@ module.exports = {
             const { id } = req.params;
             const statusPedido = validarStatusPedido(req.body?.estado);
             const statusPagamento = validarStatusPagamento(req.body?.estadoPagamento);
+            const pedidoAntes = await Pedido.findById(id)
+                .populate("userId", "nome email telefone role");
+
+            if (!pedidoAntes) {
+                return res.status(404).json({ erro: "Pedido nao encontrado." });
+            }
 
             const dadosAtualizar = {};
             if (statusPedido) dadosAtualizar.estado = statusPedido;
@@ -201,6 +391,71 @@ module.exports = {
 
             if (!pedidoAtualizado) {
                 return res.status(404).json({ erro: "Pedido nao encontrado." });
+            }
+
+            const estadoAnterior = limparTexto(pedidoAntes.estado).toLowerCase();
+            const estadoAtual = limparTexto(pedidoAtualizado.estado).toLowerCase();
+            const pagamentoAtual = limparTexto(pedidoAtualizado.estadoPagamento).toLowerCase();
+            const emailDestinoPedido = obterEmailPedido(pedidoAtualizado);
+            const nomeDestinoPedido = obterNomePedido(pedidoAtualizado);
+
+            let requerGravacaoPedido = false;
+
+            if (pagamentoAtual === "pago" && !pedidoAtualizado.pagamentoConfirmadoEnviadoEm) {
+                const resultadoPagamentoPedido = await enviarNotificacaoSegura(
+                    () => enviarPagamentoPedido({
+                        para: emailDestinoPedido,
+                        nome: nomeDestinoPedido,
+                        idPedido: pedidoAtualizado._id,
+                        total: pedidoAtualizado.total,
+                        metodoPagamento: pedidoAtualizado.metodoPagamento
+                    }),
+                    "pagamento_pedido"
+                );
+
+                if (resultadoPagamentoPedido?.enviado) {
+                    pedidoAtualizado.pagamentoConfirmadoEnviadoEm = new Date();
+                    requerGravacaoPedido = true;
+                }
+            }
+
+            if (pagamentoAtual === "pago" && !pedidoAtualizado.reciboEnviadoEm) {
+                const resultadoReciboPedido = await enviarNotificacaoSegura(
+                    () => enviarReciboPedido({
+                        para: emailDestinoPedido,
+                        nome: nomeDestinoPedido,
+                        idPedido: pedidoAtualizado._id,
+                        itens: pedidoAtualizado.itens,
+                        total: pedidoAtualizado.total
+                    }),
+                    "recibo_pedido"
+                );
+
+                if (resultadoReciboPedido?.enviado) {
+                    pedidoAtualizado.reciboEnviadoEm = new Date();
+                    requerGravacaoPedido = true;
+                }
+            }
+
+            const mudouParaConcluido = estadoAnterior !== "concluido" && estadoAtual === "concluido";
+            if (mudouParaConcluido && !pedidoAtualizado.feedbackEnviadoEm) {
+                const resultadoFeedbackPedido = await enviarNotificacaoSegura(
+                    () => enviarPedidoFeedback({
+                        para: emailDestinoPedido,
+                        nome: nomeDestinoPedido,
+                        idPedido: pedidoAtualizado._id
+                    }),
+                    "feedback_pedido"
+                );
+
+                if (resultadoFeedbackPedido?.enviado) {
+                    pedidoAtualizado.feedbackEnviadoEm = new Date();
+                    requerGravacaoPedido = true;
+                }
+            }
+
+            if (requerGravacaoPedido) {
+                await pedidoAtualizado.save();
             }
 
             return res.json(pedidoAtualizado);

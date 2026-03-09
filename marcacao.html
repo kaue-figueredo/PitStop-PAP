@@ -22,10 +22,9 @@
   <div class="container row">
     <div class="brand">
       <div class="brand-logo">
-        <img src="img/logo-pitstop-square.png" alt="PITSTOP Fast Service">
+      <img src="img/logo-pitstop-wide.png" alt="PITSTOP Fast Service">
       </div>
       <div>
-        <div class="brand-name">PITSTOP</div>
         <div class="brand-sub">Oficina de Motos - Odivelas</div>
       </div>
     </div>
@@ -69,12 +68,12 @@
     <form class="booking-card" id="bookingForm" novalidate>
       <div class="booking-grid">
         <div class="booking-field">
-          <label for="bookingName">Nome *</label>
+          <label for="bookingName">Nome</label>
           <input id="bookingName" class="booking-input" name="name" placeholder="Nome" required />
         </div>
 
         <div class="booking-field">
-          <label for="bookingPhone">Telemovel *</label>
+          <label for="bookingPhone">Telemovel</label>
           <input id="bookingPhone" class="booking-input" name="phone" placeholder="Telemovel" required />
         </div>
 
@@ -94,19 +93,31 @@
         </div>
 
         <div class="booking-field">
-          <label for="service">Servico *</label>
+          <label for="service">Servico</label>
           <select class="booking-select" id="service" name="service" required>
             <option value="">Selecione um servico</option>
           </select>
         </div>
 
         <div class="booking-field">
-          <label for="date">Data *</label>
-          <input class="booking-input" type="text" id="date" name="date" placeholder="Escolha a data" required />
+          <label for="date">Data</label>
+          <input class="booking-input" type="text" id="date" name="date" placeholder="Escolha a data" aria-describedby="calendarMonthYear calendarStatus" required />
+        </div>
+
+        <div class="booking-field booking-field-full booking-calendar-info">
+          <p id="calendarMonthYear" class="booking-calendar-period" aria-live="polite">Mes/Ano: --</p>
+          <p id="calendarStatus" class="booking-calendar-status" role="status" aria-live="polite">
+            Escolha um servico para desbloquear o calendario.
+          </p>
+          <div class="booking-calendar-legend" aria-label="Legenda do calendario">
+            <span class="booking-legend-item"><span class="booking-legend-swatch booking-legend-available"></span>Com vagas</span>
+            <span class="booking-legend-item"><span class="booking-legend-swatch booking-legend-full"></span>Cheio</span>
+            <span class="booking-legend-item"><span class="booking-legend-swatch booking-legend-closed"></span>Fechado</span>
+          </div>
         </div>
 
         <div class="booking-field booking-field-full">
-          <label for="time">Horario *</label>
+          <label for="time">Horario</label>
           <select class="booking-select" id="time" name="time" required>
             <option value="">Escolha um horario</option>
           </select>

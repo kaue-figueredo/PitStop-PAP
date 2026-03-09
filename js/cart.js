@@ -51,6 +51,11 @@ function setQty(slug, qty) {
   }
 }
 
+// Limpa todos os itens do carrinho.
+function clearCart() {
+  saveCart([]);
+}
+
 // Atualiza o badge de quantidade total de itens no botao do carrinho.
 function updateCartCount() {
   const elementoContador = document.getElementById("cartCount");

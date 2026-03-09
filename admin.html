@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>PITSTOP - Painel Admin</title>
+
+  <meta name="description" content="Painel de administracao PITSTOP para gerir servicos, marcacoes e pedidos."/>
+  <meta name="keywords" content="admin pitstop, painel oficina, gestao marcacoes e pedidos"/>
+
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/admin.css"/>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="container row">
+    <div class="brand">
+      <div class="brand-logo">
+        <img src="img/logo-pitstop-wide.png" alt="PITSTOP Fast Service">
+      </div>
+      <div>
+        <div class="brand-name">PITSTOP</div>
+        <div class="brand-sub">Painel administrativo</div>
+      </div>
+    </div>
+
+    <nav>
+      <a href="index.html">Inicio</a>
+      <a href="servicos.html">Servicos</a>
+      <a href="conta.html">Conta</a>
+      <a href="admin.html" class="active">Admin</a>
+    </nav>
+
+    <div class="actions admin-actions-header">
+      <a id="btnCart" class="btn btn-ghost" href="carrinho.html">Carrinho <span id="cartCount" class="cart-count">0</span></a>
+      <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
+      <button id="btnAdminLogout" type="button" class="btn btn-ghost">Terminar sessao</button>
+    </div>
+  </div>
+</header>
+
+<script>
+  (function(){
+    try {
+      const usuarioRaw = localStorage.getItem("pitstop_user") || localStorage.getItem("user");
+      const botaoLogin = document.getElementById("btnLogin");
+      if (usuarioRaw && botaoLogin) {
+        botaoLogin.textContent = "Conta";
+        botaoLogin.href = "conta.html";
+      }
+    } catch (erroSessao) {}
+  })();
+</script>
+
+<main class="section container admin-page">
+  <section class="admin-header">
+    <div>
+      <h1 class="admin-title">Painel do administrador</h1>
+      <p class="admin-subtitle">Gestao em tempo real dos servicos, marcacoes e pedidos da oficina.</p>
+      <div class="admin-live-controls">
+        <p id="adminUltimaAtualizacao" class="admin-sync-label">Sem atualizacao ainda.</p>
+        <label class="admin-auto-refresh" for="adminAutoRefreshToggle">
+          <input id="adminAutoRefreshToggle" type="checkbox"/>
+          Atualizacao automatica (60s)
+        </label>
+      </div>
+    </div>
+    <div class="admin-header-actions">
+      <button id="btnAtualizarTudo" type="button" class="btn btn-outline">Atualizar tudo</button>
+      <p id="adminMsg" class="admin-message" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <nav class="admin-jump-nav" aria-label="Atalhos do painel administrativo">
+    <a class="admin-jump-link" href="#adminServicos">Servicos</a>
+    <a class="admin-jump-link" href="#adminMarcacoes">Marcacoes</a>
+    <a class="admin-jump-link" href="#adminPedidos">Pedidos</a>
+    <button id="btnFiltroMarcacoesPendentes" type="button" class="admin-chip-btn">Marcacoes pendentes</button>
+    <button id="btnFiltroPedidosPendentes" type="button" class="admin-chip-btn">Pedidos pendentes</button>
+  </nav>
+
+  <section class="admin-ops-grid">
+    <article class="admin-card admin-ops-card">
+      <div class="admin-ops-head">
+        <h2>Fila de marcacoes pendentes</h2>
+        <span id="opsMarcacoesPendentesCount" class="admin-counter">0 itens</span>
+      </div>
+      <div id="opsMarcacoesPendentes" class="admin-ops-list">
+        <p class="admin-empty-state">A carregar marcacoes pendentes...</p>
+      </div>
+    </article>
+
+    <article class="admin-card admin-ops-card">
+      <div class="admin-ops-head">
+        <h2>Pagamentos por regularizar</h2>
+        <span id="opsPagamentosPendentesCount" class="admin-counter">0 itens</span>
+      </div>
+      <div id="opsPagamentosPendentes" class="admin-ops-list">
+        <p class="admin-empty-state">A carregar pagamentos pendentes...</p>
+      </div>
+    </article>
+
+    <article class="admin-card admin-ops-card">
+      <div class="admin-ops-head">
+        <h2>Pedidos em curso</h2>
+        <span id="opsPedidosEmCursoCount" class="admin-counter">0 itens</span>
+      </div>
+      <div id="opsPedidosEmCurso" class="admin-ops-list">
+        <p class="admin-empty-state">A carregar pedidos em curso...</p>
+      </div>
+    </article>
+
+    <article class="admin-card admin-ops-card admin-ops-card-wide">
+      <div class="admin-ops-head">
+        <h2>Atividade administrativa</h2>
+        <div class="admin-ops-head-actions">
+          <span class="admin-counter">Ultimos eventos</span>
+          <button id="btnLimparAtividadeAdmin" type="button" class="admin-ops-btn">Limpar atividade</button>
+        </div>
+      </div>
+      <ul id="opsActivityFeed" class="admin-activity-feed">
+        <li class="admin-activity-empty">Ainda sem atividade registada.</li>
+      </ul>
+    </article>
+  </section>
+
+  <section class="admin-layout">
+    <aside class="admin-card admin-stats-panel">
+      <h2>Indicadores</h2>
+      <div class="admin-stats-grid">
+        <article>
+          <p>Utilizadores</p>
+          <strong id="statUtilizadores">0</strong>
+        </article>
+        <article>
+          <p>Servicos</p>
+          <strong id="statServicos">0</strong>
+        </article>
+        <article>
+          <p>Marcacoes hoje</p>
+          <strong id="statMarcacoesHoje">0</strong>
+        </article>
+        <article>
+          <p>Pagamentos pendentes</p>
+          <strong id="statPagamentosPendentes">0</strong>
+        </article>
+        <article>
+          <p>Pedidos pendentes</p>
+          <strong id="statPedidosPendentes">0</strong>
+        </article>
+        <article>
+          <p>Receita paga</p>
+          <strong id="statReceitaTotal">EUR 0.00</strong>
+          <small id="statReceitaDetalhe">Pedidos EUR 0.00 | Marcacoes EUR 0.00</small>
+        </article>
+      </div>
+
+      <button id="btnAtualizarDashboard" type="button" class="btn btn-outline admin-refresh-btn">Atualizar dashboard</button>
+    </aside>
+
+    <div class="admin-main">
+      <article id="adminServicos" class="admin-card">
+        <div class="card-topo-admin">
+          <h3>Servicos</h3>
+          <button id="btnAtualizarServicos" type="button" class="btn btn-outline">Atualizar</button>
+        </div>
+
+        <div class="admin-toolbar">
+          <input id="filtroServicosTexto" type="text" class="admin-input" placeholder="Pesquisar servico por nome ou descricao"/>
+          <span id="servicosContador" class="admin-counter">0 servicos</span>
+        </div>
+
+        <form id="formServicoAdmin" class="admin-form-grid" novalidate>
+          <input id="servicoNome" type="text" class="admin-input" placeholder="Nome do servico" required/>
+          <input id="servicoPreco" type="number" min="0" step="0.01" class="admin-input" placeholder="Preco (EUR)" required/>
+          <input id="servicoDuracao" type="number" min="1" step="1" class="admin-input" placeholder="Duracao (min)" required/>
+          <input id="servicoDescricao" type="text" class="admin-input admin-form-full" placeholder="Descricao do servico"/>
+          <button type="submit" class="btn admin-form-full">Adicionar servico</button>
+        </form>
+
+        <div id="listaServicosAdmin" class="admin-service-list">
+          <p class="admin-empty-state">A carregar servicos...</p>
+        </div>
+      </article>
+
+      <article id="adminMarcacoes" class="admin-card">
+        <div class="card-topo-admin">
+          <h3>Marcacoes</h3>
+          <div class="admin-top-actions">
+            <button id="btnExportarMarcacoesCSV" type="button" class="btn btn-outline">Exportar CSV</button>
+            <button id="btnAtualizarMarcacoes" type="button" class="btn btn-outline">Atualizar</button>
+          </div>
+        </div>
+
+        <div class="admin-toolbar admin-toolbar-grid">
+          <input id="filtroMarcacoesTexto" type="text" class="admin-input" placeholder="Pesquisar por referencia, cliente ou servico"/>
+          <select id="filtroMarcacoesStatus" class="admin-select">
+            <option value="">Todos os status</option>
+            <option value="pending">pending</option>
+            <option value="confirmed">confirmed</option>
+            <option value="cancelled">cancelled</option>
+          </select>
+          <select id="filtroMarcacoesPagamento" class="admin-select">
+            <option value="">Todos os pagamentos</option>
+            <option value="pendente">pendente</option>
+            <option value="pago">pago</option>
+            <option value="falhou">falhou</option>
+          </select>
+          <input id="filtroMarcacoesDataDe" type="date" class="admin-input"/>
+          <input id="filtroMarcacoesDataAte" type="date" class="admin-input"/>
+          <button id="btnLimparFiltroMarcacoes" type="button" class="btn btn-ghost">Limpar filtros</button>
+        </div>
+
+        <p id="marcacoesContador" class="admin-counter">0 resultados</p>
+
+        <div class="admin-table-wrapper">
+          <table class="admin-table" id="tabelaMarcacoesAdmin">
+            <thead>
+              <tr>
+                <th>Referencia</th>
+                <th>Cliente</th>
+                <th>Servico</th>
+                <th>Valor</th>
+                <th>Data/Hora</th>
+                <th>Status</th>
+                <th>Pagamento</th>
+                <th>Acao</th>
+              </tr>
+            </thead>
+            <tbody id="corpoMarcacoesAdmin">
+              <tr><td colspan="8">A carregar marcacoes...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article id="adminPedidos" class="admin-card">
+        <div class="card-topo-admin">
+          <h3>Pedidos</h3>
+          <div class="admin-top-actions">
+            <button id="btnExportarPedidosCSV" type="button" class="btn btn-outline">Exportar CSV</button>
+            <button id="btnAtualizarPedidos" type="button" class="btn btn-outline">Atualizar</button>
+          </div>
+        </div>
+
+        <div class="admin-toolbar admin-toolbar-grid">
+          <input id="filtroPedidosTexto" type="text" class="admin-input" placeholder="Pesquisar por cliente, email ou metodo"/>
+          <select id="filtroPedidosEstado" class="admin-select">
+            <option value="">Todos os estados</option>
+            <option value="pendente">pendente</option>
+            <option value="em_processamento">em_processamento</option>
+            <option value="concluido">concluido</option>
+            <option value="cancelado">cancelado</option>
+          </select>
+          <select id="filtroPedidosPagamento" class="admin-select">
+            <option value="">Todos os pagamentos</option>
+            <option value="pendente">pendente</option>
+            <option value="pago">pago</option>
+            <option value="falhou">falhou</option>
+          </select>
+          <input id="filtroPedidosTotalMin" type="number" min="0" step="0.01" class="admin-input" placeholder="Total minimo"/>
+          <input id="filtroPedidosTotalMax" type="number" min="0" step="0.01" class="admin-input" placeholder="Total maximo"/>
+          <button id="btnLimparFiltroPedidos" type="button" class="btn btn-ghost">Limpar filtros</button>
+        </div>
+
+        <p id="pedidosContador" class="admin-counter">0 resultados</p>
+
+        <div class="admin-table-wrapper">
+          <table class="admin-table" id="tabelaPedidosAdmin">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Cliente</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Pagamento</th>
+                <th>Acao</th>
+              </tr>
+            </thead>
+            <tbody id="corpoPedidosAdmin">
+              <tr><td colspan="6">A carregar pedidos...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-row">
+    <div>(c) 2025 PITSTOP - Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
+    <div>Seg-Sex 09:00-13:00 / 14:00-18:00 - Sab 09:00-13:00 - Dom fechado</div>
+  </div>
+</footer>
+
+<a href="https://wa.me/351924911520" class="whatsapp-float" target="_blank" rel="noreferrer" aria-label="WhatsApp PITSTOP">W</a>
+<div id="adminToastStack" class="admin-toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+<script src="js/cart.js"></script>
+<script src="js/guard.js"></script>
+<script src="js/main.js"></script>
+<script src="js/admin.js"></script>
+
+<script>
+  (function(){
+    const cabecalho = document.querySelector(".header");
+    window.addEventListener("scroll", function(){
+      if (!cabecalho) return;
+      cabecalho.classList.toggle("shrink", window.scrollY > 50);
+    });
+  })();
+</script>
+
+</body>
+</html>

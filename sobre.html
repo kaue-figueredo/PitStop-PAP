@@ -1,115 +1,187 @@
 <!doctype html>
-<html lang="pt"><head>
-  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>PITSTOP — Sobre</title>
-  <meta name="description" content="Oficina de motos em Odivelas. Revisões, travões, pneus e manutenção completa — rápida, justa e transparente. PITSTOP Fast Service."/>
-  <meta name="keywords" content="oficina motos odivelas, pitstop, revisão moto, travões, pneus, mecânica motos lisboa"/>
-  <meta property="og:title" content="PITSTOP Fast Service — Oficina de Motos em Odivelas"/>
-  <meta property="og:description" content="Rápida, justa e transparente. Venha conhecer a PITSTOP Fast Service."/>
+<html lang="pt">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>PITSTOP - Sobre a Oficina</title>
+  <meta name="description" content="Conhece a oficina PITSTOP Fast Service em Odivelas: equipa certificada, diagnostico claro e manutencao de motos com foco em seguranca."/>
+  <meta name="keywords" content="oficina motos odivelas, pitstop, revisao moto, manutencao moto lisboa, oficina especializada"/>
+  <meta property="og:title" content="PITSTOP Fast Service - Sobre a Oficina"/>
+  <meta property="og:description" content="Descobre como trabalhamos na PITSTOP Fast Service e porque os clientes regressam."/>
   <meta property="og:image" content="img/logo-pitstop-square.png"/>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+
   <link rel="stylesheet" href="css/main.css"/>
-</head><body>
+  <link rel="stylesheet" href="css/sobre.css"/>
+</head>
+<body>
 
 <header class="header">
   <div class="container row">
     <div class="brand">
       <div class="brand-logo">
-      <img src="img/logo-pitstop-square.png" alt="PITSTOP Fast Service">
+        <img src="img/logo-pitstop-wide.png" alt="PITSTOP Fast Service">
       </div>
       <div>
-        <div class="brand-name">PITSTOP</div>
-        <div class="brand-sub">Oficina de Motos • Odivelas</div>
+        <div class="brand-sub">Oficina de Motos - Odivelas</div>
       </div>
     </div>
+
     <nav>
-      <a href="index.html">Início</a>
-      <a href="servicos.html">Serviços</a>
-      <a href="sobre.html">Sobre</a>
+      <a href="index.html">Inicio</a>
+      <a href="servicos.html">Servicos</a>
+      <a href="sobre.html" class="active">Sobre</a>
       <a href="contactos.html">Contactos</a>
-      <a href="marcacao.html">Marcação</a>
+      <a href="marcacao.html">Marcacao</a>
     </nav>
-    <div class="actions" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
-      <a id="btnCart" class="btn btn-ghost" href="carrinho.html">🛒 Carrinho <span id="cartCount" class="cart-count">0</span></a>
+
+    <div class="actions sobre-actions-header">
+      <a id="btnCart" class="btn btn-ghost" href="carrinho.html">Carrinho <span id="cartCount" class="cart-count">0</span></a>
       <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
       <a class="btn" href="https://wa.me/351924911520" target="_blank" rel="noreferrer">WhatsApp</a>
     </div>
   </div>
 </header>
+
 <script>
-  (function(){
+  (function () {
     try {
-      const u = localStorage.getItem('pitstop_user');
-      const b = document.getElementById('btnLogin');
-      if (u) { 
-        b.textContent = 'Conta'; 
-        b.href = 'conta.html'; 
+      const utilizador = localStorage.getItem("pitstop_user") || localStorage.getItem("user");
+      const botaoLogin = document.getElementById("btnLogin");
+      if (utilizador && botaoLogin) {
+        botaoLogin.textContent = "Conta";
+        botaoLogin.href = "conta.html";
       }
-    } catch(e){}
+    } catch (erroSessao) {}
   })();
 </script>
 
-<main>
-<section class="section container reveal">
-  <h1>Sobre nós</h1>
-  <p>Somos uma oficina independente dedicada a MOTOS, com equipa certificada e equipamentos de diagnóstico de última geração.</p>
-  <div class="grid grid-3" style="margin-top:1rem;">
-    <div class="card"><strong>+1200 motos/ano</strong><p class="small">Resultados que falam por si.</p></div>
-    <div class="card"><strong>+10 anos de experiência</strong><p class="small">Confiança e qualidade.</p></div>
-    <div class="card"><strong>Equipa certificada</strong><p class="small">Formação contínua.</p></div>
-  </div>
-</section>
-<section class="section container">
-  <div class="grid about-grid">
-    <div>
-      <h2>Quem está por trás da oficina</h2>
-      <p>Na PITSTOP Fast Service fala diretamente com quem põe a mão na moto. Atendimento próximo, explicação clara e zero complicações.</p>
-    </div>
-    <div>
-      <img src="img/equipa-pitstop.jpg" alt="Equipa da PITSTOP Fast Service" class="about-img">
-    </div>
-  </div>
-</section>
+<main class="sobre-page">
+  <section class="sobre-hero section">
+    <div class="container sobre-hero-grid">
+      <div class="reveal">
+        <p class="sobre-kicker">Oficina especializada em motos</p>
+        <h1>A tua moto entra para manutencao e sai pronta para andar com seguranca.</h1>
+        <p class="sobre-intro">
+          Na PITSTOP Fast Service trabalhamos com diagnostico tecnico, orcamento transparente e comunicacao direta.
+          Cada servico e pensado para reduzir paragens e manter o teu desempenho na estrada.
+        </p>
+        <div class="sobre-hero-actions">
+          <a class="btn" href="marcacao.html">Marcar revisao</a>
+          <a class="btn btn-outline" href="contactos.html">Falar com a oficina</a>
+        </div>
+        <ul class="sobre-checklist">
+          <li>Diagnostico claro antes da intervencao.</li>
+          <li>Pecas e consumiveis de qualidade controlada.</li>
+          <li>Entrega com explicacao tecnica simples.</li>
+        </ul>
+      </div>
 
+      <aside class="sobre-highlight reveal">
+        <h2>Indicadores da oficina</h2>
+        <p>Compromisso diario com qualidade, rapidez e acompanhamento.</p>
+        <div class="sobre-stats-grid">
+          <article>
+            <strong><span data-counter="1200">1200</span>+</strong>
+            <p>Motos atendidas por ano</p>
+          </article>
+          <article>
+            <strong><span data-counter="10">10</span>+</strong>
+            <p>Anos de experiencia acumulada</p>
+          </article>
+          <article>
+            <strong><span data-counter="98">98</span>%</strong>
+            <p>Clientes que recomendam a oficina</p>
+          </article>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section container reveal">
+    <div class="sobre-section-head">
+      <h2>Como trabalhamos</h2>
+      <p>Um processo simples para evitar duvidas e garantir previsibilidade.</p>
+    </div>
+    <div class="sobre-processo-grid">
+      <article class="card">
+        <span class="sobre-step">01</span>
+        <h3>Rececao e validacao</h3>
+        <p>Registamos sintomas, historico e objetivo da intervencao.</p>
+      </article>
+      <article class="card">
+        <span class="sobre-step">02</span>
+        <h3>Diagnostico tecnico</h3>
+        <p>Confirmamos causa raiz e validamos prioridades de seguranca.</p>
+      </article>
+      <article class="card">
+        <span class="sobre-step">03</span>
+        <h3>Execucao do servico</h3>
+        <p>Aplicamos o plano aprovado com controlo de qualidade.</p>
+      </article>
+      <article class="card">
+        <span class="sobre-step">04</span>
+        <h3>Entrega assistida</h3>
+        <p>Explicamos o que foi feito e os proximos cuidados recomendados.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section container reveal">
+    <div class="grid about-grid">
+      <div>
+        <h2>Quem esta por tras da PITSTOP</h2>
+        <p>
+          Somos uma equipa tecnica focada em manutencao, revisoes, travagem e preparacao geral de motos.
+          Falas diretamente com quem executa o trabalho e recebes informacao objetiva sobre custo, prazo e prioridade.
+        </p>
+        <div class="sobre-value-list">
+          <article>
+            <h3>Transparencia</h3>
+            <p>Sem surpresa no orcamento e sem servicos ocultos.</p>
+          </article>
+          <article>
+            <h3>Rigor tecnico</h3>
+            <p>Decisoes baseadas em diagnostico real, nao em tentativa e erro.</p>
+          </article>
+          <article>
+            <h3>Acompanhamento</h3>
+            <p>Explicamos manutencao futura para aumentar vida util da moto.</p>
+          </article>
+        </div>
+      </div>
+      <div>
+        <img src="img/equipa-pitstop.jpg" alt="Equipa da PITSTOP Fast Service" class="about-img">
+      </div>
+    </div>
+  </section>
+
+  <section class="section container reveal">
+    <div class="sobre-cta card">
+      <div>
+        <h2>Queres planear a proxima revisao?</h2>
+        <p>Envia mensagem no WhatsApp ou agenda online em menos de 2 minutos.</p>
+      </div>
+      <div class="sobre-cta-actions">
+        <a class="btn" href="marcacao.html">Marcar agora</a>
+        <a class="btn btn-ghost" href="https://wa.me/351924911520" target="_blank" rel="noreferrer">WhatsApp direto</a>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="container footer-row">
-    <div>© 2025 PITSTOP — Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
-    <div>Seg–Sex 09:00–13:00 / 14:00–18:00 · Sáb 09:00–13:00 · Dom fechado</div>
+    <div>(c) 2026 PITSTOP - Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
+    <div>Seg-Sex 09:00-13:00 / 14:00-18:00 - Sab 09:00-13:00 - Dom fechado</div>
   </div>
 </footer>
-<a href="https://wa.me/351924911520" class="whatsapp-float" target="_blank" rel="noreferrer" aria-label="WhatsApp PITSTOP">💬</a>
+
+<a href="https://wa.me/351924911520" class="whatsapp-float" target="_blank" rel="noreferrer" aria-label="WhatsApp PITSTOP">WA</a>
 
 <script src="js/cart.js"></script>
 <script src="js/guard.js"></script>
 <script src="js/main.js"></script>
+<script src="js/sobre.js"></script>
 
-<script>
-  (function(){
-    // Header shrink
-    var header = document.querySelector('.header');
-    window.addEventListener('scroll', function(){
-      if(!header) return;
-      header.classList.toggle('shrink', window.scrollY > 50);
-    });
-
-    // Reveal on scroll
-    var reveals = document.querySelectorAll('.reveal');
-    function onScroll(){
-      var vh = window.innerHeight || document.documentElement.clientHeight;
-      reveals.forEach(function(el){
-        var rect = el.getBoundingClientRect();
-        if(rect.top < vh - 80){
-          el.classList.add('visible');
-        }
-      });
-    }
-    window.addEventListener('scroll', onScroll);
-    window.addEventListener('load', onScroll);
-  })();
-</script>
-
-</body></html>
+</body>
+</html>

@@ -1,0 +1,248 @@
+.sobre-actions-header {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+nav a.active {
+  color: #ff4d4d;
+}
+
+nav a.active::after {
+  width: 100%;
+}
+
+.sobre-page {
+  padding-bottom: 2rem;
+}
+
+.sobre-hero {
+  padding-top: 3.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.sobre-hero::before {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  top: -170px;
+  right: -120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 77, 77, 0.28), rgba(255, 77, 77, 0));
+  pointer-events: none;
+}
+
+.sobre-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.sobre-kicker {
+  display: inline-block;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 0.34rem 0.7rem;
+  color: #ffb4b4;
+  margin-bottom: 0.9rem;
+}
+
+.sobre-hero h1 {
+  font-size: clamp(2rem, 5vw, 3.3rem);
+  line-height: 1.1;
+  max-width: 18ch;
+}
+
+.sobre-intro {
+  margin-top: 0.85rem;
+  color: #b9bed1;
+  max-width: 60ch;
+  line-height: 1.6;
+}
+
+.sobre-hero-actions {
+  margin-top: 1.1rem;
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.sobre-checklist {
+  list-style: none;
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.sobre-checklist li {
+  color: #d6d9e5;
+  border-left: 3px solid rgba(255, 77, 77, 0.85);
+  padding-left: 0.65rem;
+  line-height: 1.4;
+}
+
+.sobre-highlight {
+  background: rgba(8, 10, 18, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  padding: 1.1rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+.sobre-highlight h2 {
+  font-size: 1.1rem;
+  margin-bottom: 0.2rem;
+}
+
+.sobre-highlight p {
+  color: #aeb5cc;
+  margin-bottom: 0.7rem;
+}
+
+.sobre-stats-grid {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.sobre-stats-grid article {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 0.7rem;
+}
+
+.sobre-stats-grid strong {
+  display: block;
+  font-size: 1.45rem;
+  color: #f6f8ff;
+}
+
+.sobre-stats-grid p {
+  margin: 0.1rem 0 0;
+  color: #aeb5cc;
+  font-size: 0.86rem;
+}
+
+.sobre-section-head {
+  margin-bottom: 0.9rem;
+}
+
+.sobre-section-head h2 {
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+}
+
+.sobre-section-head p {
+  color: #b2b9d1;
+  margin-top: 0.2rem;
+}
+
+.sobre-processo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.sobre-processo-grid .card h3 {
+  margin: 0.45rem 0 0.35rem;
+  font-size: 1.02rem;
+}
+
+.sobre-processo-grid .card p {
+  color: #b9bed1;
+  line-height: 1.45;
+}
+
+.sobre-step {
+  display: inline-block;
+  font-size: 0.78rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  color: #0c0f19;
+  background: #ffb4b4;
+  font-weight: 700;
+}
+
+.sobre-value-list {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.sobre-value-list article {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 0.65rem 0.7rem;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.sobre-value-list h3 {
+  font-size: 0.95rem;
+  margin-bottom: 0.2rem;
+}
+
+.sobre-value-list p {
+  color: #b2b9d0;
+  line-height: 1.4;
+  font-size: 0.92rem;
+}
+
+.sobre-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sobre-cta p {
+  color: #b8bfd5;
+  margin-top: 0.2rem;
+}
+
+.sobre-cta-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1100px) {
+  .sobre-processo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .sobre-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .sobre-hero {
+    padding-top: 2.6rem;
+  }
+
+  .sobre-checklist {
+    margin-top: 0.85rem;
+  }
+
+  .sobre-processo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sobre-cta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sobre-cta-actions .btn {
+    width: 100%;
+    text-align: center;
+  }
+}

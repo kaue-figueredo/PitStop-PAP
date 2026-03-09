@@ -38,6 +38,10 @@ const PedidoSchema = new mongoose.Schema({
         localidade: { type: String, trim: true, default: "" }
     },
     notas: { type: String, trim: true, default: "" },
+    confirmacaoEnviadaEm: Date,
+    pagamentoConfirmadoEnviadoEm: Date,
+    reciboEnviadoEm: Date,
+    feedbackEnviadoEm: Date,
     data: { type: Date, default: Date.now }
 });
 

@@ -39,11 +39,21 @@ const MarcacaoSchema = new mongoose.Schema({
         enum: ["oficina", "mbway", "cartao", "transferencia"],
         default: "oficina"
     },
+    // Valor cobrado no momento da marcacao (snapshot do servico).
+    valorServico: {
+        type: Number,
+        min: 0,
+        default: 0
+    },
     estadoPagamento: {
         type: String,
         enum: ["pendente", "pago", "falhou"],
         default: "pendente"
     },
+    lembrete24hEnviadoEm: Date,
+    feedbackEnviadoEm: Date,
+    pagamentoConfirmadoEnviadoEm: Date,
+    reciboEnviadoEm: Date,
 
     // Momento de criacao do registo.
     criadoEm: { type: Date, default: Date.now }

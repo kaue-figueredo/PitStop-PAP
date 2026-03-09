@@ -1,6 +1,11 @@
 // Controller de marcacoes: criar, listar, cancelar, remarcar e disponibilidade.
 const Marcacao = require("../models/Marcacao");
 const Servico = require("../models/Servico");
+const User = require("../models/User");
+const {
+    enviarConfirmacaoMarcacao,
+    enviarAtualizacaoMarcacao
+} = require("../utils/notificacoesEmail");
 
 function gerarReferenceNumber() {
     // Gera referencia amigavel para cliente/oficina.
@@ -24,6 +29,22 @@ function normalizarMetodoPagamento(valorMetodo) {
 function criarDataHoraLocal(data, hora) {
     // Junta data e hora em objeto Date local.
     return new Date(`${data}T${hora}:00`);
+}
+
+function extrairEmailMarcacao(marcacao, clienteRegisto = null) {
+    const emailMarcacao = limparTexto(marcacao?.email);
+    if (emailMarcacao) return emailMarcacao;
+    const emailClienteDaMarcacao = limparTexto(marcacao?.clienteId?.email);
+    if (emailClienteDaMarcacao) return emailClienteDaMarcacao;
+    return limparTexto(clienteRegisto?.email);
+}
+
+async function enviarNotificacaoSegura(fnNotificacao, etiqueta) {
+    try {
+        await fnNotificacao();
+    } catch (erroNotificacao) {
+        console.error(`[EMAIL] Falha na notificacao ${etiqueta}:`, erroNotificacao?.message || erroNotificacao);
+    }
 }
 
 function periodosDoDia(diaSemana) {
@@ -99,8 +120,25 @@ exports.criarMarcacao = async (req, res) => {
             referenceNumber,
             status: "confirmed",
             metodoPagamento: metodoPagamentoNormalizado,
+            valorServico: Number(servico.preco || 0),
             estadoPagamento: "pendente"
         });
+
+        const cliente = await User.findById(clienteId).select("nome email");
+        const emailDestino = extrairEmailMarcacao(nova, cliente);
+        await enviarNotificacaoSegura(
+            () => enviarConfirmacaoMarcacao({
+                para: emailDestino,
+                nome: nomeLimpo || cliente?.nome,
+                referencia: nova.referenceNumber,
+                servicoNome: servico.nome,
+                data: nova.data,
+                hora: nova.hora,
+                metodoPagamento: nova.metodoPagamento,
+                valorServico: nova.valorServico
+            }),
+            "confirmacao_marcacao"
+        );
 
         res.status(201).json(nova);
     } catch (err) {
@@ -195,17 +233,35 @@ exports.cancelarMarcacao = async (req, res) => {
         const { id } = req.params;
         const clienteId = req.userId;
 
-        const marcacao = await Marcacao.findById(id);
+        const marcacao = await Marcacao.findById(id)
+            .populate("servicoId", "nome")
+            .populate("clienteId", "nome email");
         if (!marcacao) {
             return res.status(404).json({ message: "Marcacao nao encontrada." });
         }
 
-        if (marcacao.clienteId.toString() !== clienteId) {
+        const idDonoMarcacao = String(marcacao?.clienteId?._id || marcacao?.clienteId || "");
+        if (idDonoMarcacao !== clienteId) {
             return res.status(403).json({ message: "Acesso negado." });
         }
 
         marcacao.status = "cancelled";
         await marcacao.save();
+
+        const emailDestino = extrairEmailMarcacao(marcacao);
+        await enviarNotificacaoSegura(
+            () => enviarAtualizacaoMarcacao({
+                para: emailDestino,
+                nome: marcacao.nome || marcacao?.clienteId?.nome,
+                referencia: marcacao.referenceNumber,
+                status: "cancelled",
+                servicoNome: marcacao?.servicoId?.nome,
+                data: marcacao.data,
+                hora: marcacao.hora,
+                mensagemExtra: "Cancelamento efetuado pelo cliente."
+            }),
+            "cancelamento_marcacao_cliente"
+        );
 
         res.json({ message: "Marcacao cancelada com sucesso.", marcacao });
     } catch (err) {
@@ -225,15 +281,21 @@ exports.remarcarMarcacao = async (req, res) => {
             return res.status(400).json({ message: "Data e hora obrigatorias." });
         }
 
-        const marcacao = await Marcacao.findById(id);
+        const marcacao = await Marcacao.findById(id)
+            .populate("servicoId", "nome")
+            .populate("clienteId", "nome email");
         if (!marcacao) {
             return res.status(404).json({ message: "Marcacao nao encontrada." });
         }
 
-        if (marcacao.clienteId.toString() !== clienteId) {
+        const idDonoMarcacao = String(marcacao?.clienteId?._id || marcacao?.clienteId || "");
+        if (idDonoMarcacao !== clienteId) {
             return res.status(403).json({ message: "Acesso negado." });
         }
 
+        const dataAnterior = marcacao.data;
+        const horaAnterior = marcacao.hora;
+        const servicoAnteriorNome = marcacao?.servicoId?.nome || "";
         const novoServicoId = servicoId || marcacao.servicoId;
         const servico = await Servico.findById(novoServicoId);
         if (!servico) return res.status(400).json({ message: "Servico invalido." });
@@ -264,9 +326,27 @@ exports.remarcarMarcacao = async (req, res) => {
         marcacao.hora = hora;
         marcacao.inicio = novoInicio;
         marcacao.fim = novoFim;
-        if (servicoId) marcacao.servicoId = servicoId;
+        if (servicoId) {
+            marcacao.servicoId = servicoId;
+            marcacao.valorServico = Number(servico.preco || 0);
+        }
 
         await marcacao.save();
+
+        const emailDestino = extrairEmailMarcacao(marcacao);
+        await enviarNotificacaoSegura(
+            () => enviarAtualizacaoMarcacao({
+                para: emailDestino,
+                nome: marcacao.nome || marcacao?.clienteId?.nome,
+                referencia: marcacao.referenceNumber,
+                status: marcacao.status,
+                servicoNome: servico.nome,
+                data: marcacao.data,
+                hora: marcacao.hora,
+                mensagemExtra: `Marcacao alterada de ${formatarDataAnterior(dataAnterior, horaAnterior, servicoAnteriorNome)} para ${formatarDataAnterior(marcacao.data, marcacao.hora, servico.nome)}.`
+            }),
+            "remarcacao_cliente"
+        );
 
         res.json({ message: "Marcacao atualizada com sucesso.", marcacao });
     } catch (err) {
@@ -348,4 +428,11 @@ exports.getResumoDisponibilidade = async (req, res) => {
 function criarChaveData(ano, mes, dia) {
     // Util para montar chave YYYY-MM-DD.
     return `${ano}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+}
+
+function formatarDataAnterior(data, hora, servicoNome) {
+    const dataTexto = limparTexto(data) || "--";
+    const horaTexto = limparTexto(hora) || "--:--";
+    const servicoTexto = limparTexto(servicoNome) || "servico";
+    return `${dataTexto} as ${horaTexto} (${servicoTexto})`;
 }

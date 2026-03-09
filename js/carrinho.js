@@ -15,13 +15,6 @@ function obterUtilizadorSessao() {
   }
 }
 
-function obterDestinoCarrinhoLogin() {
-  // Mantem contexto da pagina para voltar apos login.
-  const queryAtual = window.location.search || "";
-  const hashAtual = window.location.hash || "";
-  return `carrinho.html${queryAtual}${hashAtual}`;
-}
-
 function renderCart() {
   // Renderiza tabela do carrinho e handlers de quantidade/remocao.
   const listaItensCarrinho = getCart();
@@ -80,14 +73,14 @@ function renderCart() {
 }
 
 async function checkout() {
-  // Finaliza pedido enviando os itens do carrinho para a API.
+  // Valida sessao/carrinho e envia utilizador para pagina de pagamento.
   const utilizadorSessao = obterUtilizadorSessao();
   const listaItensCarrinho = getCart();
   const elementoMensagem = document.getElementById("cartMsg");
 
   if (!utilizadorSessao) {
-    // Sem sessao: redireciona para login com retorno ao carrinho.
-    const destinoLogin = encodeURIComponent(obterDestinoCarrinhoLogin());
+    // Sem sessao: redireciona para login e segue para pagamento apos autenticar.
+    const destinoLogin = encodeURIComponent("pagamento.html");
     window.location.href = `login.html?redirect=${destinoLogin}`;
     return;
   }
@@ -105,39 +98,7 @@ async function checkout() {
     return;
   }
 
-  try {
-    const respostaHttp = await fetch("http://localhost:3000/api/pedidos", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        userId: utilizadorId,
-        itens: listaItensCarrinho,
-        total: listaItensCarrinho.reduce((acumuladorTotal, itemCarrinho) => {
-          // Calcula total final no momento do checkout.
-          return acumuladorTotal + itemCarrinho.price * itemCarrinho.qty;
-        }, 0)
-      })
-    });
-
-    const respostaApi = await respostaHttp.json();
-
-    if (!respostaHttp.ok) {
-      // Mostra erro devolvido pela API.
-      elementoMensagem.textContent = respostaApi?.erro || "Erro ao finalizar pedido.";
-      return;
-    }
-
-    elementoMensagem.textContent = "Pedido enviado com sucesso!";
-    clearCart();
-
-    setTimeout(function redirecionarConta() {
-      window.location.href = "conta.html";
-    }, 900);
-  } catch (erroCheckout) {
-    // Falha de ligacao ao backend.
-    console.error(erroCheckout);
-    elementoMensagem.textContent = "Erro ao ligar ao servidor.";
-  }
+  window.location.href = "pagamento.html";
 }
 
 // Eventos principais da pagina do carrinho.

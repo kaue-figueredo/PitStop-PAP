@@ -3,6 +3,7 @@ const express = require("express");
 const cors = require("cors");
 const connectDB = require("./config/db");
 const { PORT } = require("./config/env");
+const { iniciarNotificacoesAgendadas } = require("./jobs/notificacoesAgendadas");
 
 const app = express();
 
@@ -27,3 +28,6 @@ app.use("/api/admin", require("./routes/admin"));
 app.listen(PORT, () => {
     console.log(`Servidor ON | http://localhost:${PORT}`);
 });
+
+// Inicia tarefas agendadas de email (lembretes e feedback).
+iniciarNotificacoesAgendadas();

@@ -1,5 +1,7 @@
 // Controller de pedidos (checkout de carrinho).
 const Pedido = require("../models/Pedido");
+const User = require("../models/User");
+const { enviarConfirmacaoPedido } = require("../utils/notificacoesEmail");
 
 function normalizarTexto(valorTexto) {
     return typeof valorTexto === "string" ? valorTexto.trim() : "";
@@ -33,6 +35,15 @@ function calcularTotalItens(itensPedido) {
     return itensPedido.reduce((total, itemPedido) => {
         return total + itemPedido.preco * itemPedido.quantidade;
     }, 0);
+}
+
+async function enviarNotificacaoSegura(fnNotificacao, etiqueta) {
+    try {
+        return await fnNotificacao();
+    } catch (erroNotificacao) {
+        console.error(`[EMAIL] Falha na notificacao ${etiqueta}:`, erroNotificacao?.message || erroNotificacao);
+        return { enviado: false, motivo: "erro_excecao" };
+    }
 }
 
 module.exports = {
@@ -72,6 +83,28 @@ module.exports = {
             };
 
             const pedidoCriado = await Pedido.create(payloadPedido);
+
+            const utilizador = await User.findById(requisicaoHttp.userId).select("nome email");
+            const emailDestino = normalizarTexto(pedidoCriado?.cliente?.email) || normalizarTexto(utilizador?.email);
+            const nomeCliente = normalizarTexto(pedidoCriado?.cliente?.nome) || normalizarTexto(utilizador?.nome);
+
+            const resultadoEmail = await enviarNotificacaoSegura(
+                () => enviarConfirmacaoPedido({
+                    para: emailDestino,
+                    nome: nomeCliente,
+                    idPedido: pedidoCriado._id,
+                    itens: pedidoCriado.itens,
+                    total: pedidoCriado.total,
+                    metodoPagamento: pedidoCriado.metodoPagamento
+                }),
+                "confirmacao_pedido"
+            );
+
+            if (resultadoEmail?.enviado) {
+                pedidoCriado.confirmacaoEnviadaEm = new Date();
+                await pedidoCriado.save();
+            }
+
             return respostaHttp.status(201).json(pedidoCriado);
         } catch (erroCriarPedido) {
             console.error("Erro ao criar pedido:", erroCriarPedido);

@@ -1,0 +1,339 @@
+.pagamento-page {
+  padding-top: 104px;
+  padding-bottom: 2rem;
+}
+
+.pagamento-actions-header {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.pagamento-header {
+  max-width: 780px;
+  margin-bottom: 1.15rem;
+}
+
+.pagamento-title {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  margin-bottom: 0.45rem;
+}
+
+.pagamento-subtitle {
+  color: #b8bdd2;
+  line-height: 1.55;
+}
+
+.pagamento-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(290px, 0.78fr);
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.pagamento-card {
+  background: rgba(8, 10, 18, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+}
+
+.pagamento-form {
+  padding: 1.2rem;
+  display: grid;
+  gap: 0.95rem;
+}
+
+.pagamento-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.pagamento-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.pagamento-field-full {
+  grid-column: 1 / -1;
+}
+
+.pagamento-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #a8aec7;
+  letter-spacing: 0.02em;
+}
+
+.pagamento-input,
+.pagamento-textarea {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 12px;
+  padding: 0.76rem 0.86rem;
+  background: rgba(8, 10, 18, 0.94);
+  color: #f5f7ff;
+  font-size: 0.94rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pagamento-input::placeholder,
+.pagamento-textarea::placeholder {
+  color: #7f87a2;
+}
+
+.pagamento-input:focus,
+.pagamento-textarea:focus {
+  outline: none;
+  border-color: #ff4d4d;
+  box-shadow: 0 0 0 3px rgba(255, 77, 77, 0.2);
+}
+
+.pagamento-textarea {
+  min-height: 108px;
+  resize: vertical;
+}
+
+.pagamento-metodos {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.58rem;
+}
+
+.pagamento-metodos legend {
+  padding: 0 0.35rem;
+  font-size: 0.82rem;
+  color: #a7aec6;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.metodo-opcao {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.02);
+  padding: 0.58rem 0.62rem;
+  display: grid;
+  gap: 0.2rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.metodo-opcao:hover {
+  border-color: rgba(255, 108, 108, 0.5);
+}
+
+.metodo-opcao input[type="radio"] {
+  accent-color: #ff5050;
+}
+
+.metodo-opcao:has(input[type="radio"]:checked) {
+  border-color: rgba(255, 89, 89, 0.8);
+  background: rgba(255, 77, 77, 0.1);
+}
+
+.metodo-titulo {
+  color: #f6f8ff;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.metodo-descricao {
+  color: #a3aac4;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.metodo-extra {
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 0.7rem;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.checkbox-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  color: #c0c6de;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.checkbox-terms input[type="checkbox"] {
+  margin-top: 0.2rem;
+  accent-color: #ff4d4d;
+}
+
+.pagamento-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.payment-message {
+  min-height: 1.2rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.payment-message.is-error {
+  color: #ff9b9b;
+}
+
+.payment-message.is-success {
+  color: #86efae;
+}
+
+.pagamento-resumo {
+  position: sticky;
+  top: 96px;
+  padding: 1.05rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.pagamento-resumo h2 {
+  font-size: 1.2rem;
+}
+
+.resumo-subtitle {
+  color: #afb5cf;
+  font-size: 0.88rem;
+}
+
+.resumo-list {
+  display: grid;
+  gap: 0.52rem;
+}
+
+.resumo-item {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: 0.62rem;
+  display: grid;
+  gap: 0.26rem;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.resumo-item-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.resumo-item-nome {
+  color: #f7f8ff;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.resumo-item-preco {
+  color: #ffb0b0;
+  font-weight: 700;
+  white-space: nowrap;
+  font-size: 0.86rem;
+}
+
+.resumo-item-meta {
+  color: #9ba3be;
+  font-size: 0.82rem;
+}
+
+.resumo-empty {
+  color: #98a0bd;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 0.66rem;
+}
+
+.resumo-totais {
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  padding-top: 0.72rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.resumo-totais div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.65rem;
+  color: #c3c9de;
+  font-size: 0.9rem;
+}
+
+.resumo-totais strong {
+  color: #f4f7ff;
+  white-space: nowrap;
+}
+
+.resumo-totais .resumo-total {
+  font-size: 1.03rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.resumo-nota {
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 0.62rem 0.66rem;
+  color: #a6afca;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.escondido {
+  display: none !important;
+}
+
+@media (max-width: 1060px) {
+  .pagamento-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .pagamento-resumo {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  .pagamento-page {
+    padding-top: 94px;
+  }
+
+  .pagamento-form,
+  .pagamento-resumo {
+    padding: 0.95rem;
+  }
+
+  .pagamento-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pagamento-field-full {
+    grid-column: auto;
+  }
+
+  .pagamento-metodos {
+    grid-template-columns: 1fr;
+  }
+
+  .pagamento-actions-row .btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagamento-input,
+  .pagamento-textarea,
+  .metodo-opcao {
+    transition: none;
+  }
+}
