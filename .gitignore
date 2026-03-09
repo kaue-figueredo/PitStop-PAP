@@ -1,0 +1,12 @@
+# Local environment files (never commit secrets)
+.env
+back-end/.env
+
+# Node dependencies
+node_modules/
+back-end/node_modules/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.log
