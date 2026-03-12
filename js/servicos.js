@@ -6,14 +6,23 @@ function obterUrlApiBase() {
 }
 
 async function carregarServicos() {
+    const containerServicos = document.getElementById("servicosLista");
+    if (!containerServicos) return;
+
+    // Mostrar loading enquanto espera
+    containerServicos.innerHTML = `<p style="color:#aaa;grid-column:1/-1;text-align:center;padding:2rem;">A carregar serviços...</p>`;
+
     try {
         const respostaHttp = await fetch(`${obterUrlApiBase()}/api/servicos`);
         if (!respostaHttp.ok) throw new Error("Erro HTTP " + respostaHttp.status);
         const listaServicos = await respostaHttp.json();
 
-        const containerServicos = document.getElementById("servicosLista");
-        if (!containerServicos) return;
         containerServicos.innerHTML = "";
+
+        if (!listaServicos.length) {
+            containerServicos.innerHTML = `<p style="color:#aaa;grid-column:1/-1;text-align:center;padding:2rem;">Nenhum serviço disponível.</p>`;
+            return;
+        }
 
         listaServicos.forEach(servicoItem => {
             const precoTexto = servicoItem.preco ? `<p class="small"><strong>Desde €${servicoItem.preco}</strong></p>` : "";
@@ -31,6 +40,7 @@ async function carregarServicos() {
         });
     } catch (erroServicos) {
         console.error("Erro ao carregar servicos:", erroServicos);
+        containerServicos.innerHTML = `<p style="color:#ff4d4d;grid-column:1/-1;text-align:center;padding:2rem;">Erro ao carregar serviços. Tenta recarregar a página.</p>`;
     }
 }
 

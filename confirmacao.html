@@ -13,7 +13,9 @@
         <div class="loading" id="loading">Carregando confirmação</div>
 
         <div id="confirmation" class="is-hidden">
-            <div class="success-icon">✓</div>
+            <div class="success-icon">
+                <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/check.svg" style="width:40px;height:40px;filter:invert(1)">
+            </div>
 
             <h1 class="success-title">Marcação Confirmada!</h1>
             <p class="success-subtitle">A sua marcação foi agendada com sucesso. Guarde este número para referência.</p>
@@ -26,7 +28,7 @@
             <div class="details" id="details"></div>
 
             <div class="info-text">
-                <strong>📍 Nota:</strong> Receberá um email com a confirmação da marcação. Se tiver dúvidas, contacte-nos através do WhatsApp.
+                <strong><img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/map-pin.svg" style="width:14px;height:14px;vertical-align:middle;filter:invert(1)"> Nota:</strong> Receberá um email com a confirmação da marcação. Se tiver dúvidas, contacte-nos através do WhatsApp.
             </div>
 
             <div class="actions">
@@ -37,6 +39,13 @@
     </div>
 
     <script>
+        const LUCIDE = 'https://cdn.jsdelivr.net/npm/lucide-static@latest/icons';
+        const iconStyle = 'width:15px;height:15px;vertical-align:middle;filter:invert(0.6)';
+
+        function icon(name) {
+            return `<img src="${LUCIDE}/${name}.svg" style="${iconStyle}">`;
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const marcacao = JSON.parse(localStorage.getItem('ultimaMarcacao'));
 
@@ -60,23 +69,23 @@
             // Detalhes da marcação
             const detalhesHTML = `
                 <div class="detail-row">
-                    <span class="detail-label">📅 Data e Hora</span>
+                    <span class="detail-label">${icon('calendar')} Data e Hora</span>
                     <span class="detail-value">${dataFormatada} às ${marcacao.hora}</span>
                 </div>
                 <div class="detail-row">
-                    <span class="detail-label">🔧 Serviço</span>
+                    <span class="detail-label">${icon('wrench')} Serviço</span>
                     <span class="detail-value">${marcacao.servicoId?.nome || 'Serviço'}</span>
                 </div>
                 <div class="detail-row">
-                    <span class="detail-label">🏍️ Modelo</span>
+                    <span class="detail-label">${icon('bike')} Modelo</span>
                     <span class="detail-value">${marcacao.modelo}</span>
                 </div>
                 <div class="detail-row">
-                    <span class="detail-label">🚗 Matrícula</span>
+                    <span class="detail-label">${icon('car')} Matrícula</span>
                     <span class="detail-value">${marcacao.matricula}</span>
                 </div>
                 <div class="detail-row">
-                    <span class="detail-label">📱 Telemóvel</span>
+                    <span class="detail-label">${icon('smartphone')} Telemóvel</span>
                     <span class="detail-value">${marcacao.telefone}</span>
                 </div>
             `;
