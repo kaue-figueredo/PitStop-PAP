@@ -19,9 +19,16 @@ router.post("/servicos", adminController.criarServico);
 router.patch("/servicos/:id", adminController.atualizarServico);
 router.delete("/servicos/:id", adminController.removerServico);
 
-module.exports = router;
+// Upload de imagem de produto para Cloudinary (deve vir ANTES das rotas com :id)
+const upload = require("../middleware/upload");
+router.post("/produtos/upload-imagem", upload.single("imagem"), (req, res) => {
+    if (!req.file) return res.status(400).json({ erro: "Nenhum ficheiro recebido." });
+    return res.json({ url: req.file.path });
+});
 
 router.get("/produtos", adminController.listarProdutos);
 router.post("/produtos", adminController.criarProduto);
 router.patch("/produtos/:id", adminController.atualizarProduto);
 router.delete("/produtos/:id", adminController.removerProduto);
+
+module.exports = router;

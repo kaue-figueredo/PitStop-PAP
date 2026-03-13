@@ -36,7 +36,10 @@ const CONFIG = {
     SMTP_USER: (process.env.SMTP_USER || "").trim(),
     SMTP_PASS: process.env.SMTP_PASS || "",
     SMTP_FROM_NAME: (process.env.SMTP_FROM_NAME || "PITSTOP Fast Service").trim(),
-    SMTP_FROM_EMAIL: (process.env.SMTP_FROM_EMAIL || "").trim()
+    SMTP_FROM_EMAIL: (process.env.SMTP_FROM_EMAIL || "").trim(),
+    CLOUDINARY_CLOUD_NAME: (process.env.CLOUDINARY_CLOUD_NAME || "").trim(),
+    CLOUDINARY_API_KEY: (process.env.CLOUDINARY_API_KEY || "").trim(),
+    CLOUDINARY_API_SECRET: (process.env.CLOUDINARY_API_SECRET || "").trim()
 };
 
 if (!CONFIG.JWT_SECRET) {
