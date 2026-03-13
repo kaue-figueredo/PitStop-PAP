@@ -74,6 +74,7 @@
   </section>
 
   <nav class="admin-jump-nav" aria-label="Atalhos do painel administrativo">
+    <a class="admin-jump-link" href="#adminProdutos">Produtos</a>
     <a class="admin-jump-link" href="#adminServicos">Servicos</a>
     <a class="admin-jump-link" href="#adminMarcacoes">Marcacoes</a>
     <a class="admin-jump-link" href="#adminPedidos">Pedidos</a>
@@ -161,6 +162,56 @@
     </aside>
 
     <div class="admin-main">
+
+      <!-- ── PRODUTOS ── -->
+      <article id="adminProdutos" class="admin-card">
+        <div class="card-topo-admin">
+          <h3>Produtos</h3>
+          <button id="btnAtualizarProdutos" type="button" class="btn btn-outline">Atualizar</button>
+        </div>
+
+        <div class="admin-toolbar">
+          <input id="filtroProdutosTexto" type="text" class="admin-input" placeholder="Pesquisar produto por nome..."/>
+          <select id="filtroProdutosCategoria" class="admin-select">
+            <option value="">Todas as categorias</option>
+            <option value="Travões">Travões</option>
+            <option value="Motor">Motor</option>
+            <option value="Suspensão">Suspensão</option>
+            <option value="Elétrica">Elétrica</option>
+            <option value="Carroçaria">Carroçaria</option>
+            <option value="Outros">Outros</option>
+          </select>
+          <span id="produtosContador" class="admin-counter">0 produtos</span>
+        </div>
+
+        <form id="formProdutoAdmin" class="admin-form-grid" novalidate>
+          <input id="produtoNome" type="text" class="admin-input" placeholder="Nome do produto" required/>
+          <input id="produtoPreco" type="number" min="0" step="0.01" class="admin-input" placeholder="Preço de venda (EUR)" required/>
+          <select id="produtoCategoria" class="admin-select admin-input" required>
+            <option value="">Categoria *</option>
+            <option value="Travões">Travões</option>
+            <option value="Motor">Motor</option>
+            <option value="Suspensão">Suspensão</option>
+            <option value="Elétrica">Elétrica</option>
+            <option value="Carroçaria">Carroçaria</option>
+            <option value="Outros">Outros</option>
+          </select>
+          <input id="produtoCompatibilidade" type="text" class="admin-input" placeholder="Compatibilidade (ex: Honda PCX 2021-2024)"/>
+          <input id="produtoReferencia" type="text" class="admin-input" placeholder="Referência (opcional)"/>
+          <input id="produtoImagem" type="text" class="admin-input admin-form-full" placeholder="URL da imagem (opcional)"/>
+          <input id="produtoDescricao" type="text" class="admin-input admin-form-full" placeholder="Descrição (opcional)"/>
+          <label class="admin-checkbox-label">
+            <input id="produtoDestaque" type="checkbox"/> Produto em destaque
+          </label>
+          <button type="submit" class="btn admin-form-full">Adicionar produto</button>
+        </form>
+
+        <div id="listaProdutosAdmin" class="admin-service-list">
+          <p class="admin-empty-state">A carregar produtos...</p>
+        </div>
+      </article>
+
+      <!-- ── SERVIÇOS ── -->
       <article id="adminServicos" class="admin-card">
         <div class="card-topo-admin">
           <h3>Servicos</h3>

@@ -2,15 +2,14 @@
 const Produto = require("../models/Produto");
 
 module.exports = {
-    async listar(requisicaoHttp, respostaHttp) {
-        // Devolve todos os produtos disponiveis.
-        const listaProdutos = await Produto.find();
-        return respostaHttp.json(listaProdutos);
-    },
-
-    async criar(requisicaoHttp, respostaHttp) {
-        // Cria novo produto no catalogo.
-        const produtoCriado = await Produto.create(requisicaoHttp.body);
-        return respostaHttp.json(produtoCriado);
+    async listar(req, res) {
+        try {
+            const filtro = {};
+            if (req.query.categoria) filtro.categoria = req.query.categoria;
+            const produtos = await Produto.find(filtro).sort({ destaque: -1, createdAt: -1 });
+            return res.json(produtos);
+        } catch (err) {
+            return res.status(500).json({ erro: "Erro ao listar produtos." });
+        }
     }
 };

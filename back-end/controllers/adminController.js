@@ -1,6 +1,7 @@
 // Controller da area administrativa.
 const User = require("../models/User");
 const Servico = require("../models/Servico");
+const Produto = require("../models/Produto");
 const Marcacao = require("../models/Marcacao");
 const Pedido = require("../models/Pedido");
 const {
@@ -527,6 +528,56 @@ module.exports = {
         } catch (erroRemoverServicoAdmin) {
             console.error("Erro ao remover servico (admin):", erroRemoverServicoAdmin);
             return res.status(500).json({ erro: "Nao foi possivel remover o servico." });
+        }
+    },
+
+    // ── PRODUTOS ──────────────────────────────────────────────────────────────
+
+    async listarProdutos(req, res) {
+        try {
+            const produtos = await Produto.find().sort({ categoria: 1, nome: 1 });
+            return res.json(produtos);
+        } catch (err) {
+            return res.status(500).json({ erro: "Nao foi possivel carregar os produtos." });
+        }
+    },
+
+    async criarProduto(req, res) {
+        try {
+            const { nome, descricao, categoria, preco, compatibilidade, referencia, imagem, emStock, destaque } = req.body;
+            if (!nome || !categoria || preco == null) return res.status(400).json({ erro: "Nome, categoria e preco sao obrigatorios." });
+            const produto = await Produto.create({ nome, descricao, categoria, preco, compatibilidade, referencia, imagem, emStock: emStock !== false, destaque: !!destaque });
+            return res.status(201).json(produto);
+        } catch (err) {
+            console.error("Erro ao criar produto (admin):", err);
+            return res.status(500).json({ erro: "Nao foi possivel criar o produto." });
+        }
+    },
+
+    async atualizarProduto(req, res) {
+        try {
+            const { id } = req.params;
+            const campos = ["nome", "descricao", "categoria", "preco", "compatibilidade", "referencia", "imagem", "emStock", "destaque"];
+            const update = {};
+            campos.forEach(c => { if (req.body[c] !== undefined) update[c] = req.body[c]; });
+            const produto = await Produto.findByIdAndUpdate(id, update, { new: true, runValidators: true });
+            if (!produto) return res.status(404).json({ erro: "Produto nao encontrado." });
+            return res.json(produto);
+        } catch (err) {
+            console.error("Erro ao atualizar produto (admin):", err);
+            return res.status(500).json({ erro: "Nao foi possivel atualizar o produto." });
+        }
+    },
+
+    async removerProduto(req, res) {
+        try {
+            const { id } = req.params;
+            const produto = await Produto.findByIdAndDelete(id);
+            if (!produto) return res.status(404).json({ erro: "Produto nao encontrado." });
+            return res.json({ msg: "Produto removido com sucesso." });
+        } catch (err) {
+            console.error("Erro ao remover produto (admin):", err);
+            return res.status(500).json({ erro: "Nao foi possivel remover o produto." });
         }
     }
 };

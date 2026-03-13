@@ -20,3 +20,8 @@ router.patch("/servicos/:id", adminController.atualizarServico);
 router.delete("/servicos/:id", adminController.removerServico);
 
 module.exports = router;
+
+router.get("/produtos", adminController.listarProdutos);
+router.post("/produtos", adminController.criarProduto);
+router.patch("/produtos/:id", adminController.atualizarProduto);
+router.delete("/produtos/:id", adminController.removerProduto);

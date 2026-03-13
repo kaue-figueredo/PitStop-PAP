@@ -1837,3 +1837,169 @@ if (document.readyState === "loading") {
 } else {
     iniciarPaginaAdmin();
 }
+
+// ══════════════════════════════════════════════════════════
+//  GESTÃO DE PRODUTOS
+// ══════════════════════════════════════════════════════════
+
+let estadoProdutos = { lista: [] };
+
+async function carregarProdutosAdmin() {
+    try {
+        const dados = await chamarApiAdmin("/api/admin/produtos");
+        estadoProdutos.lista = Array.isArray(dados) ? dados : [];
+        renderizarProdutosAdmin();
+    } catch (err) {
+        console.error("Erro ao carregar produtos:", err);
+    }
+}
+
+function renderizarProdutosAdmin() {
+    const container = document.getElementById("listaProdutosAdmin");
+    const contador = document.getElementById("produtosContador");
+    if (!container) return;
+
+    const texto = (document.getElementById("filtroProdutosTexto")?.value || "").toLowerCase();
+    const cat = document.getElementById("filtroProdutosCategoria")?.value || "";
+
+    const lista = estadoProdutos.lista.filter(p => {
+        const nomeOk = !texto || (p.nome || "").toLowerCase().includes(texto);
+        const catOk = !cat || p.categoria === cat;
+        return nomeOk && catOk;
+    });
+
+    if (contador) contador.textContent = `${lista.length} produto(s)`;
+
+    if (!lista.length) {
+        container.innerHTML = '<p class="admin-empty-state">Nenhum produto encontrado.</p>';
+        return;
+    }
+
+    container.innerHTML = lista.map(p => `
+        <div class="admin-service-item" data-id="${p._id}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
+                <div style="flex:1;min-width:200px">
+                    <input data-campo="nome" class="admin-input" value="${escaparHtml(p.nome)}" placeholder="Nome"/>
+                    <div style="display:flex;gap:.4rem;margin-top:.4rem;flex-wrap:wrap">
+                        <input data-campo="preco" type="number" class="admin-input" style="width:90px" value="${p.preco}" placeholder="Preço"/>
+                        <select data-campo="categoria" class="admin-select admin-input" style="flex:1">
+                            ${["Travões","Motor","Suspensão","Elétrica","Carroçaria","Outros"].map(c =>
+                                `<option value="${c}"${p.categoria===c?" selected":""}>${c}</option>`).join("")}
+                        </select>
+                    </div>
+                    <input data-campo="compatibilidade" class="admin-input" style="margin-top:.4rem;width:100%" value="${escaparHtml(p.compatibilidade||"")}" placeholder="Compatibilidade"/>
+                    <input data-campo="imagem" class="admin-input" style="margin-top:.4rem;width:100%" value="${escaparHtml(p.imagem||"")}" placeholder="URL imagem"/>
+                    <div style="display:flex;gap:1rem;margin-top:.4rem;align-items:center">
+                        <label style="display:flex;align-items:center;gap:.3rem;font-size:.85rem;color:#aaa">
+                            <input type="checkbox" data-campo="emStock" ${p.emStock!==false?"checked":""}> Em stock
+                        </label>
+                        <label style="display:flex;align-items:center;gap:.3rem;font-size:.85rem;color:#aaa">
+                            <input type="checkbox" data-campo="destaque" ${p.destaque?"checked":""}> Destaque
+                        </label>
+                    </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:.4rem">
+                    <button class="btn btn-outline" data-acao-produto="guardar" data-id="${p._id}">Guardar</button>
+                    <button class="btn" style="background:#c0392b" data-acao-produto="remover" data-id="${p._id}">Remover</button>
+                </div>
+            </div>
+        </div>`).join("");
+}
+
+async function criarProdutoAdmin(e) {
+    e.preventDefault();
+    const btn = document.querySelector('#formProdutoAdmin button[type="submit"]');
+    definirEstadoBotao(btn, true, "A adicionar...");
+    try {
+        const body = {
+            nome: document.getElementById("produtoNome")?.value?.trim(),
+            preco: parseFloat(document.getElementById("produtoPreco")?.value),
+            categoria: document.getElementById("produtoCategoria")?.value,
+            compatibilidade: document.getElementById("produtoCompatibilidade")?.value?.trim(),
+            referencia: document.getElementById("produtoReferencia")?.value?.trim(),
+            imagem: document.getElementById("produtoImagem")?.value?.trim(),
+            descricao: document.getElementById("produtoDescricao")?.value?.trim(),
+            destaque: document.getElementById("produtoDestaque")?.checked || false,
+            emStock: true
+        };
+        if (!body.nome || !body.categoria || isNaN(body.preco)) {
+            notificarAdmin("erro", "Nome, categoria e preço são obrigatórios.");
+            return;
+        }
+        await chamarApiAdmin("/api/admin/produtos", "POST", body);
+        notificarAdmin("sucesso", "Produto criado com sucesso.");
+        document.getElementById("formProdutoAdmin")?.reset();
+        await carregarProdutosAdmin();
+    } catch (err) {
+        notificarAdmin("erro", "Erro ao criar produto.");
+    } finally {
+        definirEstadoBotao(btn, false);
+    }
+}
+
+async function guardarAlteracoesProduto(id, item, btn) {
+    definirEstadoBotao(btn, true, "A guardar...");
+    try {
+        const update = {
+            nome: item.querySelector("[data-campo='nome']")?.value?.trim(),
+            preco: parseFloat(item.querySelector("[data-campo='preco']")?.value),
+            categoria: item.querySelector("[data-campo='categoria']")?.value,
+            compatibilidade: item.querySelector("[data-campo='compatibilidade']")?.value?.trim(),
+            imagem: item.querySelector("[data-campo='imagem']")?.value?.trim(),
+            emStock: item.querySelector("[data-campo='emStock']")?.checked,
+            destaque: item.querySelector("[data-campo='destaque']")?.checked
+        };
+        await chamarApiAdmin(`/api/admin/produtos/${id}`, "PATCH", update);
+        notificarAdmin("sucesso", "Produto atualizado.");
+        await carregarProdutosAdmin();
+    } catch (err) {
+        notificarAdmin("erro", "Erro ao guardar produto.");
+    } finally {
+        definirEstadoBotao(btn, false);
+    }
+}
+
+async function removerProdutoAdmin(id, btn) {
+    if (!confirm("Tens a certeza que queres remover este produto?")) return;
+    definirEstadoBotao(btn, true, "A remover...");
+    try {
+        await chamarApiAdmin(`/api/admin/produtos/${id}`, "DELETE");
+        notificarAdmin("sucesso", "Produto removido.");
+        await carregarProdutosAdmin();
+    } catch (err) {
+        notificarAdmin("erro", "Erro ao remover produto.");
+    } finally {
+        definirEstadoBotao(btn, false);
+    }
+}
+
+// Eventos de produtos — registar após DOM pronto
+document.addEventListener("DOMContentLoaded", () => {
+    const formProduto = document.getElementById("formProdutoAdmin");
+    if (formProduto) formProduto.addEventListener("submit", criarProdutoAdmin);
+
+    const btnAtualizar = document.getElementById("btnAtualizarProdutos");
+    if (btnAtualizar) btnAtualizar.addEventListener("click", carregarProdutosAdmin);
+
+    const filtroTexto = document.getElementById("filtroProdutosTexto");
+    if (filtroTexto) filtroTexto.addEventListener("input", renderizarProdutosAdmin);
+
+    const filtroCat = document.getElementById("filtroProdutosCategoria");
+    if (filtroCat) filtroCat.addEventListener("change", renderizarProdutosAdmin);
+
+    const listaProdutos = document.getElementById("listaProdutosAdmin");
+    if (listaProdutos) {
+        listaProdutos.addEventListener("click", e => {
+            const btn = e.target.closest("button[data-acao-produto]");
+            if (!btn) return;
+            const id = btn.dataset.id;
+            const acao = btn.dataset.acaoProduto;
+            const item = btn.closest(".admin-service-item");
+            if (acao === "guardar") guardarAlteracoesProduto(id, item, btn);
+            if (acao === "remover") removerProdutoAdmin(id, btn);
+        });
+    }
+
+    // Carregar produtos ao iniciar
+    carregarProdutosAdmin();
+});
