@@ -1911,24 +1911,34 @@ async function criarProdutoAdmin(e) {
     const btn = document.querySelector('#formProdutoAdmin button[type="submit"]');
     definirEstadoBotao(btn, true, "A adicionar...");
     try {
+        const nome = document.getElementById("produtoNome")?.value?.trim();
+        const categoria = document.getElementById("produtoCategoria")?.value;
+        const preco = parseFloat(document.getElementById("produtoPreco")?.value);
+        if (!nome || !categoria || isNaN(preco)) {
+            notificarAdmin("erro", "Nome, categoria e preço são obrigatórios.");
+            return;
+        }
+        // Fazer upload da imagem se foi selecionada
+        definirEstadoBotao(btn, true, "A carregar imagem...");
+        const imagemUrl = await uploadImagemProduto();
+
         const body = {
-            nome: document.getElementById("produtoNome")?.value?.trim(),
-            preco: parseFloat(document.getElementById("produtoPreco")?.value),
-            categoria: document.getElementById("produtoCategoria")?.value,
+            nome,
+            preco,
+            categoria,
             compatibilidade: document.getElementById("produtoCompatibilidade")?.value?.trim(),
             referencia: document.getElementById("produtoReferencia")?.value?.trim(),
-            imagem: document.getElementById("produtoImagem")?.value?.trim(),
+            imagem: imagemUrl || "",
             descricao: document.getElementById("produtoDescricao")?.value?.trim(),
             destaque: document.getElementById("produtoDestaque")?.checked || false,
             emStock: true
         };
-        if (!body.nome || !body.categoria || isNaN(body.preco)) {
-            notificarAdmin("erro", "Nome, categoria e preço são obrigatórios.");
-            return;
-        }
+        definirEstadoBotao(btn, true, "A guardar...");
         await chamarApiAdmin("/api/admin/produtos", "POST", body);
         notificarAdmin("sucesso", "Produto criado com sucesso.");
         document.getElementById("formProdutoAdmin")?.reset();
+        document.getElementById("produtoImagemNome").textContent = "Nenhum ficheiro selecionado";
+        document.getElementById("produtoImagemPreview").style.display = "none";
         await carregarProdutosAdmin();
     } catch (err) {
         notificarAdmin("erro", "Erro ao criar produto.");
@@ -2003,3 +2013,46 @@ document.addEventListener("DOMContentLoaded", () => {
     // Carregar produtos ao iniciar
     carregarProdutosAdmin();
 });
+
+// ── UPLOAD DE IMAGEM DE PRODUTO ────────────────────────────
+document.addEventListener("DOMContentLoaded", () => {
+    const inputFicheiro = document.getElementById("produtoImagemFicheiro");
+    const labelNome = document.getElementById("produtoImagemNome");
+    const preview = document.getElementById("produtoImagemPreview");
+    const previewImg = document.getElementById("produtoImagemPreviewImg");
+
+    if (!inputFicheiro) return;
+
+    // Mostrar preview ao selecionar ficheiro
+    inputFicheiro.addEventListener("change", () => {
+        const ficheiro = inputFicheiro.files[0];
+        if (!ficheiro) return;
+        labelNome.textContent = ficheiro.name;
+        const leitor = new FileReader();
+        leitor.onload = e => {
+            previewImg.src = e.target.result;
+            preview.style.display = "block";
+        };
+        leitor.readAsDataURL(ficheiro);
+    });
+});
+
+// Faz upload da imagem para Cloudinary via back-end e devolve o URL
+async function uploadImagemProduto() {
+    const inputFicheiro = document.getElementById("produtoImagemFicheiro");
+    if (!inputFicheiro?.files?.[0]) return null;
+
+    const formData = new FormData();
+    formData.append("imagem", inputFicheiro.files[0]);
+
+    const token = estadoAdmin.sessao?.tokenAutenticacao;
+    const resp = await fetch(`${URL_API_BASE}/api/admin/produtos/upload-imagem`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData
+    });
+
+    if (!resp.ok) throw new Error("Erro no upload da imagem.");
+    const { url } = await resp.json();
+    return url;
+}
