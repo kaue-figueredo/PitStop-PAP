@@ -64,8 +64,8 @@ function construirLinkVerificacaoEmail(req, tokenOriginal) {
 }
 
 function construirLinkResetPassword(tokenOriginal) {
-    return construirUrlFrontend("/login.html", {
-        resetToken: tokenOriginal
+    return construirUrlFrontend("/redefinirPassword.html", {
+        token: tokenOriginal
     });
 }
 
