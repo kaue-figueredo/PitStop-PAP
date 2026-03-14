@@ -15,7 +15,8 @@ const storage = new CloudinaryStorage({
     params: {
         folder: "pitstop-produtos",
         allowed_formats: ["jpg", "jpeg", "png", "webp"],
-        transformation: [{ width: 800, height: 800, crop: "limit", quality: "auto" }]
+        format: "webp",
+        transformation: [{ width: 1200, height: 1200, crop: "limit", quality: 90, fetch_format: "auto" }]
     }
 });
 

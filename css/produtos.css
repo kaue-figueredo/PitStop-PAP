@@ -101,7 +101,7 @@
 .produto-img-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 4/3;
+  height: 180px;
   overflow: hidden;
   border-radius: 10px;
   background: #111;
