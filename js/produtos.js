@@ -23,7 +23,7 @@ function renderizarProdutos(lista) {
         const badgeDestaque = p.destaque ? '<span class="produto-badge destaque">Destaque</span>' : '';
         const badgeStock = semStock ? '<span class="produto-badge sem-stock">Fora de stock</span>' : '';
         const imgHtml = p.imagem
-            ? `<img src="${p.imagem}" alt="${p.nome}" class="produto-img" onerror="this.style.display='none'">`
+            ? `<div class="produto-img-wrap"><img src="${p.imagem}" alt="${p.nome}" class="produto-img" onerror="this.parentElement.innerHTML='<div style=\'width:100%;height:100%;display:flex;align-items:center;justify-content:center;\'><img src=\'https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/package.svg\' style=\'width:48px;opacity:.3;filter:invert(1)\'></div>'"></div>`
             : `<div class="produto-img-placeholder"><img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/package.svg" style="width:48px;height:48px;opacity:.3;filter:invert(1)"></div>`;
         const compatHtml = p.compatibilidade ? `<p class="produto-compat small">${p.compatibilidade}</p>` : '';
         const refHtml = p.referencia ? `<p class="small" style="color:#666;">Ref: ${p.referencia}</p>` : '';
