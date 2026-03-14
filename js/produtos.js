@@ -30,10 +30,16 @@ function renderizarProdutos(lista) {
 
         container.innerHTML += `
             <div class="card produto-card${semStock ? ' sem-stock-card' : ''}">
-                <div class="produto-img-wrap" style="position:relative">
+                ${p.imagem ? `
+                <div class="produto-img-wrap">
+                  <img src="${p.imagem}" alt="" class="produto-img-bg" aria-hidden="true">
                   <div class="produto-badges">${badgeDestaque}${badgeStock}</div>
-                  ${p.imagem ? `<img src="${p.imagem}" alt="${p.nome}" class="produto-img" loading="lazy">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center"><img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/package.svg" style="width:48px;opacity:.3;filter:invert(1)"></div>`}
-                </div>
+                  <img src="${p.imagem}" alt="${p.nome}" class="produto-img" loading="lazy">
+                </div>` : `
+                <div class="produto-img-placeholder">
+                  <div class="produto-badges">${badgeDestaque}${badgeStock}</div>
+                  <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/package.svg" style="width:48px;height:48px;opacity:.3;filter:invert(1)">
+                </div>`}
                 <h3>${p.nome}</h3>
                 ${compatHtml}
                 ${p.descricao ? `<p class="small">${p.descricao}</p>` : ''}

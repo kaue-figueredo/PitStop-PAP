@@ -270,7 +270,6 @@ function atualizarCamposMetodo() {
 
   if (elementosPagamento.campoQrCode) {
     elementosPagamento.campoQrCode.classList.toggle("escondido", !deveMostrarQr);
-    if (deveMostrarQr) gerarQrCodePagamento();
   }
 
   if (!deveMostrarMbway && elementosPagamento.inputMbway) {
@@ -710,34 +709,3 @@ if (document.readyState === "loading") {
   iniciarPaginaPagamento();
 }
 
-
-// ── QR CODE ILUSTRATIVO ───────────────────────────────────────────
-let qrCodeInstance = null;
-
-function gerarQrCodePagamento() {
-  const canvas = document.getElementById("qrCodeCanvas");
-  const refTexto = document.getElementById("qrRefTexto");
-  if (!canvas) return;
-
-  // Gerar referência aleatória ilustrativa
-  const ref = "PITSTOP-" + Math.random().toString(36).substring(2, 8).toUpperCase();
-  const total = document.getElementById("summaryTotal")?.textContent || "";
-  const texto = "PITSTOP FAST SERVICE\nPagamento: " + ref + "\n" + total;
-
-  if (refTexto) refTexto.textContent = "Ref: " + ref;
-
-  // Limpar QR anterior
-  canvas.innerHTML = "";
-  qrCodeInstance = null;
-
-  if (typeof QRCode === "undefined") return;
-
-  qrCodeInstance = new QRCode(canvas, {
-    text: texto,
-    width: 180,
-    height: 180,
-    colorDark: "#ffffff",
-    colorLight: "#1a1a1a",
-    correctLevel: QRCode.CorrectLevel.M
-  });
-}
