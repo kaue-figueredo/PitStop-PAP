@@ -123,6 +123,12 @@
           <span class="metodo-titulo">Transferencia</span>
           <small class="metodo-descricao">Recebe os dados de pagamento por email.</small>
         </label>
+
+        <label class="metodo-opcao">
+          <input type="radio" name="metodoPagamento" value="qrcode"/>
+          <span class="metodo-titulo">QR Code</span>
+          <small class="metodo-descricao">Leia o codigo com o telemovel e confirme o pagamento.</small>
+        </label>
       </fieldset>
 
       <div id="metodoExtra" class="metodo-extra escondido" aria-live="polite">
@@ -134,6 +140,13 @@
         <div id="fieldCardLast4" class="pagamento-field escondido">
           <label for="paymentCardLast4">Ultimos 4 digitos do cartao</label>
           <input id="paymentCardLast4" class="pagamento-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000"/>
+        </div>
+
+        <div id="fieldQrCode" class="escondido qr-pagamento-wrap">
+          <p class="qr-instrucao">Leia o QR Code com a câmara do seu telemóvel para confirmar o pagamento.</p>
+          <div id="qrCodeCanvas" class="qr-canvas"></div>
+          <p class="qr-ref" id="qrRefTexto"></p>
+          <span class="qr-badge">Ilustrativo — pagamento confirmado na receção</span>
         </div>
       </div>
 
@@ -197,6 +210,7 @@
 <script src="js/cart.js"></script>
 <script src="js/guard.js"></script>
 <script src="js/main.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="js/pagamento.js"></script>
 
 <script>
