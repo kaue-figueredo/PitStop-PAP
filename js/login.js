@@ -115,7 +115,48 @@ async function submeterLogin(eventoSubmit) {
         const respostaApi = await respostaHttp.json();
 
         if (!respostaHttp.ok || !respostaApi?.token || !respostaApi?.user) {
-            definirMensagemLogin(respostaApi?.erro || "Erro ao efetuar login.", "error");
+            const erroMsg = respostaApi?.erro || "Erro ao efetuar login.";
+            definirMensagemLogin(erroMsg, "error");
+
+            // Mostrar botão de reenvio se o email não estiver verificado
+            const emailNaoVerificado =
+                respostaHttp.status === 403 ||
+                erroMsg.toLowerCase().includes("verif") ||
+                erroMsg.toLowerCase().includes("ativ");
+
+            const reenvioExistente = document.getElementById("btnReenviarVerificacao");
+            if (emailNaoVerificado && !reenvioExistente) {
+                const btnReenvio = document.createElement("button");
+                btnReenvio.id = "btnReenviarVerificacao";
+                btnReenvio.type = "button";
+                btnReenvio.textContent = "Reenviar email de verificação";
+                btnReenvio.style.cssText = "margin-top:8px;width:100%;padding:9px;border-radius:999px;border:1px solid rgba(255,180,0,.5);background:rgba(255,180,0,.1);color:#ffb400;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;";
+                btnReenvio.onclick = async () => {
+                    btnReenvio.disabled = true;
+                    btnReenvio.textContent = "A enviar...";
+                    try {
+                        const r = await fetch(`${obterUrlApiBase()}/api/auth/resend-verification`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ email: emailLogin })
+                        });
+                        const d = await r.json();
+                        definirMensagemLogin(
+                            r.ok ? "Email de verificação reenviado! Verifica a caixa de entrada." : (d.erro || "Erro ao reenviar."),
+                            r.ok ? "success" : "error"
+                        );
+                        if (r.ok) btnReenvio.remove();
+                    } catch {
+                        definirMensagemLogin("Erro de ligação ao servidor.", "error");
+                    } finally {
+                        if (btnReenvio.isConnected) {
+                            btnReenvio.disabled = false;
+                            btnReenvio.textContent = "Reenviar email de verificação";
+                        }
+                    }
+                };
+                elementoMensagemLogin.insertAdjacentElement("afterend", btnReenvio);
+            }
             return;
         }
 

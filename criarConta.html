@@ -99,6 +99,9 @@
         </div>
         <p class="sucesso-titulo">Conta criada com sucesso!</p>
         <p class="sucesso-texto" id="sucessoTexto">Podes agora fazer login com os teus dados.</p>
+        <div id="emailAviso" style="display:none;background:rgba(255,180,0,.1);border:1px solid rgba(255,180,0,.3);border-radius:8px;padding:.75rem 1rem;font-size:13px;color:#ffb400;line-height:1.5;">
+          Verifica a tua caixa de entrada e clica no link de confirmação antes de fazeres login.
+        </div>
         <a href="login.html" class="btn-login-direto">Ir para o login</a>
         <p class="sucesso-contador" id="sucessoContador">A redirecionar em 5s...</p>
       </div>
@@ -149,7 +152,8 @@
 
         if (data.emailVerificacaoPendente) {
           document.getElementById("sucessoTexto").textContent =
-            "Enviámos um email de verificação para " + email + ". Verifica a caixa de entrada antes de fazer login.";
+            "Conta criada! Enviámos um email de verificação para " + email + ".";
+          document.getElementById("emailAviso").style.display = "block";
         }
 
         // Contador regressivo de 5 segundos
