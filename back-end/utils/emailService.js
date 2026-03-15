@@ -32,7 +32,10 @@ function obterTransportador() {
         auth: {
             user: SMTP_USER,
             pass: SMTP_PASS
-        }
+        },
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 10000
     });
     return transportadorCache;
 }
