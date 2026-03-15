@@ -13,6 +13,7 @@ router.post("/login", ctrl.login);
 router.get("/verify-email", ctrl.verificarEmail);
 router.post("/verify-email", ctrl.verificarEmail);
 router.post("/resend-verification", ctrl.reenviarVerificacaoEmail);
+router.post("/verification-status", ctrl.statusVerificacaoEmail);
 
 // Recuperacao de password por email.
 router.post("/forgot-password", ctrl.pedirResetPassword);

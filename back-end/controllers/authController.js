@@ -412,6 +412,25 @@ module.exports = {
         }
     },
 
+    async statusVerificacaoEmail(req, res) {
+        try {
+            const email = normalizarEmail(req.body?.email || req.query?.email);
+            if (!email) {
+                return res.status(400).json({ erro: "Email obrigatorio." });
+            }
+
+            const utilizador = await User.findOne({ email }).select("emailVerificado");
+            if (!utilizador) {
+                return res.json({ verificado: false });
+            }
+
+            return res.json({ verificado: Boolean(utilizador.emailVerificado) });
+        } catch (erroStatusVerificacao) {
+            console.error("Erro ao obter estado de verificacao:", erroStatusVerificacao);
+            return res.status(500).json({ erro: "Nao foi possivel obter o estado de verificacao." });
+        }
+    },
+
     async pedirResetPassword(req, res) {
         try {
             const email = normalizarEmail(req.body?.email);
