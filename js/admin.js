@@ -1243,6 +1243,7 @@ async function carregarTudoAdmin(opcoes = {}) {
 
     definirEstadoBotao(elementosAdmin.botaoAtualizarTudo, false);
     estadoAdmin.emAtualizacaoGeral = false;
+    atualizarBadgesTabs();
 }
 
 function validarDadosServico(dadosServico) {
@@ -1616,6 +1617,17 @@ function registarEventosPagina() {
         elementosAdmin.botaoExportarPedidos.addEventListener("click", exportarPedidosCsv);
     }
 
+    // Botoes PDF
+    const btnMarcacoesPdf = document.getElementById("btnExportarMarcacoesPDF");
+    if (btnMarcacoesPdf) {
+        btnMarcacoesPdf.addEventListener("click", exportarMarcacoesPdf);
+    }
+
+    const btnPedidosPdf = document.getElementById("btnExportarPedidosPDF");
+    if (btnPedidosPdf) {
+        btnPedidosPdf.addEventListener("click", exportarPedidosPdf);
+    }
+
     if (elementosAdmin.botaoLimparFiltroMarcacoes) {
         elementosAdmin.botaoLimparFiltroMarcacoes.addEventListener("click", function aoLimparMarcacoes() {
             limparFiltrosMarcacoes();
@@ -1633,11 +1645,17 @@ function registarEventosPagina() {
     }
 
     if (elementosAdmin.botaoFiltroMarcacoesPendentes) {
-        elementosAdmin.botaoFiltroMarcacoesPendentes.addEventListener("click", alternarFiltroRapidoMarcacoesPendentes);
+        elementosAdmin.botaoFiltroMarcacoesPendentes.addEventListener("click", function() {
+            alternarFiltroRapidoMarcacoesPendentes();
+            navegarParaTabComFiltro("marcacoes");
+        });
     }
 
     if (elementosAdmin.botaoFiltroPedidosPendentes) {
-        elementosAdmin.botaoFiltroPedidosPendentes.addEventListener("click", alternarFiltroRapidoPedidosPendentes);
+        elementosAdmin.botaoFiltroPedidosPendentes.addEventListener("click", function() {
+            alternarFiltroRapidoPedidosPendentes();
+            navegarParaTabComFiltro("pedidos");
+        });
     }
 
     if (elementosAdmin.alternadorAutoRefresh) {
@@ -1797,6 +1815,227 @@ function registarEventosPagina() {
     registarEventosFiltros();
 }
 
+// ══════════════════════════════════════════════════════════
+//  SISTEMA DE TABS
+// ══════════════════════════════════════════════════════════
+
+const TABS_DISPONIVEIS = ["dashboard", "produtos", "servicos", "marcacoes", "pedidos"];
+
+function obterTabAtiva() {
+    try {
+        return sessionStorage.getItem("admin_tab_ativa") || "dashboard";
+    } catch { return "dashboard"; }
+}
+
+function guardarTabAtiva(tabId) {
+    try { sessionStorage.setItem("admin_tab_ativa", tabId); } catch {}
+}
+
+function ativarTab(tabId) {
+    if (!TABS_DISPONIVEIS.includes(tabId)) tabId = "dashboard";
+
+    TABS_DISPONIVEIS.forEach(function(id) {
+        const painel = document.getElementById("tab-" + id);
+        const botao = document.querySelector(".admin-tab-btn[data-tab='" + id + "']");
+        if (painel) painel.style.display = (id === tabId) ? "" : "none";
+        if (botao) {
+            botao.classList.toggle("is-active", id === tabId);
+            botao.setAttribute("aria-selected", id === tabId ? "true" : "false");
+        }
+    });
+
+    guardarTabAtiva(tabId);
+}
+
+function registarEventosTabs() {
+    document.querySelectorAll(".admin-tab-btn[data-tab]").forEach(function(botao) {
+        botao.addEventListener("click", function() {
+            const tab = botao.getAttribute("data-tab");
+            ativarTab(tab);
+        });
+    });
+}
+
+function atualizarBadgesTabs() {
+    const badgeMarcacoes = document.getElementById("tabBadgeMarcacoes");
+    const badgePedidos   = document.getElementById("tabBadgePedidos");
+
+    if (badgeMarcacoes) {
+        const pendentes = estadoAdmin.marcacoes.filter(function(m) {
+            return (m.status || "").toLowerCase() === "pending";
+        }).length;
+        badgeMarcacoes.textContent = pendentes;
+        badgeMarcacoes.style.display = pendentes > 0 ? "inline-flex" : "none";
+    }
+
+    if (badgePedidos) {
+        const pendentes = estadoAdmin.pedidos.filter(function(p) {
+            return (p.estado || "").toLowerCase() === "pendente";
+        }).length;
+        badgePedidos.textContent = pendentes;
+        badgePedidos.style.display = pendentes > 0 ? "inline-flex" : "none";
+    }
+}
+
+// Suporte para filtros rápidos do dashboard mudarem para o tab certo
+function navegarParaTabComFiltro(tab) {
+    ativarTab(tab);
+}
+
+// ══════════════════════════════════════════════════════════
+//  EXPORTAÇÃO PDF
+// ══════════════════════════════════════════════════════════
+
+function obterCabecalhoPdf(titulo) {
+    const agora = new Date();
+    const dataStr = agora.toLocaleDateString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric" });
+    const horaStr = agora.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
+    return { titulo, dataStr, horaStr };
+}
+
+function adicionarRodapePdf(doc) {
+    const totalPaginas = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPaginas; i++) {
+        doc.setPage(i);
+        const largura = doc.internal.pageSize.getWidth();
+        const altura = doc.internal.pageSize.getHeight();
+        doc.setFontSize(8);
+        doc.setTextColor(150, 150, 150);
+        doc.text("PITSTOP Fast Service - Painel Admin", 14, altura - 8);
+        doc.text("Pagina " + i + " / " + totalPaginas, largura - 14, altura - 8, { align: "right" });
+    }
+}
+
+function exportarMarcacoesPdf() {
+    if (typeof window.jspdf === "undefined" && typeof window.jsPDF === "undefined") {
+        mostrarToastAdmin("erro", "Biblioteca PDF nao disponivel. Verifique a ligacao.");
+        return;
+    }
+
+    const lista = listaFiltradaMarcacoes();
+    if (!lista.length) {
+        mostrarToastAdmin("info", "Sem marcacoes para exportar com os filtros atuais.");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf || window;
+    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const { titulo, dataStr, horaStr } = obterCabecalhoPdf("Relatorio de Marcacoes");
+
+    // Cabecalho
+    doc.setFillColor(18, 20, 35);
+    doc.rect(0, 0, doc.internal.pageSize.getWidth(), 22, "F");
+    doc.setFontSize(16);
+    doc.setTextColor(255, 77, 77);
+    doc.setFont("helvetica", "bold");
+    doc.text("PITSTOP Fast Service", 14, 12);
+    doc.setFontSize(10);
+    doc.setTextColor(200, 200, 220);
+    doc.setFont("helvetica", "normal");
+    doc.text(titulo, 14, 18);
+    doc.text("Gerado em: " + dataStr + " às " + horaStr, doc.internal.pageSize.getWidth() - 14, 18, { align: "right" });
+
+    // Tabela
+    const cabecalhos = [["Referencia", "Cliente", "Servico", "Valor (EUR)", "Data / Hora", "Status", "Pagamento"]];
+    const linhas = lista.map(function(m) {
+        return [
+            String(m.referencia || m._id || "").slice(-8).toUpperCase(),
+            String(m.clienteNome || m.cliente?.nome || "N/D"),
+            String(m.servicoNome || m.servico?.nome || "N/D"),
+            formatarMoeda(m.preco || m.total || 0).replace("€", "").trim(),
+            formatarDataHoraVisual(m.data, m.hora) || formatarDataHoraCompleta(m.criadoEm),
+            String(m.status || "").toUpperCase(),
+            String(m.estadoPagamento || m.pagamento || "").toUpperCase()
+        ];
+    });
+
+    doc.autoTable({
+        head: cabecalhos,
+        body: linhas,
+        startY: 26,
+        styles: { fontSize: 8, cellPadding: 3, textColor: [230, 235, 255] },
+        headStyles: { fillColor: [255, 77, 77], textColor: [255, 255, 255], fontStyle: "bold", fontSize: 8 },
+        alternateRowStyles: { fillColor: [22, 25, 42] },
+        bodyStyles: { fillColor: [14, 16, 28] },
+        tableLineColor: [50, 55, 80],
+        tableLineWidth: 0.1,
+        margin: { left: 14, right: 14 }
+    });
+
+    adicionarRodapePdf(doc);
+
+    const nomeArquivo = "marcacoes-pitstop-" + dataStr.replace(/\//g, "-") + ".pdf";
+    doc.save(nomeArquivo);
+    mostrarToastAdmin("sucesso", "PDF de marcacoes gerado com " + lista.length + " registos.");
+}
+
+function exportarPedidosPdf() {
+    if (typeof window.jspdf === "undefined" && typeof window.jsPDF === "undefined") {
+        mostrarToastAdmin("erro", "Biblioteca PDF nao disponivel. Verifique a ligacao.");
+        return;
+    }
+
+    const lista = listaFiltradaPedidos();
+    if (!lista.length) {
+        mostrarToastAdmin("info", "Sem pedidos para exportar com os filtros atuais.");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf || window;
+    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const { titulo, dataStr, horaStr } = obterCabecalhoPdf("Relatorio de Pedidos");
+
+    // Cabecalho
+    doc.setFillColor(18, 20, 35);
+    doc.rect(0, 0, doc.internal.pageSize.getWidth(), 22, "F");
+    doc.setFontSize(16);
+    doc.setTextColor(255, 77, 77);
+    doc.setFont("helvetica", "bold");
+    doc.text("PITSTOP Fast Service", 14, 12);
+    doc.setFontSize(10);
+    doc.setTextColor(200, 200, 220);
+    doc.setFont("helvetica", "normal");
+    doc.text(titulo, 14, 18);
+    doc.text("Gerado em: " + dataStr + " às " + horaStr, doc.internal.pageSize.getWidth() - 14, 18, { align: "right" });
+
+    // Tabela
+    const cabecalhos = [["Data", "Cliente", "Email", "Total (EUR)", "Estado", "Pagamento", "Itens"]];
+    const linhas = lista.map(function(p) {
+        const itens = Array.isArray(p.itens)
+            ? p.itens.map(function(it) { return (it.nome || it.produtoNome || "?") + " x" + (it.quantidade || 1); }).join("; ")
+            : "";
+        return [
+            formatarDataHoraCompleta(p.criadoEm || p.data),
+            String(p.clienteNome || p.cliente?.nome || "N/D"),
+            String(p.clienteEmail || p.cliente?.email || ""),
+            formatarMoeda(p.total || 0).replace("€", "").trim(),
+            String(p.estado || "").toUpperCase(),
+            String(p.estadoPagamento || p.pagamento || "").toUpperCase(),
+            itens
+        ];
+    });
+
+    doc.autoTable({
+        head: cabecalhos,
+        body: linhas,
+        startY: 26,
+        styles: { fontSize: 7.5, cellPadding: 3, textColor: [230, 235, 255] },
+        headStyles: { fillColor: [255, 77, 77], textColor: [255, 255, 255], fontStyle: "bold", fontSize: 8 },
+        alternateRowStyles: { fillColor: [22, 25, 42] },
+        bodyStyles: { fillColor: [14, 16, 28] },
+        tableLineColor: [50, 55, 80],
+        tableLineWidth: 0.1,
+        margin: { left: 14, right: 14 },
+        columnStyles: { 6: { cellWidth: 55 } }
+    });
+
+    adicionarRodapePdf(doc);
+
+    const nomeArquivo = "pedidos-pitstop-" + dataStr.replace(/\//g, "-") + ".pdf";
+    doc.save(nomeArquivo);
+    mostrarToastAdmin("sucesso", "PDF de pedidos gerado com " + lista.length + " registos.");
+}
+
 function validarSessaoInicialAdmin() {
     estadoAdmin.sessao = obterSessaoAutenticacao();
 
@@ -1821,6 +2060,10 @@ function validarSessaoInicialAdmin() {
 async function iniciarPaginaAdmin() {
     if (!validarSessaoInicialAdmin()) return;
 
+    // Inicializar tabs
+    registarEventosTabs();
+    ativarTab(obterTabAtiva());
+
     limparMensagemAdmin();
     renderizarAtividadeAdmin();
     registarEventosPagina();
@@ -1830,6 +2073,7 @@ async function iniciarPaginaAdmin() {
     registarAtividadeAdmin("Sessao administrativa", "Painel iniciado com sucesso.");
 
     await carregarTudoAdmin({ silencioso: true });
+    atualizarBadgesTabs();
 }
 
 if (document.readyState === "loading") {

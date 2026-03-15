@@ -10,6 +10,10 @@
 
   <link rel="stylesheet" href="css/main.css"/>
   <link rel="stylesheet" href="css/admin.css"/>
+
+  <!-- jsPDF + AutoTable para exportacao PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 </head>
 
 <body>
@@ -57,6 +61,8 @@
 </script>
 
 <main class="section container admin-page">
+
+  <!-- Cabeçalho do painel -->
   <section class="admin-header">
     <div>
       <h1 class="admin-title">Painel do administrador</h1>
@@ -75,271 +81,330 @@
     </div>
   </section>
 
-  <nav class="admin-jump-nav" aria-label="Atalhos do painel administrativo">
-    <a class="admin-jump-link" href="#adminProdutos">Produtos</a>
-    <a class="admin-jump-link" href="#adminServicos">Servicos</a>
-    <a class="admin-jump-link" href="#adminMarcacoes">Marcacoes</a>
-    <a class="admin-jump-link" href="#adminPedidos">Pedidos</a>
-    <button id="btnFiltroMarcacoesPendentes" type="button" class="admin-chip-btn">Marcacoes pendentes</button>
-    <button id="btnFiltroPedidosPendentes" type="button" class="admin-chip-btn">Pedidos pendentes</button>
+  <!-- Navegacao por tabs -->
+  <nav class="admin-tabs-nav" role="tablist" aria-label="Secoes do painel">
+    <button class="admin-tab-btn is-active" data-tab="dashboard" role="tab" aria-selected="true" aria-controls="tab-dashboard">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+    <button class="admin-tab-btn" data-tab="produtos" role="tab" aria-selected="false" aria-controls="tab-produtos">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      Produtos
+    </button>
+    <button class="admin-tab-btn" data-tab="servicos" role="tab" aria-selected="false" aria-controls="tab-servicos">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      Servicos
+    </button>
+    <button class="admin-tab-btn" data-tab="marcacoes" role="tab" aria-selected="false" aria-controls="tab-marcacoes">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Marcacoes
+      <span id="tabBadgeMarcacoes" class="admin-tab-badge" style="display:none">0</span>
+    </button>
+    <button class="admin-tab-btn" data-tab="pedidos" role="tab" aria-selected="false" aria-controls="tab-pedidos">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Pedidos
+      <span id="tabBadgePedidos" class="admin-tab-badge" style="display:none">0</span>
+    </button>
   </nav>
 
-  <section class="admin-ops-grid">
-    <article class="admin-card admin-ops-card">
-      <div class="admin-ops-head">
-        <h2>Fila de marcacoes pendentes</h2>
-        <span id="opsMarcacoesPendentesCount" class="admin-counter">0 itens</span>
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- TAB: DASHBOARD                                 -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="tab-dashboard" class="admin-tab-panel" role="tabpanel" aria-labelledby="tab-btn-dashboard">
+
+    <!-- Indicadores rápidos no topo -->
+    <div class="admin-kpi-row">
+      <div class="admin-kpi-card">
+        <span class="admin-kpi-label">Utilizadores</span>
+        <strong id="statUtilizadores" class="admin-kpi-value">0</strong>
       </div>
-      <div id="opsMarcacoesPendentes" class="admin-ops-list">
-        <p class="admin-empty-state">A carregar marcacoes pendentes...</p>
+      <div class="admin-kpi-card">
+        <span class="admin-kpi-label">Servicos</span>
+        <strong id="statServicos" class="admin-kpi-value">0</strong>
       </div>
-    </article>
-
-    <article class="admin-card admin-ops-card">
-      <div class="admin-ops-head">
-        <h2>Pagamentos por regularizar</h2>
-        <span id="opsPagamentosPendentesCount" class="admin-counter">0 itens</span>
+      <div class="admin-kpi-card">
+        <span class="admin-kpi-label">Marcacoes hoje</span>
+        <strong id="statMarcacoesHoje" class="admin-kpi-value">0</strong>
       </div>
-      <div id="opsPagamentosPendentes" class="admin-ops-list">
-        <p class="admin-empty-state">A carregar pagamentos pendentes...</p>
+      <div class="admin-kpi-card">
+        <span class="admin-kpi-label">Pagamentos pendentes</span>
+        <strong id="statPagamentosPendentes" class="admin-kpi-value admin-kpi-warning">0</strong>
       </div>
-    </article>
-
-    <article class="admin-card admin-ops-card">
-      <div class="admin-ops-head">
-        <h2>Pedidos em curso</h2>
-        <span id="opsPedidosEmCursoCount" class="admin-counter">0 itens</span>
+      <div class="admin-kpi-card">
+        <span class="admin-kpi-label">Pedidos pendentes</span>
+        <strong id="statPedidosPendentes" class="admin-kpi-value admin-kpi-warning">0</strong>
       </div>
-      <div id="opsPedidosEmCurso" class="admin-ops-list">
-        <p class="admin-empty-state">A carregar pedidos em curso...</p>
+      <div class="admin-kpi-card admin-kpi-card-wide">
+        <span class="admin-kpi-label">Receita paga</span>
+        <strong id="statReceitaTotal" class="admin-kpi-value admin-kpi-success">EUR 0.00</strong>
+        <small id="statReceitaDetalhe" class="admin-kpi-sub">Pedidos EUR 0.00 | Marcacoes EUR 0.00</small>
       </div>
-    </article>
-
-    <article class="admin-card admin-ops-card admin-ops-card-wide">
-      <div class="admin-ops-head">
-        <h2>Atividade administrativa</h2>
-        <div class="admin-ops-head-actions">
-          <span class="admin-counter">Ultimos eventos</span>
-          <button id="btnLimparAtividadeAdmin" type="button" class="admin-ops-btn">Limpar atividade</button>
-        </div>
-      </div>
-      <ul id="opsActivityFeed" class="admin-activity-feed">
-        <li class="admin-activity-empty">Ainda sem atividade registada.</li>
-      </ul>
-    </article>
-  </section>
-
-  <section class="admin-layout">
-    <aside class="admin-card admin-stats-panel">
-      <h2>Indicadores</h2>
-      <div class="admin-stats-grid">
-        <article>
-          <p>Utilizadores</p>
-          <strong id="statUtilizadores">0</strong>
-        </article>
-        <article>
-          <p>Servicos</p>
-          <strong id="statServicos">0</strong>
-        </article>
-        <article>
-          <p>Marcacoes hoje</p>
-          <strong id="statMarcacoesHoje">0</strong>
-        </article>
-        <article>
-          <p>Pagamentos pendentes</p>
-          <strong id="statPagamentosPendentes">0</strong>
-        </article>
-        <article>
-          <p>Pedidos pendentes</p>
-          <strong id="statPedidosPendentes">0</strong>
-        </article>
-        <article>
-          <p>Receita paga</p>
-          <strong id="statReceitaTotal">EUR 0.00</strong>
-          <small id="statReceitaDetalhe">Pedidos EUR 0.00 | Marcacoes EUR 0.00</small>
-        </article>
-      </div>
-
-      <button id="btnAtualizarDashboard" type="button" class="btn btn-outline admin-refresh-btn">Atualizar dashboard</button>
-    </aside>
-
-    <div class="admin-main">
-
-      <!-- ── PRODUTOS ── -->
-      <article id="adminProdutos" class="admin-card">
-        <div class="card-topo-admin">
-          <h3>Produtos</h3>
-          <button id="btnAtualizarProdutos" type="button" class="btn btn-outline">Atualizar</button>
-        </div>
-
-        <div class="admin-toolbar">
-          <input id="filtroProdutosTexto" type="text" class="admin-input" placeholder="Pesquisar produto por nome..."/>
-          <select id="filtroProdutosCategoria" class="admin-select">
-            <option value="">Todas as categorias</option>
-            <option value="Travões">Travões</option>
-            <option value="Motor">Motor</option>
-            <option value="Suspensão">Suspensão</option>
-            <option value="Elétrica">Elétrica</option>
-            <option value="Carroçaria">Carroçaria</option>
-            <option value="Outros">Outros</option>
-          </select>
-          <span id="produtosContador" class="admin-counter">0 produtos</span>
-        </div>
-
-        <form id="formProdutoAdmin" class="admin-form-grid" novalidate>
-          <input id="produtoNome" type="text" class="admin-input" placeholder="Nome do produto" required/>
-          <input id="produtoPreco" type="number" min="0" step="0.01" class="admin-input" placeholder="Preço de venda (EUR)" required/>
-          <select id="produtoCategoria" class="admin-select admin-input" required>
-            <option value="">Categoria *</option>
-            <option value="Travões">Travões</option>
-            <option value="Motor">Motor</option>
-            <option value="Suspensão">Suspensão</option>
-            <option value="Elétrica">Elétrica</option>
-            <option value="Carroçaria">Carroçaria</option>
-            <option value="Outros">Outros</option>
-          </select>
-          <input id="produtoCompatibilidade" type="text" class="admin-input" placeholder="Compatibilidade (ex: Honda PCX 2021-2024)"/>
-          <input id="produtoReferencia" type="text" class="admin-input" placeholder="Referência (opcional)"/>
-          <div class="admin-form-full admin-upload-wrap"><label for="produtoImagemFicheiro" class="admin-upload-label"><img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/image-plus.svg" style="width:16px;height:16px;filter:invert(1);vertical-align:middle"> Carregar imagem</label><input id="produtoImagemFicheiro" type="file" accept="image/*" style="display:none"/><span id="produtoImagemNome" style="color:#888;font-size:.85rem;margin-left:.5rem;">Nenhum ficheiro selecionado</span><div id="produtoImagemPreview" style="margin-top:.5rem;display:none"><img id="produtoImagemPreviewImg" src="" alt="preview" style="max-height:100px;border-radius:6px;border:1px solid rgba(255,255,255,.1)"/></div></div>
-          <input id="produtoDescricao" type="text" class="admin-input admin-form-full" placeholder="Descrição (opcional)"/>
-          <label class="admin-checkbox-label">
-            <input id="produtoDestaque" type="checkbox"/> Produto em destaque
-          </label>
-          <button type="submit" class="btn admin-form-full">Adicionar produto</button>
-        </form>
-
-        <div id="listaProdutosAdmin" class="admin-service-list">
-          <p class="admin-empty-state">A carregar produtos...</p>
-        </div>
-      </article>
-
-      <!-- ── SERVIÇOS ── -->
-      <article id="adminServicos" class="admin-card">
-        <div class="card-topo-admin">
-          <h3>Servicos</h3>
-          <button id="btnAtualizarServicos" type="button" class="btn btn-outline">Atualizar</button>
-        </div>
-
-        <div class="admin-toolbar">
-          <input id="filtroServicosTexto" type="text" class="admin-input" placeholder="Pesquisar servico por nome ou descricao"/>
-          <span id="servicosContador" class="admin-counter">0 servicos</span>
-        </div>
-
-        <form id="formServicoAdmin" class="admin-form-grid" novalidate>
-          <input id="servicoNome" type="text" class="admin-input" placeholder="Nome do servico" required/>
-          <input id="servicoPreco" type="number" min="0" step="0.01" class="admin-input" placeholder="Preco (EUR)" required/>
-          <input id="servicoDuracao" type="number" min="1" step="1" class="admin-input" placeholder="Duracao (min)" required/>
-          <input id="servicoDescricao" type="text" class="admin-input admin-form-full" placeholder="Descricao do servico"/>
-          <button type="submit" class="btn admin-form-full">Adicionar servico</button>
-        </form>
-
-        <div id="listaServicosAdmin" class="admin-service-list">
-          <p class="admin-empty-state">A carregar servicos...</p>
-        </div>
-      </article>
-
-      <article id="adminMarcacoes" class="admin-card">
-        <div class="card-topo-admin">
-          <h3>Marcacoes</h3>
-          <div class="admin-top-actions">
-            <button id="btnExportarMarcacoesCSV" type="button" class="btn btn-outline">Exportar CSV</button>
-            <button id="btnAtualizarMarcacoes" type="button" class="btn btn-outline">Atualizar</button>
-          </div>
-        </div>
-
-        <div class="admin-toolbar admin-toolbar-grid">
-          <input id="filtroMarcacoesTexto" type="text" class="admin-input" placeholder="Pesquisar por referencia, cliente ou servico"/>
-          <select id="filtroMarcacoesStatus" class="admin-select">
-            <option value="">Todos os status</option>
-            <option value="pending">pending</option>
-            <option value="confirmed">confirmed</option>
-            <option value="cancelled">cancelled</option>
-          </select>
-          <select id="filtroMarcacoesPagamento" class="admin-select">
-            <option value="">Todos os pagamentos</option>
-            <option value="pendente">pendente</option>
-            <option value="pago">pago</option>
-            <option value="falhou">falhou</option>
-          </select>
-          <input id="filtroMarcacoesDataDe" type="date" class="admin-input"/>
-          <input id="filtroMarcacoesDataAte" type="date" class="admin-input"/>
-          <button id="btnLimparFiltroMarcacoes" type="button" class="btn btn-ghost">Limpar filtros</button>
-        </div>
-
-        <p id="marcacoesContador" class="admin-counter">0 resultados</p>
-
-        <div class="admin-table-wrapper">
-          <table class="admin-table" id="tabelaMarcacoesAdmin">
-            <thead>
-              <tr>
-                <th>Referencia</th>
-                <th>Cliente</th>
-                <th>Servico</th>
-                <th>Valor</th>
-                <th>Data/Hora</th>
-                <th>Status</th>
-                <th>Pagamento</th>
-                <th>Acao</th>
-              </tr>
-            </thead>
-            <tbody id="corpoMarcacoesAdmin">
-              <tr><td colspan="8">A carregar marcacoes...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
-
-      <article id="adminPedidos" class="admin-card">
-        <div class="card-topo-admin">
-          <h3>Pedidos</h3>
-          <div class="admin-top-actions">
-            <button id="btnExportarPedidosCSV" type="button" class="btn btn-outline">Exportar CSV</button>
-            <button id="btnAtualizarPedidos" type="button" class="btn btn-outline">Atualizar</button>
-          </div>
-        </div>
-
-        <div class="admin-toolbar admin-toolbar-grid">
-          <input id="filtroPedidosTexto" type="text" class="admin-input" placeholder="Pesquisar por cliente, email ou metodo"/>
-          <select id="filtroPedidosEstado" class="admin-select">
-            <option value="">Todos os estados</option>
-            <option value="pendente">pendente</option>
-            <option value="em_processamento">em_processamento</option>
-            <option value="concluido">concluido</option>
-            <option value="cancelado">cancelado</option>
-          </select>
-          <select id="filtroPedidosPagamento" class="admin-select">
-            <option value="">Todos os pagamentos</option>
-            <option value="pendente">pendente</option>
-            <option value="pago">pago</option>
-            <option value="falhou">falhou</option>
-          </select>
-          <input id="filtroPedidosTotalMin" type="number" min="0" step="0.01" class="admin-input" placeholder="Total minimo"/>
-          <input id="filtroPedidosTotalMax" type="number" min="0" step="0.01" class="admin-input" placeholder="Total maximo"/>
-          <button id="btnLimparFiltroPedidos" type="button" class="btn btn-ghost">Limpar filtros</button>
-        </div>
-
-        <p id="pedidosContador" class="admin-counter">0 resultados</p>
-
-        <div class="admin-table-wrapper">
-          <table class="admin-table" id="tabelaPedidosAdmin">
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th>Cliente</th>
-                <th>Total</th>
-                <th>Estado</th>
-                <th>Pagamento</th>
-                <th>Acao</th>
-              </tr>
-            </thead>
-            <tbody id="corpoPedidosAdmin">
-              <tr><td colspan="6">A carregar pedidos...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
     </div>
-  </section>
+
+    <div class="admin-dashboard-actions">
+      <button id="btnAtualizarDashboard" type="button" class="btn btn-outline">Atualizar dashboard</button>
+      <div class="admin-dashboard-filters">
+        <button id="btnFiltroMarcacoesPendentes" type="button" class="admin-chip-btn">Ver marcacoes pendentes</button>
+        <button id="btnFiltroPedidosPendentes" type="button" class="admin-chip-btn">Ver pedidos pendentes</button>
+      </div>
+    </div>
+
+    <!-- Centro operacional -->
+    <section class="admin-ops-grid">
+      <article class="admin-card admin-ops-card">
+        <div class="admin-ops-head">
+          <h2>Marcacoes pendentes</h2>
+          <span id="opsMarcacoesPendentesCount" class="admin-counter">0 itens</span>
+        </div>
+        <div id="opsMarcacoesPendentes" class="admin-ops-list">
+          <p class="admin-empty-state">A carregar...</p>
+        </div>
+      </article>
+
+      <article class="admin-card admin-ops-card">
+        <div class="admin-ops-head">
+          <h2>Pagamentos por regularizar</h2>
+          <span id="opsPagamentosPendentesCount" class="admin-counter">0 itens</span>
+        </div>
+        <div id="opsPagamentosPendentes" class="admin-ops-list">
+          <p class="admin-empty-state">A carregar...</p>
+        </div>
+      </article>
+
+      <article class="admin-card admin-ops-card">
+        <div class="admin-ops-head">
+          <h2>Pedidos em curso</h2>
+          <span id="opsPedidosEmCursoCount" class="admin-counter">0 itens</span>
+        </div>
+        <div id="opsPedidosEmCurso" class="admin-ops-list">
+          <p class="admin-empty-state">A carregar...</p>
+        </div>
+      </article>
+
+      <article class="admin-card admin-ops-card admin-ops-card-wide">
+        <div class="admin-ops-head">
+          <h2>Atividade administrativa</h2>
+          <div class="admin-ops-head-actions">
+            <span class="admin-counter">Ultimos eventos</span>
+            <button id="btnLimparAtividadeAdmin" type="button" class="admin-ops-btn">Limpar</button>
+          </div>
+        </div>
+        <ul id="opsActivityFeed" class="admin-activity-feed">
+          <li class="admin-activity-empty">Ainda sem atividade registada.</li>
+        </ul>
+      </article>
+    </section>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- TAB: PRODUTOS                                  -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="tab-produtos" class="admin-tab-panel" style="display:none" role="tabpanel">
+    <article id="adminProdutos" class="admin-card">
+      <div class="card-topo-admin">
+        <h3>Produtos</h3>
+        <button id="btnAtualizarProdutos" type="button" class="btn btn-outline">Atualizar</button>
+      </div>
+
+      <div class="admin-toolbar">
+        <input id="filtroProdutosTexto" type="text" class="admin-input" placeholder="Pesquisar produto por nome..."/>
+        <select id="filtroProdutosCategoria" class="admin-select">
+          <option value="">Todas as categorias</option>
+          <option value="Travões">Travões</option>
+          <option value="Motor">Motor</option>
+          <option value="Suspensão">Suspensão</option>
+          <option value="Elétrica">Elétrica</option>
+          <option value="Carroçaria">Carroçaria</option>
+          <option value="Outros">Outros</option>
+        </select>
+        <span id="produtosContador" class="admin-counter">0 produtos</span>
+      </div>
+
+      <form id="formProdutoAdmin" class="admin-form-grid" novalidate>
+        <input id="produtoNome" type="text" class="admin-input" placeholder="Nome do produto" required/>
+        <input id="produtoPreco" type="number" min="0" step="0.01" class="admin-input" placeholder="Preço de venda (EUR)" required/>
+        <select id="produtoCategoria" class="admin-select admin-input" required>
+          <option value="">Categoria *</option>
+          <option value="Travões">Travões</option>
+          <option value="Motor">Motor</option>
+          <option value="Suspensão">Suspensão</option>
+          <option value="Elétrica">Elétrica</option>
+          <option value="Carroçaria">Carroçaria</option>
+          <option value="Outros">Outros</option>
+        </select>
+        <input id="produtoCompatibilidade" type="text" class="admin-input" placeholder="Compatibilidade (ex: Honda PCX 2021-2024)"/>
+        <input id="produtoReferencia" type="text" class="admin-input" placeholder="Referência (opcional)"/>
+        <div class="admin-form-full admin-upload-wrap">
+          <label for="produtoImagemFicheiro" class="admin-upload-label">
+            <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/image-plus.svg" style="width:16px;height:16px;filter:invert(1);vertical-align:middle"> Carregar imagem
+          </label>
+          <input id="produtoImagemFicheiro" type="file" accept="image/*" style="display:none"/>
+          <span id="produtoImagemNome" style="color:#888;font-size:.85rem;margin-left:.5rem;">Nenhum ficheiro selecionado</span>
+          <div id="produtoImagemPreview" style="margin-top:.5rem;display:none">
+            <img id="produtoImagemPreviewImg" src="" alt="preview" style="max-height:100px;border-radius:6px;border:1px solid rgba(255,255,255,.1)"/>
+          </div>
+        </div>
+        <input id="produtoDescricao" type="text" class="admin-input admin-form-full" placeholder="Descrição (opcional)"/>
+        <label class="admin-checkbox-label">
+          <input id="produtoDestaque" type="checkbox"/> Produto em destaque
+        </label>
+        <button type="submit" class="btn admin-form-full">Adicionar produto</button>
+      </form>
+
+      <div id="listaProdutosAdmin" class="admin-service-list">
+        <p class="admin-empty-state">A carregar produtos...</p>
+      </div>
+    </article>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- TAB: SERVIÇOS                                  -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="tab-servicos" class="admin-tab-panel" style="display:none" role="tabpanel">
+    <article id="adminServicos" class="admin-card">
+      <div class="card-topo-admin">
+        <h3>Servicos</h3>
+        <button id="btnAtualizarServicos" type="button" class="btn btn-outline">Atualizar</button>
+      </div>
+
+      <div class="admin-toolbar">
+        <input id="filtroServicosTexto" type="text" class="admin-input" placeholder="Pesquisar servico por nome ou descricao"/>
+        <span id="servicosContador" class="admin-counter">0 servicos</span>
+      </div>
+
+      <form id="formServicoAdmin" class="admin-form-grid" novalidate>
+        <input id="servicoNome" type="text" class="admin-input" placeholder="Nome do servico" required/>
+        <input id="servicoPreco" type="number" min="0" step="0.01" class="admin-input" placeholder="Preco (EUR)" required/>
+        <input id="servicoDuracao" type="number" min="1" step="1" class="admin-input" placeholder="Duracao (min)" required/>
+        <input id="servicoDescricao" type="text" class="admin-input admin-form-full" placeholder="Descricao do servico"/>
+        <button type="submit" class="btn admin-form-full">Adicionar servico</button>
+      </form>
+
+      <div id="listaServicosAdmin" class="admin-service-list">
+        <p class="admin-empty-state">A carregar servicos...</p>
+      </div>
+    </article>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- TAB: MARCAÇÕES                                 -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="tab-marcacoes" class="admin-tab-panel" style="display:none" role="tabpanel">
+    <article id="adminMarcacoes" class="admin-card">
+      <div class="card-topo-admin">
+        <h3>Marcacoes</h3>
+        <div class="admin-top-actions">
+          <button id="btnExportarMarcacoesPDF" type="button" class="btn btn-pdf">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            Exportar PDF
+          </button>
+          <button id="btnExportarMarcacoesCSV" type="button" class="btn btn-outline">Exportar CSV</button>
+          <button id="btnAtualizarMarcacoes" type="button" class="btn btn-outline">Atualizar</button>
+        </div>
+      </div>
+
+      <div class="admin-toolbar admin-toolbar-grid">
+        <input id="filtroMarcacoesTexto" type="text" class="admin-input" placeholder="Pesquisar por referencia, cliente ou servico"/>
+        <select id="filtroMarcacoesStatus" class="admin-select">
+          <option value="">Todos os status</option>
+          <option value="pending">Pendente</option>
+          <option value="confirmed">Confirmada</option>
+          <option value="cancelled">Cancelada</option>
+        </select>
+        <select id="filtroMarcacoesPagamento" class="admin-select">
+          <option value="">Todos os pagamentos</option>
+          <option value="pendente">Pendente</option>
+          <option value="pago">Pago</option>
+          <option value="falhou">Falhou</option>
+        </select>
+        <input id="filtroMarcacoesDataDe" type="date" class="admin-input" title="Data de inicio"/>
+        <input id="filtroMarcacoesDataAte" type="date" class="admin-input" title="Data de fim"/>
+        <button id="btnLimparFiltroMarcacoes" type="button" class="btn btn-ghost">Limpar filtros</button>
+      </div>
+
+      <p id="marcacoesContador" class="admin-counter">0 resultados</p>
+
+      <div class="admin-table-wrapper">
+        <table class="admin-table" id="tabelaMarcacoesAdmin">
+          <thead>
+            <tr>
+              <th>Referencia</th>
+              <th>Cliente</th>
+              <th>Servico</th>
+              <th>Valor</th>
+              <th>Data/Hora</th>
+              <th>Status</th>
+              <th>Pagamento</th>
+              <th>Acao</th>
+            </tr>
+          </thead>
+          <tbody id="corpoMarcacoesAdmin">
+            <tr><td colspan="8">A carregar marcacoes...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- TAB: PEDIDOS                                   -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="tab-pedidos" class="admin-tab-panel" style="display:none" role="tabpanel">
+    <article id="adminPedidos" class="admin-card">
+      <div class="card-topo-admin">
+        <h3>Pedidos</h3>
+        <div class="admin-top-actions">
+          <button id="btnExportarPedidosPDF" type="button" class="btn btn-pdf">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            Exportar PDF
+          </button>
+          <button id="btnExportarPedidosCSV" type="button" class="btn btn-outline">Exportar CSV</button>
+          <button id="btnAtualizarPedidos" type="button" class="btn btn-outline">Atualizar</button>
+        </div>
+      </div>
+
+      <div class="admin-toolbar admin-toolbar-grid">
+        <input id="filtroPedidosTexto" type="text" class="admin-input" placeholder="Pesquisar por cliente, email ou metodo"/>
+        <select id="filtroPedidosEstado" class="admin-select">
+          <option value="">Todos os estados</option>
+          <option value="pendente">Pendente</option>
+          <option value="em_processamento">Em processamento</option>
+          <option value="concluido">Concluido</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+        <select id="filtroPedidosPagamento" class="admin-select">
+          <option value="">Todos os pagamentos</option>
+          <option value="pendente">Pendente</option>
+          <option value="pago">Pago</option>
+          <option value="falhou">Falhou</option>
+        </select>
+        <input id="filtroPedidosTotalMin" type="number" min="0" step="0.01" class="admin-input" placeholder="Total minimo (EUR)"/>
+        <input id="filtroPedidosTotalMax" type="number" min="0" step="0.01" class="admin-input" placeholder="Total maximo (EUR)"/>
+        <button id="btnLimparFiltroPedidos" type="button" class="btn btn-ghost">Limpar filtros</button>
+      </div>
+
+      <p id="pedidosContador" class="admin-counter">0 resultados</p>
+
+      <div class="admin-table-wrapper">
+        <table class="admin-table" id="tabelaPedidosAdmin">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Cliente</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Pagamento</th>
+              <th>Acao</th>
+            </tr>
+          </thead>
+          <tbody id="corpoPedidosAdmin">
+            <tr><td colspan="6">A carregar pedidos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </div>
+
 </main>
 
 <footer>

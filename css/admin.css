@@ -780,3 +780,189 @@ nav a.active::after {
     font-size: .9rem;
     cursor: pointer;
 }
+
+/* ══════════════════════════════════════════
+   TABS DE NAVEGAÇÃO DO PAINEL
+══════════════════════════════════════════ */
+.admin-tabs-nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding-bottom: 0;
+  flex-wrap: wrap;
+}
+
+.admin-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1rem;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 8px 8px 0 0;
+  color: #8f98ba;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+  margin-bottom: -1px;
+}
+
+.admin-tab-btn:hover {
+  color: #d0d6f0;
+  background: rgba(255,255,255,0.04);
+}
+
+.admin-tab-btn.is-active {
+  color: #fff;
+  border-bottom-color: #ff4d4d;
+  background: rgba(255, 77, 77, 0.06);
+}
+
+.admin-tab-btn svg {
+  opacity: 0.75;
+}
+
+.admin-tab-btn.is-active svg {
+  opacity: 1;
+}
+
+.admin-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ff4d4d;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.admin-tab-panel {
+  animation: admin-tab-fadein 0.18s ease;
+}
+
+@keyframes admin-tab-fadein {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══════════════════════════════════════════
+   KPI CARDS (INDICADORES NO DASHBOARD)
+══════════════════════════════════════════ */
+.admin-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.7rem;
+  margin-bottom: 1rem;
+}
+
+.admin-kpi-card {
+  background: rgba(8, 10, 18, 0.84);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+}
+
+.admin-kpi-card-wide {
+  grid-column: span 2;
+}
+
+.admin-kpi-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #8f98ba;
+  font-weight: 700;
+}
+
+.admin-kpi-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #f4f6ff;
+  line-height: 1.1;
+}
+
+.admin-kpi-value.admin-kpi-warning {
+  color: #ffd48f;
+}
+
+.admin-kpi-value.admin-kpi-success {
+  color: #7ef0b0;
+}
+
+.admin-kpi-sub {
+  color: #7a83a0;
+  font-size: 0.72rem;
+  margin-top: 0.15rem;
+}
+
+.admin-dashboard-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.admin-dashboard-filters {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+/* ══════════════════════════════════════════
+   BOTÃO EXPORTAR PDF
+══════════════════════════════════════════ */
+.btn-pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid rgba(255, 100, 100, 0.55);
+  border-radius: 999px;
+  padding: 0.5rem 0.95rem;
+  background: rgba(255, 77, 77, 0.1);
+  color: #ffb3b3;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.btn-pdf:hover {
+  background: rgba(255, 77, 77, 0.22);
+  border-color: rgba(255, 100, 100, 0.85);
+  color: #ffd0d0;
+}
+
+.btn-pdf:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* Responsive tabs */
+@media (max-width: 760px) {
+  .admin-tabs-nav {
+    gap: 0.2rem;
+  }
+  .admin-tab-btn {
+    padding: 0.5rem 0.65rem;
+    font-size: 0.78rem;
+  }
+  .admin-kpi-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .admin-kpi-card-wide {
+    grid-column: span 2;
+  }
+}
