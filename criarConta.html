@@ -16,32 +16,32 @@
 
       <!-- FORMULÁRIO -->
       <div id="formWrap">
-        <h1 class="auth-title">Criar nova conta</h1>
-        <p class="auth-subtitle">Cria uma conta para começares a usar o PITSTOP.</p>
+        <h1 class="auth-title" data-i18n="register.title">Criar conta</h1>
+        <p class="auth-subtitle" data-i18n="register.subtitle">Junta-te à comunidade PITSTOP.</p>
 
         <form id="registerForm">
           <div class="form-group">
-            <label for="nome">Nome</label>
-            <input class="input-field" type="text" id="nome" placeholder="O teu nome" required>
+            <label for="nome" data-i18n="common.nameLabel">Nome</label>
+            <input class="input-field" type="text" id="nome" data-i18n-placeholder="register.namePlaceholder" placeholder="O teu nome completo" required>
           </div>
           <div class="form-group">
-            <label for="telefone">Telefone <span class="label-opcional">(opcional)</span></label>
-            <input class="input-field" type="tel" id="telefone" placeholder="9XXXXXXXX">
+            <label for="telefone" data-i18n="common.phoneLabel">Telefone <span class="label-opcional" data-i18n="common.optional">(opcional)</span></label>
+            <input class="input-field" type="tel" id="telefone" data-i18n-placeholder="register.phonePlaceholder" placeholder="O teu número de telefone">
           </div>
           <div class="form-group">
-            <label for="email">Email</label>
-            <input class="input-field" type="email" id="email" placeholder="O teu email" required>
+            <label for="email" data-i18n="common.emailLabel">Email</label>
+            <input class="input-field" type="email" id="email" data-i18n-placeholder="register.emailPlaceholder" placeholder="O teu email" required>
           </div>
           <div class="form-group">
-            <label for="password">Palavra-passe</label>
-            <input class="input-field" type="password" id="password" placeholder="Mínimo 6 caracteres" required minlength="6">
+            <label for="password" data-i18n="common.passwordLabel">Password</label>
+            <input class="input-field" type="password" id="password" data-i18n-placeholder="register.passwordPlaceholder" placeholder="Mínimo 6 caracteres" required minlength="6">
           </div>
-          <button class="btn-primary" type="submit" id="btnCriar">Criar conta</button>
+          <button class="btn-primary" type="submit" id="btnCriar" data-i18n="register.submitBtn">Criar conta</button>
           <div id="msg"></div>
         </form>
 
         <div class="bottom-text">
-          Já tens conta? <a href="login.html">Entrar</a>
+          <span data-i18n="register.hasAccount">Já tens conta?</span> <a href="login.html" data-i18n="register.loginLink">Iniciar sessão</a>
         </div>
       </div>
 
@@ -50,20 +50,19 @@
         <div class="sucesso-icone">
           <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/check.svg" alt="ok">
         </div>
-        <p class="sucesso-titulo">Conta criada com sucesso!</p>
-        <p class="sucesso-texto" id="sucessoTexto">Podes agora fazer login com os teus dados.</p>
-        <div id="emailAviso" class="email-aviso">
-          Verifica a tua caixa de entrada e clica no link de confirmação antes de fazeres login.
-        </div>
+        <p class="sucesso-titulo" data-i18n="register.successTitle">Conta criada!</p>
+        <p class="sucesso-texto" id="sucessoTexto" data-i18n="register.successText">A tua conta foi criada com sucesso.</p>
+        <div id="emailAviso" class="email-aviso" data-i18n="register.successEmailNote">Verifica o teu email para confirmar a conta.</div>
         <div class="sucesso-acoes" id="sucessoAcoes">
           <button class="btn-secundario" type="button" id="btnReenviarEmail">Reenviar email de verificação</button>
-          <a href="login.html" class="btn-login-direto" id="btnLoginDireto">Já verifiquei, ir para o login</a>
+          <a href="login.html" class="btn-login-direto" id="btnLoginDireto" data-i18n="register.successLoginBtn">Iniciar sessão</a>
         </div>
         <p class="sucesso-contador" id="sucessoContador">A aguardar verificação...</p>
       </div>
     </div>
   </div>
 
+  <script src="js/i18n.js"></script>
   <script>
     function obterUrlApiBase() {
       const h = window.location.hostname;

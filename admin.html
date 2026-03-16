@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/admin.css"/>
 
   <!-- jsPDF + AutoTable para exportacao PDF -->
+  <script src="js/i18n.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 </head>
@@ -30,7 +31,12 @@
       </div>
     </div>
 
-    <nav>
+    <button class="nav-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainNav">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <nav class="main-nav" id="mainNav">
       <a href="index.html">Início</a>
       <a href="produtos.html">Peças</a>
       <a href="marcacao.html">Marcações</a>
@@ -41,6 +47,11 @@
 
     <div class="actions admin-actions-header">
       <a id="btnCart" class="btn btn-ghost" href="carrinho.html"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXNob3BwaW5nLWNhcnQtaWNvbiBsdWNpZGUtc2hvcHBpbmctY2FydCI+PGNpcmNsZSBjeD0iOCIgY3k9IjIxIiByPSIxIi8+PGNpcmNsZSBjeD0iMTkiIGN5PSIyMSIgcj0iMSIvPjxwYXRoIGQ9Ik0yLjA1IDIuMDVoMmwyLjY2IDEyLjQyYTIgMiAwIDAgMCAyIDEuNThoOS43OGEyIDIgMCAwIDAgMS45NS0xLjU3bDEuNjUtNy40M0g1LjEyIi8+PC9zdmc+" alt="Carrinho" style="width:24px;height:24px;vertical-align:middle;filter:invert(1)"> <span id="cartCount" class="cart-count">0</span></a>
+      <div class="lang-switcher">
+        <button class="lang-btn" data-lang-btn="pt" onclick="window.i18n && window.i18n.setLang('pt')">PT</button>
+        <button class="lang-btn" data-lang-btn="en" onclick="window.i18n && window.i18n.setLang('en')">EN</button>
+        <button class="lang-btn" data-lang-btn="hi" onclick="window.i18n && window.i18n.setLang('hi')">HI</button>
+      </div>
       <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
       <button id="btnAdminLogout" type="button" class="btn btn-ghost">Terminar sessão</button>
     </div>

@@ -25,23 +25,29 @@
       </div>
     </div>
 
-  <nav>
-      <a href="index.html">Início</a>
-      <a href="servicos.html">Serviços</a>
-      <a href="produtos.html">Peças</a>
-      <a href="sobre.html">Sobre</a>
-      <a href="contactos.html">Contactos</a>
-      <a href="marcacao.html">Marcação</a>
+  <nav class="main-nav">
+      <a href="index.html" data-i18n="nav.home">Início</a>
+      <a href="servicos.html" data-i18n="nav.services">Serviços</a>
+      <a href="produtos.html" data-i18n="nav.parts">Peças</a>
+      <a href="sobre.html" data-i18n="nav.about">Sobre</a>
+      <a href="contactos.html" data-i18n="nav.contact">Contactos</a>
+      <a href="marcacao.html" data-i18n="nav.booking">Marcação</a>
     </nav>
 
     <div class="actions conta-actions-header">
       <a id="btnCart" class="btn btn-ghost" href="carrinho.html"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXNob3BwaW5nLWNhcnQtaWNvbiBsdWNpZGUtc2hvcHBpbmctY2FydCI+PGNpcmNsZSBjeD0iOCIgY3k9IjIxIiByPSIxIi8+PGNpcmNsZSBjeD0iMTkiIGN5PSIyMSIgcj0iMSIvPjxwYXRoIGQ9Ik0yLjA1IDIuMDVoMmwyLjY2IDEyLjQyYTIgMiAwIDAgMCAyIDEuNThoOS43OGEyIDIgMCAwIDAgMS45NS0xLjU3bDEuNjUtNy40M0g1LjEyIi8+PC9zdmc+" alt="Carrinho" style="width:24px;height:24px;vertical-align:middle;filter:invert(1)"> <span id="cartCount" class="cart-count">0</span></a>
-      <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
+      <div class="lang-switcher">
+        <button class="lang-btn" data-lang-btn="pt" onclick="window.i18n && window.i18n.setLang('pt')">PT</button>
+        <button class="lang-btn" data-lang-btn="en" onclick="window.i18n && window.i18n.setLang('en')">EN</button>
+        <button class="lang-btn" data-lang-btn="hi" onclick="window.i18n && window.i18n.setLang('hi')">HI</button>
+      </div>
+      <a id="btnLogin" class="btn btn-outline" href="login.html" data-i18n="nav.login">Login</a>
       <a class="btn" href="https://wa.me/351924911520" target="_blank" rel="noreferrer"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tZXNzYWdlLWNpcmNsZS1tb3JlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLW1vcmUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSIvPjxwYXRoIGQ9Ik04IDEyaC4wMSIvPjxwYXRoIGQ9Ik0xMiAxMmguMDEiLz48cGF0aCBkPSJNMTYgMTJoLjAxIi8+PC9zdmc+" alt="WhatsApp" style="width:24px;height:24px;vertical-align:middle"></a>
     </div>
   </div>
 </header>
 
+<script src="js/i18n.js"></script>
 <script>
   (function(){
     try {
@@ -58,8 +64,8 @@
 <main class="section container conta-page">
   <section class="conta-header">
     <div>
-      <h1 class="conta-title">Conta do cliente</h1>
-      <p class="conta-subtitle">Gestão de motos, próximas marcações e histórico de serviços em um só lugar.</p>
+      <h1 class="conta-title" data-i18n="account.title">A minha conta</h1>
+      <p class="conta-subtitle" data-i18n="account.subtitle">Gere a tua moto e as tuas marcações.</p>
     </div>
     <p id="contaMensagem" class="conta-mensagem" role="status" aria-live="polite"></p>
   </section>

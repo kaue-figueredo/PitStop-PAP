@@ -30,7 +30,12 @@
       </div>
     </div>
 
-    <nav>
+    <button class="nav-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainNav">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <nav class="main-nav" id="mainNav">
       <a href="index.html">Início</a>
       <a href="servicos.html">Serviços</a>
       <a href="produtos.html">Peças</a>
@@ -41,13 +46,19 @@
 
     <div class="actions" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
       <a id="btnCart" class="btn btn-ghost" href="carrinho.html"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXNob3BwaW5nLWNhcnQtaWNvbiBsdWNpZGUtc2hvcHBpbmctY2FydCI+PGNpcmNsZSBjeD0iOCIgY3k9IjIxIiByPSIxIi8+PGNpcmNsZSBjeD0iMTkiIGN5PSIyMSIgcj0iMSIvPjxwYXRoIGQ9Ik0yLjA1IDIuMDVoMmwyLjY2IDEyLjQyYTIgMiAwIDAgMCAyIDEuNThoOS43OGEyIDIgMCAwIDAgMS45NS0xLjU3bDEuNjUtNy40M0g1LjEyIi8+PC9zdmc+" alt="Carrinho" style="width:24px;height:24px;vertical-align:middle;filter:invert(1)"> <span id="cartCount" class="cart-count">0</span></a>
+      <div class="lang-switcher">
+        <button class="lang-btn" data-lang-btn="pt" onclick="window.i18n && window.i18n.setLang('pt')">PT</button>
+        <button class="lang-btn" data-lang-btn="en" onclick="window.i18n && window.i18n.setLang('en')">EN</button>
+        <button class="lang-btn" data-lang-btn="hi" onclick="window.i18n && window.i18n.setLang('hi')">HI</button>
+      </div>
       <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
       <a class="btn" href="https://wa.me/351924911520" target="_blank" rel="noreferrer"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tZXNzYWdlLWNpcmNsZS1tb3JlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLW1vcmUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSIvPjxwYXRoIGQ9Ik04IDEyaC4wMSIvPjxwYXRoIGQ9Ik0xMiAxMmguMDEiLz48cGF0aCBkPSJNMTYgMTJoLjAxIi8+PC9zdmc+" alt="WhatsApp" style="width:24px;height:24px;vertical-align:middle"></a>
     </div>
   </div>
 </header>
 
-<script>
+<script src="js/i18n.js"></script>
+  <script>
   (function(){
     try {
       const u = localStorage.getItem('pitstop_user');
@@ -62,17 +73,17 @@
 
 <main>
 <section class="section container">
-  <h1>Carrinho</h1>
+  <h1 data-i18n="cart.title">Carrinho</h1>
 
   <div class="card">
     <div class="table-wrapper">
     <table class="table" id="cartTable">
       <thead>
         <tr>
-          <th>Serviço</th>
-          <th>Preço</th>
-          <th>Qtd</th>
-          <th>Total</th>
+          <th data-i18n="cart.colService">Serviço</th>
+          <th data-i18n="cart.colPrice">Preço</th>
+          <th data-i18n="cart.colQty">Qtd</th>
+          <th data-i18n="cart.colTotal">Total</th>
           <th></th>
         </tr>
       </thead>
@@ -82,12 +93,12 @@
 
     <div class="cart-summary" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:.8rem;">
       <div class="small">Valores indicativos “a partir de”. O preço final é confirmado na oficina.</div>
-      <div><strong>Total: € <span id="grandTotal">0.00</span></strong></div>
+      <div><strong><span data-i18n="cart.grandTotal">Total</span>: € <span id="grandTotal">0.00</span></strong></div>
     </div>
 
     <div class="cart-actions" style="display:flex;gap:.6rem;margin-top:1rem;">
-      <a class="btn btn-outline" href="servicos.html">Continuar a escolher serviços</a>
-      <button class="btn" id="btnCheckout">Avançar para pagamento</button>
+      <a class="btn btn-outline" href="servicos.html"><span data-i18n="cart.continueShopping">Continuar a escolher serviços</span></a>
+      <button class="btn" id="btnCheckout"><span data-i18n="cart.checkout">Avançar para pagamento</span></button>
     </div>
 
     <p id="cartMsg" class="small"></p>
@@ -97,8 +108,8 @@
 
 <footer>
   <div class="container footer-row">
-    <div>© 2025 PITSTOP — Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
-    <div>Seg–Sex 09:00–13:00 / 14:00–18:00 · Sáb 09:00–13:00 · Dom fechado</div>
+    <div><span data-i18n="footer.copyright">© 2025 PITSTOP</span> — <span data-i18n="footer.address">Praceta Augusto Castilho 20B, 2675-340 Odivelas</span></div>
+    <div><span data-i18n="footer.hours">Seg-Sex 09:00-13:00 / 14:00-18:00 · Sáb 09:00-13:00 · Dom fechado</span></div>
   </div>
 </footer>
 

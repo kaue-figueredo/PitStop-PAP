@@ -25,22 +25,34 @@
       <img src="img/logo-pitstop-wide.png" alt="PITSTOP Fast Service">
       </div>
       <div>
-        <div class="brand-sub">Oficina de Motos - Odivelas</div>
+        <div class="brand-sub" data-i18n="brand.sub">Oficina de Motos • Odivelas</div>
       </div>
     </div>
-
-  <nav>
-      <a href="index.html">Início</a>
-      <a href="servicos.html">Serviços</a>
-      <a href="produtos.html">Peças</a>
-      <a href="sobre.html">Sobre</a>
-      <a href="contactos.html">Contactos</a>
-      <a href="marcacao.html">Marcação</a>
+    <button class="nav-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainNav">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  <nav class="main-nav" id="mainNav">
+      <a href="index.html" data-i18n="nav.home">Início</a>
+      <a href="servicos.html" data-i18n="nav.services">Serviços</a>
+      <a href="produtos.html" data-i18n="nav.parts">Peças</a>
+      <a href="sobre.html" data-i18n="nav.about">Sobre</a>
+      <a href="contactos.html" data-i18n="nav.contact">Contactos</a>
+      <a href="marcacao.html" data-i18n="nav.booking">Marcação</a>
     </nav>
 
     <div class="actions contact-actions">
       <a id="btnCart" class="btn btn-ghost" href="carrinho.html"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXNob3BwaW5nLWNhcnQtaWNvbiBsdWNpZGUtc2hvcHBpbmctY2FydCI+PGNpcmNsZSBjeD0iOCIgY3k9IjIxIiByPSIxIi8+PGNpcmNsZSBjeD0iMTkiIGN5PSIyMSIgcj0iMSIvPjxwYXRoIGQ9Ik0yLjA1IDIuMDVoMmwyLjY2IDEyLjQyYTIgMiAwIDAgMCAyIDEuNThoOS43OGEyIDIgMCAwIDAgMS45NS0xLjU3bDEuNjUtNy40M0g1LjEyIi8+PC9zdmc+" alt="Carrinho" style="width:24px;height:24px;vertical-align:middle;filter:invert(1)"> <span id="cartCount" class="cart-count">0</span></a>
+      <div class="lang-switcher">
+        <button class="lang-btn" data-lang-btn="pt" onclick="window.i18n && window.i18n.setLang('pt')">PT</button>
+        <button class="lang-btn" data-lang-btn="en" onclick="window.i18n && window.i18n.setLang('en')">EN</button>
+        <button class="lang-btn" data-lang-btn="hi" onclick="window.i18n && window.i18n.setLang('hi')">HI</button>
+      </div>
       <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
+      <button class="lang-toggle" type="button" data-lang-toggle data-i18n-aria-label="common.change_language" data-i18n-title="common.change_language">
+        <span class="lang-label">PT</span>
+      </button>
       <a class="btn" href="https://wa.me/351924911520" target="_blank" rel="noreferrer"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tZXNzYWdlLWNpcmNsZS1tb3JlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLW1vcmUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSIvPjxwYXRoIGQ9Ik04IDEyaC4wMSIvPjxwYXRoIGQ9Ik0xMiAxMmguMDEiLz48cGF0aCBkPSJNMTYgMTJoLjAxIi8+PC9zdmc+" alt="WhatsApp" style="width:24px;height:24px;vertical-align:middle"></a>
     </div>
   </div>
@@ -61,83 +73,84 @@
 
 <main class="section container contact-page">
   <section class="contact-header">
-    <h1 class="contact-title">Contactos</h1>
-    <p class="contact-subtitle">Fale diretamente com a oficina para pedidos, dúvidas técnicas e agendamentos. Respondemos mais rápido por WhatsApp.</p>
+  <h1 class="contact-title" data-i18n="contact.title">Contactos</h1>
+  <p class="contact-subtitle" data-i18n="contact.subtitle">Fale diretamente com a oficina para pedidos, dúvidas técnicas e agendamentos. Respondemos mais rápido por WhatsApp.</p>
   </section>
 
   <section class="contact-grid">
     <article class="card contact-card contact-details">
-      <h2>Informações da oficina</h2>
+      <h2 data-i18n="contact.info_title">Informações da oficina</h2>
       <ul class="contact-list">
         <li class="contact-item">
-          <span class="contact-label">Telefone</span>
+          <span class="contact-label" data-i18n="contact.phone_label">Telefone</span>
           <a class="contact-value" href="tel:+351924911520">+351 924 911 520</a>
         </li>
         <li class="contact-item">
-          <span class="contact-label">Email</span>
+          <span class="contact-label" data-i18n="contact.email_label">Email</span>
           <a class="contact-value" href="mailto:pitstopfastservice@gmail.com">pitstopfastservice@gmail.com</a>
         </li>
         <li class="contact-item">
-          <span class="contact-label">Instagram</span>
+          <span class="contact-label" data-i18n="contact.instagram_label">Instagram</span>
           <a class="contact-value" href="https://instagram.com/pitstopmot0s" target="_blank" rel="noreferrer">@pitstopmot0s</a>
         </li>
         <li class="contact-item">
-          <span class="contact-label">Morada</span>
-          <span class="contact-value">Praceta Augusto Castilho 20B, 2675-340 Odivelas</span>
+          <span class="contact-label" data-i18n="contact.address_label">Morada</span>
+          <span class="contact-value" data-i18n="contact.address_value">Praceta Augusto Castilho 20B, 2675-340 Odivelas</span>
         </li>
       </ul>
 
       <div class="contact-action-row">
-        <a class="btn" href="tel:+351924911520">Ligar agora</a>
-        <a class="btn btn-outline" href="mailto:pitstopfastservice@gmail.com">Enviar email</a>
-        <a class="btn btn-ghost" href="https://instagram.com/pitstopmot0s" target="_blank" rel="noreferrer">Instagram</a>
-        <a class="btn btn-ghost" href="https://wa.me/351924911520" target="_blank" rel="noreferrer">Abrir WhatsApp</a>
+        <a class="btn" href="tel:+351924911520" data-i18n="contact.call_now">Ligar agora</a>
+        <a class="btn btn-outline" href="mailto:pitstopfastservice@gmail.com" data-i18n="contact.send_email">Enviar email</a>
+        <a class="btn btn-ghost" href="https://instagram.com/pitstopmot0s" target="_blank" rel="noreferrer" data-i18n="contact.instagram_cta">Instagram</a>
+        <a class="btn btn-ghost" href="https://wa.me/351924911520" target="_blank" rel="noreferrer" data-i18n="contact.open_whatsapp">Abrir WhatsApp</a>
       </div>
     </article>
 
     <article class="card contact-card contact-map">
       <iframe
         title="Mapa da oficina PITSTOP"
+        data-i18n-title="contact.map_title"
         loading="lazy"
         referrerpolicy="no-referrer-when-downgrade"
         src="https://www.openstreetmap.org/export/embed.html?bbox=-9.179248809814455%2C38.789624845359036%2C-9.171030521392824%2C38.79445826803486&amp;layer=mapnik&amp;marker=38.79204159766455%2C-9.175139665603638">
       </iframe>
       <div class="contact-map-footer">
-        <span class="badge">Odivelas</span>
-        <a class="map-link" href="https://www.openstreetmap.org/?mlat=38.792042&amp;mlon=-9.175140#map=17/38.792042/-9.175140" target="_blank" rel="noreferrer">Ver mapa maior</a>
+        <span class="badge" data-i18n="contact.map_badge">Odivelas</span>
+        <a class="map-link" href="https://www.openstreetmap.org/?mlat=38.792042&amp;mlon=-9.175140#map=17/38.792042/-9.175140" target="_blank" rel="noreferrer" data-i18n="contact.map_link">Ver mapa maior</a>
       </div>
     </article>
   </section>
 
   <section class="contact-quick-grid">
     <article class="card contact-card contact-schedule">
-      <h2>Horário</h2>
+      <h2 data-i18n="contact.schedule_title">Horário</h2>
       <div class="schedule-list">
-        <div class="schedule-row"><span>Segunda a Sexta</span><strong>09:00-13:00 / 14:00-18:00</strong></div>
-        <div class="schedule-row"><span>Sábado</span><strong>09:00-13:00</strong></div>
-        <div class="schedule-row"><span>Domingo</span><strong>Fechado</strong></div>
+        <div class="schedule-row"><span data-i18n="contact.schedule_weekdays">Segunda a Sexta</span><strong>09:00-13:00 / 14:00-18:00</strong></div>
+        <div class="schedule-row"><span data-i18n="contact.schedule_saturday">Sábado</span><strong>09:00-13:00</strong></div>
+        <div class="schedule-row"><span data-i18n="contact.schedule_sunday">Domingo</span><strong data-i18n="contact.schedule_closed">Fechado</strong></div>
       </div>
-      <p class="schedule-note">Para urgências, envia mensagem no WhatsApp com matrícula, modelo e sintoma.</p>
+      <p class="schedule-note" data-i18n="contact.schedule_note">Para urgências, envia mensagem no WhatsApp com matrícula, modelo e sintoma.</p>
     </article>
 
     <article class="card contact-card quick-form-card">
-      <h2>Pedido rápido</h2>
-      <p class="quick-form-subtitle">Preenche e abre uma mensagem pronta no WhatsApp.</p>
+      <h2 data-i18n="contact.quick_title">Pedido rápido</h2>
+      <p class="quick-form-subtitle" data-i18n="contact.quick_subtitle">Preenche e abre uma mensagem pronta no WhatsApp.</p>
 
       <form id="quickContactForm" class="quick-form" novalidate>
-        <input class="input" name="nome" type="text" placeholder="Nome" required>
-        <input class="input" name="contacto" type="text" placeholder="Telemóvel ou email" required>
+        <input class="input" name="nome" type="text" placeholder="Nome" required data-i18n-placeholder="contact.form_name">
+        <input class="input" name="contacto" type="text" placeholder="Telemóvel ou email" required data-i18n-placeholder="contact.form_contact">
 
         <select class="select" name="assunto" required>
-          <option value="Marcacao">Marcação</option>
-          <option value="Orcamento">Orçamento</option>
-          <option value="Informacao tecnica">Informação técnica</option>
-          <option value="Outro">Outro</option>
+          <option value="Marcacao" data-i18n="contact.form_subject_booking" data-i18n-value="contact.form_subject_booking">Marcação</option>
+          <option value="Orcamento" data-i18n="contact.form_subject_quote" data-i18n-value="contact.form_subject_quote">Orçamento</option>
+          <option value="Informacao tecnica" data-i18n="contact.form_subject_technical" data-i18n-value="contact.form_subject_technical">Informação técnica</option>
+          <option value="Outro" data-i18n="contact.form_subject_other" data-i18n-value="contact.form_subject_other">Outro</option>
         </select>
 
-        <textarea class="textarea" name="mensagem" placeholder="Descreve o que precisas" required></textarea>
+        <textarea class="textarea" name="mensagem" placeholder="Descreve o que precisas" required data-i18n-placeholder="contact.form_message"></textarea>
 
-        <button class="btn" type="submit">Enviar no WhatsApp</button>
+        <button class="btn" type="submit" data-i18n="contact.form_submit">Enviar no WhatsApp</button>
       </form>
     </article>
   </section>
@@ -145,8 +158,8 @@
 
 <footer>
   <div class="container footer-row">
-    <div>(c) 2025 PITSTOP - Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
-    <div>Seg-Sex 09:00-13:00 / 14:00-18:00 - Sáb 09:00-13:00 - Dom fechado</div>
+    <div data-i18n="footer.address_alt">(c) 2025 PITSTOP - Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
+    <div data-i18n="footer.hours_alt">Seg-Sex 09:00-13:00 / 14:00-18:00 - Sáb 09:00-13:00 - Dom fechado</div>
   </div>
 </footer>
 
@@ -154,6 +167,7 @@
 
 <script src="js/cart.js"></script>
 <script src="js/guard.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/main.js"></script>
 
 <script>

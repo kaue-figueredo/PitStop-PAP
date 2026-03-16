@@ -10,35 +10,36 @@
 
 <body>
     <div class="confirmation-container">
-        <div class="loading" id="loading">Carregando confirmação</div>
+        <div class="loading" id="loading" data-i18n="confirmation.loading">Carregando confirmação</div>
 
         <div id="confirmation" class="is-hidden">
             <div class="success-icon">
                 <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/check.svg" style="width:40px;height:40px;filter:invert(1)">
             </div>
 
-            <h1 class="success-title">Marcação Confirmada!</h1>
-            <p class="success-subtitle">A sua marcação foi agendada com sucesso. Guarde este número para referência.</p>
+            <h1 class="success-title" data-i18n="confirmation.successTitle">Marcação Confirmada!</h1>
+            <p class="success-subtitle" data-i18n="confirmation.successSubtitle">A sua marcação foi agendada com sucesso. Guarde este número para referência.</p>
 
             <div class="reference-box">
-                <div class="reference-label">Número de Referência</div>
+                <div class="reference-label" data-i18n="confirmation.refLabel">Número de Referência</div>
                 <div class="reference-number" id="refNumber">BOOK-2025-0000</div>
             </div>
 
             <div class="details" id="details"></div>
 
             <div class="info-text">
-                <strong><img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/map-pin.svg" style="width:14px;height:14px;vertical-align:middle;filter:invert(1)"> Nota:</strong> Receberá um email com a confirmação da marcação. Se tiver dúvidas, contacte-nos através do WhatsApp.
+                <strong><img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/map-pin.svg" style="width:14px;height:14px;vertical-align:middle;filter:invert(1)"> <span data-i18n="confirmation.noteLabel">Nota:</span></strong> <span data-i18n="confirmation.infoNote">Receberá um email com a confirmação da marcação. Se tiver dúvidas, contacte-nos através do WhatsApp.</span>
             </div>
 
             <div class="actions">
-                <a href="/conta.html" class="btn btn-primary">Ver Minhas Marcações</a>
-                <a href="/marcacao.html" class="btn btn-secondary">Agendar Outra</a>
+                <a href="/conta.html" class="btn btn-primary" data-i18n="confirmation.viewBookings">Ver Minhas Marcações</a>
+                <a href="/marcacao.html" class="btn btn-secondary" data-i18n="confirmation.bookAnother">Agendar Outra</a>
             </div>
         </div>
     </div>
 
-    <script>
+    <script src="js/i18n.js"></script>
+  <script>
         const LUCIDE = 'https://cdn.jsdelivr.net/npm/lucide-static@latest/icons';
         const iconStyle = 'width:15px;height:15px;vertical-align:middle;filter:invert(0.6)';
 

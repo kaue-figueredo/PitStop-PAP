@@ -28,10 +28,15 @@
       </div>
     </div>
 
-    <nav>
-      <a href="index.html">Início</a>
-      <a href="servicos.html">Serviços</a>
-      <a href="produtos.html">Peças</a>
+  <button class="nav-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainNav">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+  <nav class="main-nav" id="mainNav">
+    <a href="index.html">Início</a>
+    <a href="servicos.html">Serviços</a>
+    <a href="produtos.html">Peças</a>
       <a href="sobre.html">Sobre</a>
       <a href="contactos.html">Contactos</a>
       <a href="marcacao.html">Marcação</a>
@@ -39,13 +44,19 @@
 
     <div class="actions pagamento-actions-header">
       <a id="btnCart" class="btn btn-ghost" href="carrinho.html"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXNob3BwaW5nLWNhcnQtaWNvbiBsdWNpZGUtc2hvcHBpbmctY2FydCI+PGNpcmNsZSBjeD0iOCIgY3k9IjIxIiByPSIxIi8+PGNpcmNsZSBjeD0iMTkiIGN5PSIyMSIgcj0iMSIvPjxwYXRoIGQ9Ik0yLjA1IDIuMDVoMmwyLjY2IDEyLjQyYTIgMiAwIDAgMCAyIDEuNThoOS43OGEyIDIgMCAwIDAgMS45NS0xLjU3bDEuNjUtNy40M0g1LjEyIi8+PC9zdmc+" alt="Carrinho" style="width:24px;height:24px;vertical-align:middle;filter:invert(1)"> <span id="cartCount" class="cart-count">0</span></a>
+      <div class="lang-switcher">
+        <button class="lang-btn" data-lang-btn="pt" onclick="window.i18n && window.i18n.setLang('pt')">PT</button>
+        <button class="lang-btn" data-lang-btn="en" onclick="window.i18n && window.i18n.setLang('en')">EN</button>
+        <button class="lang-btn" data-lang-btn="hi" onclick="window.i18n && window.i18n.setLang('hi')">HI</button>
+      </div>
       <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
       <a class="btn" href="https://wa.me/351924911520" target="_blank" rel="noreferrer"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tZXNzYWdlLWNpcmNsZS1tb3JlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLW1vcmUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSIvPjxwYXRoIGQ9Ik04IDEyaC4wMSIvPjxwYXRoIGQ9Ik0xMiAxMmguMDEiLz48cGF0aCBkPSJNMTYgMTJoLjAxIi8+PC9zdmc+" alt="WhatsApp" style="width:24px;height:24px;vertical-align:middle"></a>
     </div>
   </div>
 </header>
 
-<script>
+<script src="js/i18n.js"></script>
+  <script>
   (function(){
     try {
       const usuarioRaw = localStorage.getItem("pitstop_user") || localStorage.getItem("user");
@@ -60,7 +71,7 @@
 
 <main class="section container pagamento-page">
   <section class="pagamento-header">
-    <h1 id="pagamentoTitulo" class="pagamento-title">Pagamento do pedido</h1>
+    <h1 id="pagamentoTitulo" class="pagamento-title"><span data-i18n="payment.title">Pagamento do pedido</span></h1>
     <p id="pagamentoSubtitle" class="pagamento-subtitle">Confirme os seus dados, selecione o método e finalize o pedido da oficina.</p>
   </section>
 
@@ -68,38 +79,38 @@
     <form id="paymentForm" class="pagamento-card pagamento-form" novalidate>
       <div class="pagamento-grid">
         <div class="pagamento-field">
-          <label for="paymentName">Nome completo</label>
+          <label for="paymentName" data-i18n="payment.nameLabel">Nome completo</label>
           <input id="paymentName" class="pagamento-input" type="text" autocomplete="name" required/>
         </div>
 
         <div class="pagamento-field">
-          <label for="paymentPhone">Telemóvel</label>
+          <label for="paymentPhone" data-i18n="payment.phoneLabel">Telemóvel</label>
           <input id="paymentPhone" class="pagamento-input" type="tel" autocomplete="tel" required/>
         </div>
 
         <div class="pagamento-field pagamento-field-full">
-          <label for="paymentEmail">Email</label>
+          <label for="paymentEmail" data-i18n="payment.emailLabel">Email</label>
           <input id="paymentEmail" class="pagamento-input" type="email" autocomplete="email"/>
         </div>
 
         <div id="paymentFieldAddress" class="pagamento-field pagamento-field-full">
-          <label for="paymentAddress">Morada</label>
+          <label for="paymentAddress" data-i18n="payment.addressLabel">Morada</label>
           <input id="paymentAddress" class="pagamento-input" type="text" autocomplete="street-address" required/>
         </div>
 
         <div id="paymentFieldPostalCode" class="pagamento-field">
-          <label for="paymentPostalCode">Código postal</label>
+          <label for="paymentPostalCode" data-i18n="payment.postalLabel">Código postal</label>
           <input id="paymentPostalCode" class="pagamento-input" type="text" autocomplete="postal-code" placeholder="0000-000" required/>
         </div>
 
         <div id="paymentFieldCity" class="pagamento-field">
-          <label for="paymentCity">Localidade</label>
+          <label for="paymentCity" data-i18n="payment.cityLabel">Localidade</label>
           <input id="paymentCity" class="pagamento-input" type="text" autocomplete="address-level2" required/>
         </div>
       </div>
 
       <fieldset class="pagamento-metodos">
-        <legend>Método de pagamento</legend>
+        <legend data-i18n="payment.methodLabel">Método de pagamento</legend>
 
         <label class="metodo-opcao">
           <input type="radio" name="metodoPagamento" value="oficina" checked/>
@@ -152,7 +163,7 @@
       </div>
 
       <div class="pagamento-field pagamento-field-full">
-        <label for="paymentNotes">Notas do pedido</label>
+        <label for="paymentNotes" data-i18n="payment.notesLabel">Notas do pedido</label>
         <textarea id="paymentNotes" class="pagamento-textarea" placeholder="Informações adicionais (opcional)"></textarea>
       </div>
 
@@ -163,14 +174,14 @@
 
       <div class="pagamento-actions-row">
         <a id="paymentBackLink" class="btn btn-outline" href="carrinho.html">Voltar ao carrinho</a>
-        <button id="btnConfirmPayment" class="btn" type="submit">Confirmar pedido</button>
+        <button id="btnConfirmPayment" class="btn" type="submit" data-i18n="payment.submitBtn">Confirmar pedido</button>
       </div>
 
       <p id="paymentMsg" class="payment-message" role="status" aria-live="polite"></p>
     </form>
 
     <aside class="pagamento-card pagamento-resumo">
-      <h2>Resumo do pedido</h2>
+      <h2 data-i18n="payment.summaryTitle">Resumo do pedido</h2>
       <p id="resumoSubtitle" class="resumo-subtitle">Itens selecionados no carrinho.</p>
 
       <div id="summaryItems" class="resumo-list">

@@ -20,20 +20,30 @@
       <img src="img/logo-pitstop-wide.png" alt="PITSTOP Fast Service">
       </div>
       <div>
-        <div class="brand-sub">Oficina de Motos • Odivelas</div>
+        <div class="brand-sub" data-i18n="brand.sub">Oficina de Motos • Odivelas</div>
       </div>
     </div>
-    <nav>
-      <a href="index.html">Início</a>
-      <a href="servicos.html">Serviços</a>
-      <a href="produtos.html">Peças</a>
-      <a href="sobre.html">Sobre</a>
-      <a href="contactos.html">Contactos</a>
-      <a href="marcacao.html">Marcação</a>
+    <button class="nav-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainNav">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <nav class="main-nav" id="mainNav">
+      <a href="index.html" data-i18n="nav.home">Início</a>
+      <a href="servicos.html" data-i18n="nav.services">Serviços</a>
+      <a href="produtos.html" data-i18n="nav.parts">Peças</a>
+      <a href="sobre.html" data-i18n="nav.about">Sobre</a>
+      <a href="contactos.html" data-i18n="nav.contact">Contactos</a>
+      <a href="marcacao.html" data-i18n="nav.booking">Marcação</a>
     </nav>
     <div class="actions" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
       <a id="btnCart" class="btn btn-ghost" href="carrinho.html"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXNob3BwaW5nLWNhcnQtaWNvbiBsdWNpZGUtc2hvcHBpbmctY2FydCI+PGNpcmNsZSBjeD0iOCIgY3k9IjIxIiByPSIxIi8+PGNpcmNsZSBjeD0iMTkiIGN5PSIyMSIgcj0iMSIvPjxwYXRoIGQ9Ik0yLjA1IDIuMDVoMmwyLjY2IDEyLjQyYTIgMiAwIDAgMCAyIDEuNThoOS43OGEyIDIgMCAwIDAgMS45NS0xLjU3bDEuNjUtNy40M0g1LjEyIi8+PC9zdmc+" alt="Carrinho" style="width:24px;height:24px;vertical-align:middle;filter:invert(1)"> <span id="cartCount" class="cart-count">0</span></a>
-      <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
+      <div class="lang-switcher">
+        <button class="lang-btn" data-lang-btn="pt" onclick="window.i18n && window.i18n.setLang('pt')">PT</button>
+        <button class="lang-btn" data-lang-btn="en" onclick="window.i18n && window.i18n.setLang('en')">EN</button>
+        <button class="lang-btn" data-lang-btn="hi" onclick="window.i18n && window.i18n.setLang('hi')">HI</button>
+      </div>
+      <a id="btnLogin" class="btn btn-outline" href="login.html" data-i18n="nav.login">Login</a>
       <a class="btn" href="https://wa.me/351924911520" target="_blank" rel="noreferrer"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tZXNzYWdlLWNpcmNsZS1tb3JlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLW1vcmUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSIvPjxwYXRoIGQ9Ik04IDEyaC4wMSIvPjxwYXRoIGQ9Ik0xMiAxMmguMDEiLz48cGF0aCBkPSJNMTYgMTJoLjAxIi8+PC9zdmc+" alt="WhatsApp" style="width:24px;height:24px;vertical-align:middle"></a>
     </div>
   </div>
@@ -57,50 +67,47 @@
 <section class="hero">
   <div class="surface"></div>
   <div class="container content">
-    <h1 style="font-size:clamp(2rem,5vw,3.2rem);font-weight:900;margin:0 0 .6rem 0;">Oficina de motos em Odivelas — rápida, justa e transparente.</h1>
-    <p style="max-width:720px;color:#e5e7eb;">Revisões, travões, pneus, kits de transmissão, diagnóstico elétrico e preparação para inspeção. Agende online ou fale por WhatsApp.</p>
+    <h1 style="font-size:clamp(2rem,5vw,3.2rem);font-weight:900;margin:0 0 .6rem 0;" data-i18n="home.heroTitle">Oficina de motos em Odivelas</h1>
+    <p style="max-width:720px;color:#e5e7eb;" data-i18n="home.heroSubtitle">Serviços rápidos, preços justos e técnicos certificados para a sua moto.</p>
     <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem;">
-      <a class="btn" href="marcacao.html" data-requires-login="true">Marcar revisão</a>
-      <a class="btn btn-outline" href="servicos.html">Ver serviços</a>
+      <a class="btn" href="marcacao.html" data-requires-login="true" data-i18n="home.heroCta1">Marcar revisão</a>
+      <a class="btn btn-outline" href="servicos.html" data-i18n="home.heroCta2">Ver serviços</a>
     </div>
   </div>
 </section>
 
 
 
-<section class="section container reveal">
-  <h2>Por que escolher a PITSTOP</h2>
-  <div class="grid grid-3" style="margin-top:1rem;">
-    <div class="card"><strong>Equipa certificada</strong><p class="small">Técnicos experientes e formação contínua.</p></div>
-    <div class="card"><strong>Peças de qualidade</strong><p class="small">OEM e equivalentes homologadas.</p></div>
-    <div class="card"><strong>Transparência</strong><p class="small">Aprovamos qualquer extra consigo antes de executar.</p></div>
+<section class=”section container reveal”>
+  <h2 data-i18n=”home.whyTitle”>Porque escolher a PITSTOP?</h2>
+  <div class=”grid grid-3” style=”margin-top:1rem;”>
+    <div class=”card”><strong data-i18n=”home.why1Title”>Técnicos certificados</strong><p class=”small” data-i18n=”home.why1Text”>Equipa especializada em marcas europeias e asiáticas.</p></div>
+    <div class=”card”><strong data-i18n=”home.why2Title”>Entrega no prazo</strong><p class=”small” data-i18n=”home.why2Text”>Comprometemo-nos com os prazos para que não fique sem moto.</p></div>
+    <div class=”card”><strong data-i18n=”home.why3Title”>Preço transparente</strong><p class=”small” data-i18n=”home.why3Text”>Orçamento antes de qualquer trabalho, sem surpresas na fatura.</p></div>
   </div>
 </section>
-<section class="section container reveal">
-  <h2>Sobre a PITSTOP Fast Service</h2>
-  <div class="grid about-grid" style="margin-top:1rem;">
-    <div>
-      <p>A PITSTOP Fast Service é uma oficina de motos em Odivelas focada em serviço rápido, honesto e sem complicações.</p>
-      <p class="small">Cuidamos da sua moto como se fosse nossa — seja para revisão, travões, pneus ou preparação para inspeção.</p>
-    </div>
-    <div>
-      <img src="img/equipa-pitstop.jpg" alt="Equipa PITSTOP Fast Service" class="about-img">
-    </div>
+<section class=”section container reveal”>
+  <h2 data-i18n=”home.servicesTitle”>Os nossos serviços</h2>
+  <p class=”small” data-i18n=”home.servicesSubtitle”>Da manutenção de rotina às reparações complexas.</p>
+  <div class=”grid grid-3” style=”margin-top:1rem;”>
+    <div class=”card”><strong>Revisão Completa</strong><p class=”small”>Diagnóstico e manutenção de rotina.</p></div>
+    <div class=”card”><strong>Travões e Discos</strong><p class=”small”>Substituição e reparação de sistemas de travagem.</p></div>
+    <div class=”card”><strong>Pneus e Rodas</strong><p class=”small”>Balanceamento e montagem.</p></div>
   </div>
 </section>
 
 
-<section class="section container reveal">
-  <h2>O que dizem os clientes</h2>
-  <div class="grid grid-3" style="margin-top:1rem;">
-    <div class="card testi"><blockquote>“Serviço impecável e rápido.”</blockquote><span class="small">— João M.</span></div>
-    <div class="card testi"><blockquote>“Preço justo e muita transparência.”</blockquote><span class="small">— Carla R.</span></div>
-    <div class="card testi"><blockquote>“Resolveram um problema que outras oficinas não conseguiram.”</blockquote><span class="small">— Miguel A.</span></div>
+<section class=”section container reveal”>
+  <h2 data-i18n=”home.testimonialsTitle”>O que dizem os nossos clientes</h2>
+  <div class=”grid grid-3” style=”margin-top:1rem;”>
+    <div class=”card testi”><blockquote>”Serviço impecável e rápido.”</blockquote><span class=”small”>— João M.</span></div>
+    <div class=”card testi”><blockquote>”Preço justo e muita transparência.”</blockquote><span class=”small”>— Carla R.</span></div>
+    <div class=”card testi”><blockquote>”Resolveram um problema que outras oficinas não conseguiram.”</blockquote><span class=”small”>— Miguel A.</span></div>
   </div>
 </section>
 
-<section class="section container reveal">
-  <h2>Marcas com que trabalhamos</h2>
+<section class=”section container reveal”>
+  <h2 data-i18n=”home.brandsTitle”>Marcas que trabalhamos</h2>
   <div class="grid grid-4" style="margin-top:1rem;">
     <div class="card small">Honda</div>
     <div class="card small">Yamaha</div>
@@ -112,7 +119,7 @@
 
 <section class="section container reveal">
   <h2>Serviços em destaque</h2>
-  <p class="small">Alguns dos serviços mais pedidos na PITSTOP Fast Service.</p>
+  <p class="small">Alguns dos serviços mais pedidos na PITSTOP.</p>
   <div class="grid grid-4" style="margin-top:1rem;">
     <div class="card"><img src="img/post-travoes.png" alt="Travões a falhar? PITSTOP Fast Service" class="gallery-img"></div>
     <div class="card"><img src="img/post-disco.png" alt="Disco gasto? PITSTOP Fast Service" class="gallery-img"></div>
@@ -125,22 +132,23 @@
 
 
 <section class="section container reveal">
-  <h2>Onde estamos</h2>
+  <h2 data-i18n="home.locationTitle">Onde nos encontrar</h2>
   <div class="card">
     <iframe title="Mapa da PITSTOP" src="https://www.openstreetmap.org/export/embed.html?bbox=-9.182467460632326%2C38.789624845359036%2C-9.170494079589846%2C38.79445826803486&amp;layer=mapnikhttps://www.openstreetmap.org/export/embed.html?bbox=-9.181169271469118%2C38.789633207965025%2C-9.169195890426638%2C38.79446663007381&amp;layer=mapnik&amp;marker=38.79204995998701%2C-9.175182580947876" style="width:100%; height:320px; border:0;"></iframe>
-    <p class="small" style="margin-top:.6rem;">Praceta Augusto Castilho 20B, 2675-340 Odivelas · Tel: +351 924 911 520</p>
+    <p class="small" style="margin-top:.6rem;" data-i18n="footer.address">Praceta Augusto Castilho 20B, 2675-340 Odivelas</p>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="container footer-row">
-    <div>© 2025 PITSTOP — Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
-    <div>Seg–Sex 09:00–13:00 / 14:00–18:00 · Sáb 09:00–13:00 · Dom fechado</div>
+    <div data-i18n="footer.copyright">© 2025 PITSTOP</div>
+    <div data-i18n="footer.hours">Seg-Sex 09:00-13:00 / 14:00-18:00 · Sáb 09:00-13:00 · Dom fechado</div>
   </div>
 </footer>
 <a href="https://wa.me/351924911520" class="whatsapp-float" target="_blank" rel="noreferrer" aria-label="WhatsApp PITSTOP"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tZXNzYWdlLWNpcmNsZS1tb3JlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLW1vcmUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSIvPjxwYXRoIGQ9Ik04IDEyaC4wMSIvPjxwYXRoIGQ9Ik0xMiAxMmguMDEiLz48cGF0aCBkPSJNMTYgMTJoLjAxIi8+PC9zdmc+" alt="WhatsApp" style="width:24px;height:24px;vertical-align:middle"></a>
 
+<script src="js/i18n.js"></script>
 <script src="js/cart.js"></script>
 <script src="js/guard.js"></script>
 <script src="js/main.js"></script>
