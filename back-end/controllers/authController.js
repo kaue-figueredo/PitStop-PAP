@@ -188,6 +188,17 @@ async function enviarMensagemPasswordAlterada(utilizador) {
     });
 }
 
+function criarRespostaEmail(resultadoEmail, mensagens = {}) {
+    const emailEnviado = Boolean(resultadoEmail?.enviado);
+    return {
+        emailEnviado,
+        emailErro: emailEnviado ? "" : (resultadoEmail?.motivo || "erro_envio"),
+        msg: emailEnviado
+            ? (mensagens.sucesso || "Email enviado com sucesso.")
+            : (mensagens.falha || "Nao foi possivel enviar o email.")
+    };
+}
+
 module.exports = {
     async register(req, res) {
         try {
@@ -231,10 +242,12 @@ module.exports = {
 
             const linkVerificacao = construirLinkVerificacaoEmail(req, tokenVerificacao);
 
-            // Responder imediatamente — envio de email em background para nao bloquear o utilizador
+            const resultadoEmail = await enviarMensagemVerificacaoEmail(novoUtilizador, linkVerificacao);
             const resposta = {
-                msg: "Conta criada com sucesso. Se o SMTP estiver configurado, receberá um link de verificação por email.",
-                emailEnviado: false,
+                ...criarRespostaEmail(resultadoEmail, {
+                    sucesso: "Conta criada com sucesso. Foi enviado um email de verificacao.",
+                    falha: "Conta criada com sucesso, mas nao foi possivel enviar o email de verificacao."
+                }),
                 emailVerificacaoPendente: true
             };
 
@@ -243,11 +256,6 @@ module.exports = {
             }
 
             res.status(201).json(resposta);
-
-            // Enviar email após responder (nao bloqueia)
-            enviarMensagemVerificacaoEmail(novoUtilizador, linkVerificacao).catch(erroEmailBg => {
-                console.error("[EMAIL] Falha no envio em background (registo):", erroEmailBg?.message || erroEmailBg);
-            });
         } catch (erroRegistoAuth) {
             console.error("Erro no registo:", erroRegistoAuth);
 
@@ -391,21 +399,17 @@ module.exports = {
             const tokenVerificacao = await prepararTokenVerificacao(utilizador);
             const linkVerificacao = construirLinkVerificacaoEmail(req, tokenVerificacao);
 
-            const resposta = {
-                msg: "Novo link de verificacao enviado (se SMTP configurado).",
-                emailEnviado: false
-            };
+            const resultadoEmail = await enviarMensagemVerificacaoEmail(utilizador, linkVerificacao);
+            const resposta = criarRespostaEmail(resultadoEmail, {
+                sucesso: "Novo link de verificacao enviado com sucesso.",
+                falha: "Nao foi possivel enviar um novo email de verificacao."
+            });
 
             if (!AMBIENTE_PRODUCAO) {
                 resposta.linkVerificacaoDev = linkVerificacao;
             }
 
             res.json(resposta);
-
-            // Enviar email em background
-            enviarMensagemVerificacaoEmail(utilizador, linkVerificacao).catch(erroEmailBg => {
-                console.error("[EMAIL] Falha no reenvio de verificacao em background:", erroEmailBg?.message || erroEmailBg);
-            });
         } catch (erroReenviarAuth) {
             console.error("Erro ao reenviar verificacao:", erroReenviarAuth);
             return res.status(500).json({ erro: "Nao foi possivel reenviar a verificacao." });
@@ -446,21 +450,17 @@ module.exports = {
             const tokenReset = await prepararTokenReset(utilizador);
             const linkResetPassword = construirLinkResetPassword(tokenReset);
 
-            const resposta = {
-                msg: "Se o email existir, receberá instrucoes para recuperar a password.",
-                emailEnviado: false
-            };
+            const resultadoEmail = await enviarMensagemResetPassword(utilizador, linkResetPassword);
+            const resposta = criarRespostaEmail(resultadoEmail, {
+                sucesso: "Se o email existir, foi enviado um link para recuperar a password.",
+                falha: "Nao foi possivel enviar o email de recuperacao neste momento."
+            });
 
             if (!AMBIENTE_PRODUCAO) {
                 resposta.linkResetDev = linkResetPassword;
             }
 
             res.json(resposta);
-
-            // Enviar email em background
-            enviarMensagemResetPassword(utilizador, linkResetPassword).catch(erroEmailBg => {
-                console.error("[EMAIL] Falha no envio de reset em background:", erroEmailBg?.message || erroEmailBg);
-            });
         } catch (erroResetPedidoAuth) {
             console.error("Erro ao pedir reset de password:", erroResetPedidoAuth);
             return res.status(500).json({ erro: "Nao foi possivel processar o pedido de reset." });
