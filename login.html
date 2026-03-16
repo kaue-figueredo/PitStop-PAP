@@ -7,10 +7,25 @@
 
   <link rel="stylesheet" href="css/login.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+.lang-switcher{position:relative;display:flex;align-items:center}
+.lang-trigger{display:flex;align-items:center;gap:.4rem;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:.3rem .65rem;background:transparent;color:rgba(255,255,255,.8);font-size:.78rem;font-weight:600;cursor:pointer;letter-spacing:.01em;transition:all .15s;white-space:nowrap;font-family:inherit}
+.lang-trigger:hover{border-color:rgba(255,255,255,.5);color:#fff}
+.lang-trigger.is-open{border-color:#ff4d4d;background:rgba(255,77,77,.12);color:#fff}
+.lang-trigger svg{width:11px;height:11px;flex-shrink:0;transition:transform .2s;opacity:.65}
+.lang-trigger.is-open svg{transform:rotate(180deg);opacity:1}
+.lang-dropdown{position:absolute;top:calc(100% + 7px);right:0;min-width:148px;background:#1c1c1e;border:1px solid rgba(255,255,255,.13);border-radius:11px;padding:.4rem;z-index:9999;display:none;flex-direction:column;gap:.15rem;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.lang-dropdown.is-open{display:flex}
+.lang-option{display:flex;align-items:center;gap:.6rem;width:100%;padding:.45rem .7rem;background:transparent;border:none;border-radius:8px;color:rgba(255,255,255,.72);font-size:.82rem;font-weight:500;cursor:pointer;text-align:left;transition:all .12s;font-family:inherit}
+.lang-option:hover{background:rgba(255,255,255,.09);color:#fff}
+.lang-option.is-active{background:rgba(255,77,77,.18);color:#ff9090;font-weight:700}
+.lang-flag{font-size:.95rem;line-height:1;flex-shrink:0}
+</style>
 </head>
 
 <body>
-  <div class="auth-wrapper">
+  <div style="position:fixed;top:12px;right:16px;z-index:9999"><div class="lang-switcher"><button class="lang-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="lang-current-text">Português</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="lang-dropdown" role="listbox"><button class="lang-option" data-lang="pt" role="option"><span class="lang-flag">🇵🇹</span>Português</button><button class="lang-option" data-lang="en" role="option"><span class="lang-flag">🇬🇧</span>English</button><button class="lang-option" data-lang="hi" role="option"><span class="lang-flag">🇮🇳</span>हिन्दी</button></div></div></div>
+<div class="auth-wrapper">
     <div class="auth-card">
       <!-- LOGO + TEXTO CENTRALIZADOS -->
       <div class="logo">
@@ -19,21 +34,21 @@
       </div>
 
       <h1 class="auth-title" data-i18n="login.title">Bem-vindo de volta</h1>
-      <p class="auth-subtitle" data-i18n="login.subtitle">Inicia sessão para aceder à tua conta.</p>
+      <p class="auth-subtitle" data-i18n="login.subtitle">Entra na sua conta para prosseguir.</p>
 
       <form id="loginForm">
         <div class="form-group">
-          <label for="email" data-i18n="common.emailLabel">Email</label>
-          <input class="input-field" type="email" id="email" name="email" data-i18n-placeholder="login.emailPlaceholder" placeholder="O teu email" required>
+          <label for="email" data-i18n="login.emailLabel">Email</label>
+          <input class="input-field" type="email" id="email" name="email" data-i18n-placeholder="login.emailPlaceholder" placeholder="Digite seu Email" required>
         </div>
 
         <div class="form-group">
-          <label for="password" data-i18n="common.passwordLabel">Password</label>
-          <input class="input-field" type="password" id="password" name="password" data-i18n-placeholder="login.passwordPlaceholder" placeholder="A tua password" required>
+          <label for="password" data-i18n="login.passwordLabel">Palavra-passe</label>
+          <input class="input-field" type="password" id="password" name="password" data-i18n-placeholder="login.passwordPlaceholder" placeholder="Digite sua Senha" required>
         </div>
 
         <div style="text-align:right;margin-bottom:8px;margin-top:-6px">
-          <a href="recuperarPassword.html" style="font-size:13px;color:#ff4d4d;text-decoration:none;" data-i18n="login.forgotPassword">Esqueceste a password?</a>
+          <a href="recuperarPassword.html" style="font-size:13px;color:#ff4d4d;text-decoration:none;" data-i18n="login.forgotPassword">Esqueceu a password?</a>
         </div>
         <button class="btn-primary" type="submit" data-i18n="login.submitBtn">Entrar</button>
 
@@ -41,14 +56,14 @@
       </form>
 
       <div class="bottom-text">
-        <span data-i18n="login.noAccount">Não tens conta?</span>
+        <span data-i18n="login.noAccount">Ainda não tens conta?</span>
         <a href="criarConta.html" data-i18n="login.createAccount">Criar conta</a>
       </div>
     </div>
   </div>
 
-  <script src="js/i18n.js"></script>
   <script src="js/login.js"></script>
 
+<script src="js/i18n.js"></script>
 </body>
 </html>

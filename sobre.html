@@ -12,6 +12,20 @@
 
   <link rel="stylesheet" href="css/main.css"/>
   <link rel="stylesheet" href="css/sobre.css"/>
+<style>
+.lang-switcher{position:relative;display:flex;align-items:center}
+.lang-trigger{display:flex;align-items:center;gap:.4rem;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:.3rem .65rem;background:transparent;color:rgba(255,255,255,.8);font-size:.78rem;font-weight:600;cursor:pointer;letter-spacing:.01em;transition:all .15s;white-space:nowrap;font-family:inherit}
+.lang-trigger:hover{border-color:rgba(255,255,255,.5);color:#fff}
+.lang-trigger.is-open{border-color:#ff4d4d;background:rgba(255,77,77,.12);color:#fff}
+.lang-trigger svg{width:11px;height:11px;flex-shrink:0;transition:transform .2s;opacity:.65}
+.lang-trigger.is-open svg{transform:rotate(180deg);opacity:1}
+.lang-dropdown{position:absolute;top:calc(100% + 7px);right:0;min-width:148px;background:#1c1c1e;border:1px solid rgba(255,255,255,.13);border-radius:11px;padding:.4rem;z-index:9999;display:none;flex-direction:column;gap:.15rem;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.lang-dropdown.is-open{display:flex}
+.lang-option{display:flex;align-items:center;gap:.6rem;width:100%;padding:.45rem .7rem;background:transparent;border:none;border-radius:8px;color:rgba(255,255,255,.72);font-size:.82rem;font-weight:500;cursor:pointer;text-align:left;transition:all .12s;font-family:inherit}
+.lang-option:hover{background:rgba(255,255,255,.09);color:#fff}
+.lang-option.is-active{background:rgba(255,77,77,.18);color:#ff9090;font-weight:700}
+.lang-flag{font-size:.95rem;line-height:1;flex-shrink:0}
+</style>
 </head>
 <body>
 
@@ -22,34 +36,23 @@
         <img src="img/logo-pitstop-wide.png" alt="PITSTOP Fast Service">
       </div>
       <div>
-        <div class="brand-sub" data-i18n="brand.sub">Oficina de Motos • Odivelas</div>
+        <div class="brand-sub" data-i18n="brand.sub">Oficina de Motos - Odivelas</div>
       </div>
     </div>
-    <button class="nav-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainNav">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-    <nav class="main-nav" id="mainNav">
+
+    <nav>
       <a href="index.html" data-i18n="nav.home">Início</a>
       <a href="servicos.html" data-i18n="nav.services">Serviços</a>
-      <a href="produtos.html" data-i18n="nav.parts">Peças</a>
+      <a href="produtos.html" data-i18n="nav.products">Peças</a>
       <a href="sobre.html" class="active" data-i18n="nav.about">Sobre</a>
       <a href="contactos.html" data-i18n="nav.contact">Contactos</a>
       <a href="marcacao.html" data-i18n="nav.booking">Marcação</a>
     </nav>
+    <div class="lang-switcher"><button class="lang-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="lang-current-text">Português</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="lang-dropdown" role="listbox"><button class="lang-option" data-lang="pt" role="option"><span class="lang-flag">🇵🇹</span>Português</button><button class="lang-option" data-lang="en" role="option"><span class="lang-flag">🇬🇧</span>English</button><button class="lang-option" data-lang="hi" role="option"><span class="lang-flag">🇮🇳</span>हिन्दी</button></div></div>
 
     <div class="actions sobre-actions-header">
       <a id="btnCart" class="btn btn-ghost" href="carrinho.html"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXNob3BwaW5nLWNhcnQtaWNvbiBsdWNpZGUtc2hvcHBpbmctY2FydCI+PGNpcmNsZSBjeD0iOCIgY3k9IjIxIiByPSIxIi8+PGNpcmNsZSBjeD0iMTkiIGN5PSIyMSIgcj0iMSIvPjxwYXRoIGQ9Ik0yLjA1IDIuMDVoMmwyLjY2IDEyLjQyYTIgMiAwIDAgMCAyIDEuNThoOS43OGEyIDIgMCAwIDAgMS45NS0xLjU3bDEuNjUtNy40M0g1LjEyIi8+PC9zdmc+" alt="Carrinho" style="width:24px;height:24px;vertical-align:middle;filter:invert(1)"> <span id="cartCount" class="cart-count">0</span></a>
-      <div class="lang-switcher">
-        <button class="lang-btn" data-lang-btn="pt" onclick="window.i18n && window.i18n.setLang('pt')">PT</button>
-        <button class="lang-btn" data-lang-btn="en" onclick="window.i18n && window.i18n.setLang('en')">EN</button>
-        <button class="lang-btn" data-lang-btn="hi" onclick="window.i18n && window.i18n.setLang('hi')">HI</button>
-      </div>
       <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
-      <button class="lang-toggle" type="button" data-lang-toggle data-i18n-aria-label="common.change_language" data-i18n-title="common.change_language">
-        <span class="lang-label">PT</span>
-      </button>
       <a class="btn" href="https://wa.me/351924911520" target="_blank" rel="noreferrer"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tZXNzYWdlLWNpcmNsZS1tb3JlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLW1vcmUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSIvPjxwYXRoIGQ9Ik04IDEyaC4wMSIvPjxwYXRoIGQ9Ik0xMiAxMmguMDEiLz48cGF0aCBkPSJNMTYgMTJoLjAxIi8+PC9zdmc+" alt="WhatsApp" style="width:24px;height:24px;vertical-align:middle"></a>
     </div>
   </div>
@@ -72,38 +75,36 @@
   <section class="sobre-hero section">
     <div class="container sobre-hero-grid">
       <div class="reveal">
-        <p class="sobre-kicker" data-i18n="about.kicker">Oficina especializada em motos</p>
-        <h1 data-i18n="about.hero_title">A tua moto entra para manutenção e sai pronta para andar com segurança.</h1>
+        <p class="sobre-kicker" data-i18n="about.subtitle">Oficina especializada em motos</p>
+        <h1 data-i18n="about.title">A tua moto entra para manutenção e sai pronta para andar com segurança.</h1>
         <p class="sobre-intro">
-          <span data-i18n="about.hero_intro_1">Na PITSTOP Fast Service trabalhamos com diagnóstico técnico, orçamento transparente e comunicação direta.</span>
-          <span data-i18n="about.hero_intro_2">Cada serviço é pensado para reduzir paragens e manter o teu desempenho na estrada.</span>
-        </p>
+</p>
         <div class="sobre-hero-actions">
-          <a class="btn" href="marcacao.html" data-i18n="about.hero_cta_primary">Marcar revisão</a>
-          <a class="btn btn-outline" href="contactos.html" data-i18n="about.hero_cta_secondary">Falar com a oficina</a>
+          <a class="btn" href="marcacao.html" data-i18n="home.heroBtn">Marcar revisão</a>
+          <a class="btn btn-outline" href="contactos.html" data-i18n="nav.contact">Falar com a oficina</a>
         </div>
         <ul class="sobre-checklist">
-          <li data-i18n="about.hero_check_1">Diagnóstico claro antes da intervenção.</li>
-          <li data-i18n="about.hero_check_2">Peças e consumíveis de qualidade controlada.</li>
-          <li data-i18n="about.hero_check_3">Entrega com explicação técnica simples.</li>
+          <li data-i18n="about.checklist1">Diagnóstico claro antes da intervenção.</li>
+          <li data-i18n="about.checklist2">Peças e consumíveis de qualidade controlada.</li>
+          <li data-i18n="about.checklist3">Entrega com explicação técnica simples.</li>
         </ul>
       </div>
 
       <aside class="sobre-highlight reveal">
-        <h2 data-i18n="about.stats_title">Indicadores da oficina</h2>
-        <p data-i18n="about.stats_subtitle">Compromisso diário com qualidade, rapidez e acompanhamento.</p>
+        <h2 data-i18n="about.missionTitle">Indicadores da oficina</h2>
+        <p data-i18n="about.statsSubtitle">Compromisso diário com qualidade, rapidez e acompanhamento.</p>
         <div class="sobre-stats-grid">
           <article>
             <strong><span data-counter="1200">1200</span>+</strong>
-            <p data-i18n="about.stats_item_1">Motos atendidas por ano</p>
+            <p data-i18n="about.stat1">Motos atendidas por ano</p>
           </article>
           <article>
             <strong><span data-counter="10">10</span>+</strong>
-            <p data-i18n="about.stats_item_2">Anos de experiência acumulada</p>
+            <p data-i18n="about.stat2">Anos de experiência acumulada</p>
           </article>
           <article>
             <strong><span data-counter="98">98</span>%</strong>
-            <p data-i18n="about.stats_item_3">Clientes que recomendam a oficina</p>
+            <p data-i18n="about.stat3">Clientes que recomendam a oficina</p>
           </article>
         </div>
       </aside>
@@ -112,29 +113,29 @@
 
   <section class="section container reveal">
     <div class="sobre-section-head">
-      <h2 data-i18n="about.process_title">Como trabalhamos</h2>
-      <p data-i18n="about.process_subtitle">Um processo simples para evitar dúvidas e garantir previsibilidade.</p>
+      <h2 data-i18n="about.processTitle">Como trabalhamos</h2>
+      <p data-i18n="about.processSubtitle">Um processo simples para evitar dúvidas e garantir previsibilidade.</p>
     </div>
     <div class="sobre-processo-grid">
       <article class="card">
         <span class="sobre-step">01</span>
-        <h3 data-i18n="about.step1_title">Receção e validação</h3>
-        <p data-i18n="about.step1_text">Registamos sintomas, histórico e objetivo da intervenção.</p>
+        <h3 data-i18n="about.step1Title">Receção e validação</h3>
+        <p data-i18n="about.step1Desc">Registamos sintomas, histórico e objetivo da intervenção.</p>
       </article>
       <article class="card">
         <span class="sobre-step">02</span>
-        <h3 data-i18n="about.step2_title">Diagnóstico técnico</h3>
-        <p data-i18n="about.step2_text">Confirmamos causa raiz e validamos prioridades de segurança.</p>
+        <h3 data-i18n="about.step2Title">Diagnóstico técnico</h3>
+        <p data-i18n="about.step2Desc">Confirmamos causa raiz e validamos prioridades de segurança.</p>
       </article>
       <article class="card">
         <span class="sobre-step">03</span>
-        <h3 data-i18n="about.step3_title">Execução do serviço</h3>
-        <p data-i18n="about.step3_text">Aplicamos o plano aprovado com controlo de qualidade.</p>
+        <h3 data-i18n="about.step3Title">Execução do serviço</h3>
+        <p data-i18n="about.step3Desc">Aplicamos o plano aprovado com controlo de qualidade.</p>
       </article>
       <article class="card">
         <span class="sobre-step">04</span>
-        <h3 data-i18n="about.step4_title">Entrega assistida</h3>
-        <p data-i18n="about.step4_text">Explicamos o que foi feito e os próximos cuidados recomendados.</p>
+        <h3 data-i18n="about.step4Title">Entrega assistida</h3>
+        <p data-i18n="about.step4Desc">Explicamos o que foi feito e os próximos cuidados recomendados.</p>
       </article>
     </div>
   </section>
@@ -142,23 +143,20 @@
   <section class="section container reveal">
     <div class="grid about-grid">
       <div>
-        <h2 data-i18n="about.team_title">Quem está por trás da PITSTOP</h2>
-        <p>
-          <span data-i18n="about.team_text_1">Somos uma equipa técnica focada em manutenção, revisões, travagem e preparação geral de motos.</span>
-          <span data-i18n="about.team_text_2">Falas diretamente com quem executa o trabalho e recebes informação objetiva sobre custo, prazo e prioridade.</span>
-        </p>
+        <h2 data-i18n="about.teamTitle">Quem está por trás da PITSTOP</h2>
+        <p data-i18n="about.teamIntro">Somos uma equipa técnica focada em manutenção, revisões, travagem e preparação geral de motos. Falas diretamente com quem executa o trabalho e recebes informação objetiva sobre custo, prazo e prioridade.</p>
         <div class="sobre-value-list">
           <article>
-            <h3 data-i18n="about.value1_title">Transparência</h3>
-            <p data-i18n="about.value1_text">Sem surpresa no orçamento e sem serviços ocultos.</p>
+            <h3 data-i18n="about.value1Title">Transparência</h3>
+            <p data-i18n="about.value1Desc">Sem surpresa no orçamento e sem serviços ocultos.</p>
           </article>
           <article>
-            <h3 data-i18n="about.value2_title">Rigor técnico</h3>
-            <p data-i18n="about.value2_text">Decisões baseadas em diagnóstico real, não em tentativa e erro.</p>
+            <h3 data-i18n="about.value2Title">Rigor técnico</h3>
+            <p data-i18n="about.value2Desc">Decisões baseadas em diagnóstico real, não em tentativa e erro.</p>
           </article>
           <article>
-            <h3 data-i18n="about.value3_title">Acompanhamento</h3>
-            <p data-i18n="about.value3_text">Explicamos manutenção futura para aumentar vida útil da moto.</p>
+            <h3 data-i18n="about.value3Title">Acompanhamento</h3>
+            <p data-i18n="about.value3Desc">Explicamos manutenção futura para aumentar vida útil da moto.</p>
           </article>
         </div>
       </div>
@@ -171,12 +169,12 @@
   <section class="section container reveal">
     <div class="sobre-cta card">
       <div>
-        <h2 data-i18n="about.cta_title">Queres planear a próxima revisão?</h2>
-        <p data-i18n="about.cta_text">Envia mensagem no WhatsApp ou agenda online em menos de 2 minutos.</p>
+        <h2 data-i18n="about.ctaTitle">Queres planear a próxima revisão?</h2>
+        <p data-i18n="about.ctaSubtitle">Envia mensagem no WhatsApp ou agenda online em menos de 2 minutos.</p>
       </div>
       <div class="sobre-cta-actions">
-        <a class="btn" href="marcacao.html" data-i18n="about.cta_primary">Marcar agora</a>
-        <a class="btn btn-ghost" href="https://wa.me/351924911520" target="_blank" rel="noreferrer" data-i18n="about.cta_secondary">WhatsApp direto</a>
+        <a class="btn" href="marcacao.html" data-i18n="home.ctaBtn">Marcar agora</a>
+        <a class="btn btn-ghost" href="https://wa.me/351924911520" target="_blank" rel="noreferrer" data-i18n="about.whatsappDirect">WhatsApp direto</a>
       </div>
     </div>
   </section>
@@ -184,8 +182,8 @@
 
 <footer>
   <div class="container footer-row">
-    <div data-i18n="footer.address_alt_2026">(c) 2026 PITSTOP - Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
-    <div data-i18n="footer.hours_alt">Seg-Sex 09:00-13:00 / 14:00-18:00 - Sáb 09:00-13:00 - Dom fechado</div>
+    <div>(c) 2026 PITSTOP - Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
+    <div>Seg-Sex 09:00-13:00 / 14:00-18:00 - Sáb 09:00-13:00 - Dom fechado</div>
   </div>
 </footer>
 
@@ -193,9 +191,9 @@
 
 <script src="js/cart.js"></script>
 <script src="js/guard.js"></script>
-<script src="js/i18n.js"></script>
 <script src="js/main.js"></script>
 <script src="js/sobre.js"></script>
 
+<script src="js/i18n.js"></script>
 </body>
 </html>
