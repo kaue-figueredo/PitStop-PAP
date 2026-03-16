@@ -1,35 +1,52 @@
 // Carrega produtos da API com filtro por categoria.
 function obterUrlApiBase() {
     const h = window.location.hostname;
-    return (h === 'localhost' || h === '127.0.0.1') ? 'http://localhost:3000' : 'https://pitstop-pap.onrender.com';
+    return (h === "localhost" || h === "127.0.0.1") ? "http://localhost:3000" : "https://pitstop-pap.onrender.com";
 }
 
-let categoriaAtiva = '';
+let categoriaAtiva = "";
 let todosOsProdutos = [];
 
+function tProdutos(chave, fallback) {
+    try {
+        if (window.i18n && typeof window.i18n.t === "function") {
+            const traduzido = window.i18n.t(chave);
+            if (traduzido && traduzido !== chave) return traduzido;
+        }
+    } catch {}
+
+    return fallback;
+}
+
 function renderizarProdutos(lista) {
-    const container = document.getElementById('produtosLista');
+    const container = document.getElementById("produtosLista");
     if (!container) return;
 
-    container.innerHTML = '';
+    container.innerHTML = "";
 
     if (!lista.length) {
-        container.innerHTML = '<p style="color:#aaa;grid-column:1/-1;text-align:center;padding:2rem;">Nenhum produto encontrado.</p>';
+        container.innerHTML = `<p style="color:#aaa;grid-column:1/-1;text-align:center;padding:2rem;">${tProdutos("products.noResults", "Nenhum produto encontrado")}</p>`;
         return;
     }
 
     lista.forEach(p => {
         const semStock = !p.emStock;
-        const badgeDestaque = p.destaque ? '<span class="produto-badge destaque">Destaque</span>' : '';
-        const badgeStock = semStock ? '<span class="produto-badge sem-stock">Fora de stock</span>' : '';
-        const compatHtml = p.compatibilidade ? `<p class="produto-compat small">${p.compatibilidade}</p>` : '';
-        const refHtml = p.referencia ? `<p class="small" style="color:#666;">Ref: ${p.referencia}</p>` : '';
+        const badgeDestaque = p.destaque
+            ? `<span class="produto-badge destaque">${tProdutos("products.featured", "Destaque")}</span>`
+            : "";
+        const badgeStock = semStock
+            ? `<span class="produto-badge sem-stock">${tProdutos("products.outOfStock", "Esgotado")}</span>`
+            : "";
+        const compatHtml = p.compatibilidade ? `<p class="produto-compat small">${p.compatibilidade}</p>` : "";
+        const refHtml = p.referencia
+            ? `<p class="small" style="color:#666;">${tProdutos("products.refLabel", "Ref:")} ${p.referencia}</p>`
+            : "";
         const btnHtml = semStock
-            ? '<button class="btn btn-outline" disabled style="opacity:.5;cursor:not-allowed">Fora de stock</button>'
-            : `<button class="btn icon-btn" onclick="requireLoginAnd(addToCart,'carrinho.html')({slug:'${p._id}',title:'${p.nome.replace(/'/g,"\\'")}',price:${p.preco},qty:1})">Adicionar ao carrinho</button>`;
+            ? `<button class="btn btn-outline" disabled style="opacity:.5;cursor:not-allowed">${tProdutos("products.outOfStock", "Esgotado")}</button>`
+            : `<button class="btn icon-btn" onclick="requireLoginAnd(addToCart,'carrinho.html')({slug:'${p._id}',title:'${p.nome.replace(/'/g, "\\'")}',price:${p.preco},qty:1})">${tProdutos("products.addToCart", "Adicionar ao Carrinho")}</button>`;
 
         container.innerHTML += `
-            <div class="card produto-card${semStock ? ' sem-stock-card' : ''}">
+            <div class="card produto-card${semStock ? " sem-stock-card" : ""}">
                 ${p.imagem ? `
                 <div class="produto-img-wrap">
                   <img src="${p.imagem}" alt="" class="produto-img-bg" aria-hidden="true">
@@ -42,7 +59,7 @@ function renderizarProdutos(lista) {
                 </div>`}
                 <h3>${p.nome}</h3>
                 ${compatHtml}
-                ${p.descricao ? `<p class="small">${p.descricao}</p>` : ''}
+                ${p.descricao ? `<p class="small">${p.descricao}</p>` : ""}
                 ${refHtml}
                 <p class="produto-preco"><strong>€${Number(p.preco).toFixed(2)}</strong></p>
                 ${btnHtml}
@@ -51,16 +68,16 @@ function renderizarProdutos(lista) {
 }
 
 function filtrarEMostrar() {
-    const texto = (document.getElementById('produtosSearch')?.value || '').toLowerCase().trim();
+    const texto = (document.getElementById("produtosSearch")?.value || "").toLowerCase().trim();
     const cat = categoriaAtiva;
 
     const filtrados = todosOsProdutos.filter(p => {
         const catOk = !cat || p.categoria === cat;
         const textoOk = !texto ||
-            (p.nome || '').toLowerCase().includes(texto) ||
-            (p.compatibilidade || '').toLowerCase().includes(texto) ||
-            (p.descricao || '').toLowerCase().includes(texto) ||
-            (p.referencia || '').toLowerCase().includes(texto);
+            (p.nome || "").toLowerCase().includes(texto) ||
+            (p.compatibilidade || "").toLowerCase().includes(texto) ||
+            (p.descricao || "").toLowerCase().includes(texto) ||
+            (p.referencia || "").toLowerCase().includes(texto);
         return catOk && textoOk;
     });
 
@@ -68,44 +85,45 @@ function filtrarEMostrar() {
 }
 
 async function carregarProdutos() {
-    const container = document.getElementById('produtosLista');
+    const container = document.getElementById("produtosLista");
     if (!container) return;
 
-    container.innerHTML = '<p style="color:#aaa;grid-column:1/-1;text-align:center;padding:2rem;">A carregar produtos...</p>';
+    container.innerHTML = `<p style="color:#aaa;grid-column:1/-1;text-align:center;padding:2rem;">${tProdutos("products.loading", "A carregar produtos...")}</p>`;
 
     try {
         const resp = await fetch(`${obterUrlApiBase()}/api/produtos`);
-        if (!resp.ok) throw new Error('Erro HTTP ' + resp.status);
+        if (!resp.ok) throw new Error("Erro HTTP " + resp.status);
         const produtos = await resp.json();
         todosOsProdutos = produtos;
 
         filtrarEMostrar();
     } catch (err) {
-        console.error('Erro ao carregar produtos:', err);
-        container.innerHTML = '<p style="color:#ff4d4d;grid-column:1/-1;text-align:center;padding:2rem;">Erro ao carregar produtos. Tenta recarregar a página.</p>';
+        console.error("Erro ao carregar produtos:", err);
+        container.innerHTML = `<p style="color:#ff4d4d;grid-column:1/-1;text-align:center;padding:2rem;">${tProdutos("products.loadError", "Erro ao carregar produtos. Tenta recarregar a pagina.")}</p>`;
     }
 }
 
-// Eventos
-document.addEventListener('DOMContentLoaded', () => {
-    // Filtros de categoria
-    const filtros = document.getElementById('produtosFiltros');
+document.addEventListener("DOMContentLoaded", () => {
+    const filtros = document.getElementById("produtosFiltros");
     if (filtros) {
-        filtros.addEventListener('click', e => {
-            const btn = e.target.closest('.filtro-btn');
+        filtros.addEventListener("click", e => {
+            const btn = e.target.closest(".filtro-btn");
             if (!btn) return;
-            filtros.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+            filtros.querySelectorAll(".filtro-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
             categoriaAtiva = btn.dataset.cat;
             filtrarEMostrar();
         });
     }
 
-    // Barra de pesquisa (filtra em tempo real)
-    const search = document.getElementById('produtosSearch');
+    const search = document.getElementById("produtosSearch");
     if (search) {
-        search.addEventListener('input', filtrarEMostrar);
+        search.addEventListener("input", filtrarEMostrar);
     }
 
     carregarProdutos();
+});
+
+document.addEventListener("langchange", () => {
+    filtrarEMostrar();
 });

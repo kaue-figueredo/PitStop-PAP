@@ -49,7 +49,7 @@
     <div class="lang-switcher"><button class="lang-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="lang-current-text">Português</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="lang-dropdown" role="listbox"><button class="lang-option" data-lang="pt" role="option"><span class="lang-flag">🇵🇹</span>Português</button><button class="lang-option" data-lang="en" role="option"><span class="lang-flag">🇬🇧</span>English</button><button class="lang-option" data-lang="hi" role="option"><span class="lang-flag">🇮🇳</span>हिन्दी</button></div></div>
     <div class="actions" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
       <a id="btnCart" class="btn btn-ghost" href="carrinho.html"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXNob3BwaW5nLWNhcnQtaWNvbiBsdWNpZGUtc2hvcHBpbmctY2FydCI+PGNpcmNsZSBjeD0iOCIgY3k9IjIxIiByPSIxIi8+PGNpcmNsZSBjeD0iMTkiIGN5PSIyMSIgcj0iMSIvPjxwYXRoIGQ9Ik0yLjA1IDIuMDVoMmwyLjY2IDEyLjQyYTIgMiAwIDAgMCAyIDEuNThoOS43OGEyIDIgMCAwIDAgMS45NS0xLjU3bDEuNjUtNy40M0g1LjEyIi8+PC9zdmc+" alt="Carrinho" style="width:24px;height:24px;vertical-align:middle;filter:invert(1)"> <span id="cartCount" class="cart-count">0</span></a>
-      <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
+      <a id="btnLogin" class="btn btn-outline" href="login.html" data-i18n="nav.login">Login</a>
       <a class="btn" href="https://wa.me/351924911520" target="_blank" rel="noreferrer"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tZXNzYWdlLWNpcmNsZS1tb3JlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLW1vcmUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSIvPjxwYXRoIGQ9Ik04IDEyaC4wMSIvPjxwYXRoIGQ9Ik0xMiAxMmguMDEiLz48cGF0aCBkPSJNMTYgMTJoLjAxIi8+PC9zdmc+" alt="WhatsApp" style="width:24px;height:24px;vertical-align:middle"></a>
     </div>
   </div>
@@ -80,12 +80,12 @@
   <!-- Filtros por categoria -->
   <div class="produtos-filtros" id="produtosFiltros">
     <button class="filtro-btn active" data-cat="" data-i18n="products.filterAll">Todos</button>
-    <button class="filtro-btn" data-cat="Travões">Travões</button>
-    <button class="filtro-btn" data-cat="Motor">Motor</button>
-    <button class="filtro-btn" data-cat="Suspensão">Suspensão</button>
-    <button class="filtro-btn" data-cat="Elétrica">Elétrica</button>
-    <button class="filtro-btn" data-cat="Carroçaria">Carroçaria</button>
-    <button class="filtro-btn" data-cat="Outros">Outros</button>
+    <button class="filtro-btn" data-cat="Travões" data-i18n="products.catBrakes">Travões</button>
+    <button class="filtro-btn" data-cat="Motor" data-i18n="products.catEngine">Motor</button>
+    <button class="filtro-btn" data-cat="Suspensão" data-i18n="products.catSuspension">Suspensão</button>
+    <button class="filtro-btn" data-cat="Elétrica" data-i18n="products.catElectrical">Elétrica</button>
+    <button class="filtro-btn" data-cat="Carroçaria" data-i18n="products.catBodywork">Carroçaria</button>
+    <button class="filtro-btn" data-cat="Outros" data-i18n="products.catOther">Outros</button>
   </div>
 
   <!-- Grid de produtos -->
@@ -95,8 +95,8 @@
 
 <footer>
   <div class="container footer-row">
-    <div>© 2025 PITSTOP — Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
-    <div>Seg–Sex 09:00–13:00 / 14:00–18:00 · Sáb 09:00–13:00 · Dom fechado</div>
+    <div data-i18n="footer.copy">© 2025 PITSTOP — Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
+    <div data-i18n="footer.hours">Seg–Sex 09:00–13:00 / 14:00–18:00 · Sáb 09:00–13:00 · Dom fechado</div>
   </div>
 </footer>
 <a href="https://wa.me/351924911520" class="whatsapp-float" target="_blank" rel="noreferrer" aria-label="WhatsApp PITSTOP"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tZXNzYWdlLWNpcmNsZS1tb3JlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLW1vcmUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSIvPjxwYXRoIGQ9Ik04IDEyaC4wMSIvPjxwYXRoIGQ9Ik0xMiAxMmguMDEiLz48cGF0aCBkPSJNMTYgMTJoLjAxIi8+PC9zdmc+" alt="WhatsApp" style="width:24px;height:24px;vertical-align:middle"></a>

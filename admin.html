@@ -47,7 +47,7 @@
     <nav>
       <a href="index.html" data-i18n="nav.home">Início</a>
       <a href="produtos.html" data-i18n="nav.products">Peças</a>
-      <a href="marcacao.html" data-i18n="nav.booking">Marcações</a>
+      <a href="marcacao.html" data-i18n="nav.bookings">Marcações</a>
       <a href="servicos.html" data-i18n="nav.services">Serviços</a>
       <a href="conta.html" data-i18n="nav.account">Conta</a>
       <a href="admin.html" class="active">Admin</a>
@@ -56,7 +56,7 @@
 
     <div class="actions admin-actions-header">
       <a id="btnCart" class="btn btn-ghost" href="carrinho.html"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXNob3BwaW5nLWNhcnQtaWNvbiBsdWNpZGUtc2hvcHBpbmctY2FydCI+PGNpcmNsZSBjeD0iOCIgY3k9IjIxIiByPSIxIi8+PGNpcmNsZSBjeD0iMTkiIGN5PSIyMSIgcj0iMSIvPjxwYXRoIGQ9Ik0yLjA1IDIuMDVoMmwyLjY2IDEyLjQyYTIgMiAwIDAgMCAyIDEuNThoOS43OGEyIDIgMCAwIDAgMS45NS0xLjU3bDEuNjUtNy40M0g1LjEyIi8+PC9zdmc+" alt="Carrinho" style="width:24px;height:24px;vertical-align:middle;filter:invert(1)"> <span id="cartCount" class="cart-count">0</span></a>
-      <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
+      <a id="btnLogin" class="btn btn-outline" href="login.html" data-i18n="nav.login">Login</a>
       <button id="btnAdminLogout" type="button" class="btn btn-ghost" data-i18n="admin.endSession">Terminar sessão</button>
     </div>
   </div>
@@ -98,26 +98,26 @@
 
   <!-- Navegacao por tabs -->
   <nav class="admin-tabs-nav" role="tablist" aria-label="Secções do painel">
-    <button class="admin-tab-btn is-active" data-tab="dashboard" role="tab" aria-selected="true" aria-controls="tab-dashboard" data-i18n="admin.dashboard">
+    <button class="admin-tab-btn is-active" data-tab="dashboard" role="tab" aria-selected="true" aria-controls="tab-dashboard">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-      Dashboard
+      <span data-i18n="admin.dashboard">Dashboard</span>
     </button>
-    <button class="admin-tab-btn" data-tab="produtos" role="tab" aria-selected="false" aria-controls="tab-produtos" data-i18n="admin.products">
+    <button class="admin-tab-btn" data-tab="produtos" role="tab" aria-selected="false" aria-controls="tab-produtos">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-      Produtos
+      <span data-i18n="admin.products">Produtos</span>
     </button>
-    <button class="admin-tab-btn" data-tab="servicos" role="tab" aria-selected="false" aria-controls="tab-servicos" data-i18n="admin.services">
+    <button class="admin-tab-btn" data-tab="servicos" role="tab" aria-selected="false" aria-controls="tab-servicos">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-      Serviços
+      <span data-i18n="admin.services">Serviços</span>
     </button>
-    <button class="admin-tab-btn" data-tab="marcacoes" role="tab" aria-selected="false" aria-controls="tab-marcacoes" data-i18n="admin.bookings">
+    <button class="admin-tab-btn" data-tab="marcacoes" role="tab" aria-selected="false" aria-controls="tab-marcacoes">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      Marcações
+      <span data-i18n="admin.bookings">Marcações</span>
       <span id="tabBadgeMarcacoes" class="admin-tab-badge" style="display:none">0</span>
     </button>
-    <button class="admin-tab-btn" data-tab="pedidos" role="tab" aria-selected="false" aria-controls="tab-pedidos" data-i18n="admin.orders">
+    <button class="admin-tab-btn" data-tab="pedidos" role="tab" aria-selected="false" aria-controls="tab-pedidos">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-      Pedidos
+      <span data-i18n="admin.orders">Pedidos</span>
       <span id="tabBadgePedidos" class="admin-tab-badge" style="display:none">0</span>
     </button>
   </nav>
@@ -424,8 +424,8 @@
 
 <footer>
   <div class="container footer-row">
-    <div>(c) 2025 PITSTOP - Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
-    <div>Seg-Sex 09:00-13:00 / 14:00-18:00 - Sáb 09:00-13:00 - Dom fechado</div>
+    <div data-i18n="footer.copyAlt">(c) 2025 PITSTOP - Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
+    <div data-i18n="footer.hoursAlt">Seg-Sex 09:00-13:00 / 14:00-18:00 - Sáb 09:00-13:00 - Dom fechado</div>
   </div>
 </footer>
 

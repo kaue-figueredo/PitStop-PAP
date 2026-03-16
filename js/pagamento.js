@@ -114,6 +114,31 @@ function normalizarNumeros(textoOriginal) {
   return normalizarTexto(textoOriginal).replace(/\D/g, "");
 }
 
+function obterIdiomaAtual() {
+  if (window.i18n && typeof window.i18n.getLang === "function") {
+    return window.i18n.getLang();
+  }
+
+  return document.documentElement.lang || "pt";
+}
+
+function tPagamento(chave, fallback, params) {
+  try {
+    if (window.i18n && typeof window.i18n.t === "function") {
+      const traduzido = window.i18n.t(chave, params);
+      if (traduzido && traduzido !== chave) return traduzido;
+    }
+  } catch {}
+
+  return fallback;
+}
+
+function definirTextoTraduzido(elemento, chave, fallback) {
+  if (!elemento) return;
+  elemento.setAttribute("data-i18n", chave);
+  elemento.textContent = tPagamento(chave, fallback);
+}
+
 function formatarMoeda(valor) {
   return `EUR ${Number(valor || 0).toFixed(2)}`;
 }
@@ -124,7 +149,10 @@ function formatarDataVisual(dataTexto) {
   const dataConvertida = new Date(`${dataTexto}T00:00:00`);
   if (Number.isNaN(dataConvertida.getTime())) return dataTexto;
 
-  return dataConvertida.toLocaleDateString("pt-PT", {
+  const idiomaAtual = obterIdiomaAtual();
+  const locale = idiomaAtual === "hi" ? "hi-IN" : idiomaAtual === "en" ? "en-GB" : "pt-PT";
+
+  return dataConvertida.toLocaleDateString(locale, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric"
@@ -158,15 +186,38 @@ function calcularTotalCarrinho(listaItensCarrinho) {
   );
 }
 
-function definirMensagem(tipoMensagem, textoMensagem) {
+function definirMensagem(tipoMensagem, textoMensagem, chaveTraducao = "", fallbackTraducao = "") {
   if (!elementosPagamento.mensagem) return;
 
   elementosPagamento.mensagem.classList.remove("is-error", "is-success");
   elementosPagamento.mensagem.textContent = textoMensagem || "";
+  elementosPagamento.mensagem.dataset.i18nKey = chaveTraducao;
+  elementosPagamento.mensagem.dataset.i18nFallback = fallbackTraducao;
 
   if (!textoMensagem) return;
   if (tipoMensagem === "erro") elementosPagamento.mensagem.classList.add("is-error");
   if (tipoMensagem === "sucesso") elementosPagamento.mensagem.classList.add("is-success");
+}
+
+function definirMensagemTraduzida(tipoMensagem, chaveTraducao, fallbackTraducao) {
+  definirMensagem(
+    tipoMensagem,
+    tPagamento(chaveTraducao, fallbackTraducao),
+    chaveTraducao,
+    fallbackTraducao
+  );
+}
+
+function atualizarMensagemTraduzidaAtual() {
+  if (!elementosPagamento.mensagem) return;
+
+  const chaveTraducao = elementosPagamento.mensagem.dataset.i18nKey;
+  if (!chaveTraducao || !elementosPagamento.mensagem.textContent) return;
+
+  elementosPagamento.mensagem.textContent = tPagamento(
+    chaveTraducao,
+    elementosPagamento.mensagem.dataset.i18nFallback || elementosPagamento.mensagem.textContent
+  );
 }
 
 function limparMensagem() {
@@ -201,50 +252,40 @@ function mostrarCamposEndereco(ativo) {
 
 function configurarPaginaPorFluxo() {
   if (tipoFluxoAtual === TIPOS_FLUXO.MARCACAO) {
-    if (elementosPagamento.titulo) {
-      elementosPagamento.titulo.textContent = "Pagamento da marcação";
-    }
-
-    if (elementosPagamento.subtitulo) {
-      elementosPagamento.subtitulo.textContent = "Confirme o método de pagamento para concluir a marcação.";
-    }
-
-    if (elementosPagamento.resumoSubtitulo) {
-      elementosPagamento.resumoSubtitulo.textContent = "Resumo da marcação que acabou de preencher.";
-    }
-
-    if (elementosPagamento.botaoConfirmar) {
-      elementosPagamento.botaoConfirmar.textContent = "Pagar e confirmar marcação";
-    }
+    definirTextoTraduzido(elementosPagamento.titulo, "payment.bookingTitle", "Pagamento da marcacao");
+    definirTextoTraduzido(
+      elementosPagamento.subtitulo,
+      "payment.bookingSubtitle",
+      "Confirme o metodo de pagamento para concluir a marcacao."
+    );
+    definirTextoTraduzido(
+      elementosPagamento.resumoSubtitulo,
+      "payment.bookingResumeSubtitle",
+      "Resumo da marcacao que acabou de preencher."
+    );
+    definirTextoTraduzido(elementosPagamento.botaoConfirmar, "payment.bookingSubmitBtn", "Pagar e confirmar marcacao");
 
     if (elementosPagamento.botaoVoltar) {
       elementosPagamento.botaoVoltar.href = "marcacao.html";
-      elementosPagamento.botaoVoltar.textContent = "Voltar à marcação";
+      definirTextoTraduzido(elementosPagamento.botaoVoltar, "payment.backToBooking", "Voltar a marcacao");
     }
 
     mostrarCamposEndereco(false);
     return;
   }
 
-  if (elementosPagamento.titulo) {
-    elementosPagamento.titulo.textContent = "Pagamento do pedido";
-  }
-
-  if (elementosPagamento.subtitulo) {
-    elementosPagamento.subtitulo.textContent = "Confirme os seus dados, selecione o método e finalize o pedido da oficina.";
-  }
-
-  if (elementosPagamento.resumoSubtitulo) {
-    elementosPagamento.resumoSubtitulo.textContent = "Itens selecionados no carrinho.";
-  }
-
-  if (elementosPagamento.botaoConfirmar) {
-    elementosPagamento.botaoConfirmar.textContent = "Confirmar pedido";
-  }
+  definirTextoTraduzido(elementosPagamento.titulo, "payment.title", "Pagamento do pedido");
+  definirTextoTraduzido(
+    elementosPagamento.subtitulo,
+    "payment.subtitle",
+    "Confirme os seus dados, selecione o metodo e finalize o pedido da oficina."
+  );
+  definirTextoTraduzido(elementosPagamento.resumoSubtitulo, "payment.resumeSubtitle", "Itens selecionados no carrinho.");
+  definirTextoTraduzido(elementosPagamento.botaoConfirmar, "payment.submitBtn", "Confirmar pedido");
 
   if (elementosPagamento.botaoVoltar) {
     elementosPagamento.botaoVoltar.href = "carrinho.html";
-    elementosPagamento.botaoVoltar.textContent = "Voltar ao carrinho";
+    definirTextoTraduzido(elementosPagamento.botaoVoltar, "payment.backToCart", "Voltar ao carrinho");
   }
 
   mostrarCamposEndereco(true);
@@ -283,9 +324,10 @@ function atualizarCamposMetodo() {
 
 function definirTotaisResumo(subtotal, taxaServico = 0, total = null) {
   const totalFinal = total === null ? subtotal : total;
+  const pendente = tPagamento("payment.pending", "A confirmar");
 
   if (elementosPagamento.resumoSubtotal) {
-    elementosPagamento.resumoSubtotal.textContent = subtotal === null ? "A confirmar" : formatarMoeda(subtotal);
+    elementosPagamento.resumoSubtotal.textContent = subtotal === null ? pendente : formatarMoeda(subtotal);
   }
 
   if (elementosPagamento.resumoTaxa) {
@@ -293,7 +335,7 @@ function definirTotaisResumo(subtotal, taxaServico = 0, total = null) {
   }
 
   if (elementosPagamento.resumoTotal) {
-    elementosPagamento.resumoTotal.textContent = totalFinal === null ? "A confirmar" : formatarMoeda(totalFinal);
+    elementosPagamento.resumoTotal.textContent = totalFinal === null ? pendente : formatarMoeda(totalFinal);
   }
 }
 
@@ -303,24 +345,28 @@ function renderizarResumoCarrinho() {
   elementosPagamento.resumoItens.innerHTML = "";
 
   if (!itensCarrinhoCache.length) {
-    elementosPagamento.resumoItens.innerHTML = "<p class=\"resumo-empty\">O carrinho está vazio.</p>";
+    elementosPagamento.resumoItens.innerHTML = `<p class="resumo-empty">${tPagamento("payment.emptyCartSummary", "O carrinho esta vazio.")}</p>`;
     definirTotaisResumo(0);
     return;
   }
+
+  const nomeServicoFallback = tPagamento("payment.serviceFallback", "Servico");
+  const quantidadeLabel = tPagamento("payment.qtyMeta", "Qtd");
 
   itensCarrinhoCache.forEach(itemCarrinho => {
     const quantidade = Math.max(1, Number(itemCarrinho.qty) || 1);
     const precoUnitario = Number(itemCarrinho.price) || 0;
     const totalLinha = quantidade * precoUnitario;
+    const nomeItem = normalizarTexto(itemCarrinho.title) || nomeServicoFallback;
 
     const itemResumo = document.createElement("article");
     itemResumo.className = "resumo-item";
     itemResumo.innerHTML = `
       <div class="resumo-item-topo">
-        <p class="resumo-item-nome">${itemCarrinho.title || "Serviço"}</p>
+        <p class="resumo-item-nome">${nomeItem}</p>
         <p class="resumo-item-preco">${formatarMoeda(totalLinha)}</p>
       </div>
-      <p class="resumo-item-meta">Qtd: ${quantidade} x ${formatarMoeda(precoUnitario)}</p>
+      <p class="resumo-item-meta">${quantidadeLabel}: ${quantidade} x ${formatarMoeda(precoUnitario)}</p>
     `;
 
     elementosPagamento.resumoItens.appendChild(itemResumo);
@@ -335,29 +381,31 @@ function renderizarResumoMarcacao() {
   elementosPagamento.resumoItens.innerHTML = "";
 
   if (!rascunhoMarcacaoCache) {
-    elementosPagamento.resumoItens.innerHTML = "<p class=\"resumo-empty\">Não foi encontrado um rascunho de marcação.</p>";
+    elementosPagamento.resumoItens.innerHTML = `<p class="resumo-empty">${tPagamento("payment.emptyBookingSummary", "Nao foi encontrado um rascunho de marcacao.")}</p>`;
     definirTotaisResumo(0);
     return;
   }
 
-  const servicoNome = normalizarTexto(rascunhoMarcacaoCache.servicoNome) || "Serviço";
-  const dataHora = `${formatarDataVisual(rascunhoMarcacaoCache.data)} às ${normalizarTexto(rascunhoMarcacaoCache.hora) || "--:--"}`;
+  const servicoNome = normalizarTexto(rascunhoMarcacaoCache.servicoNome) || tPagamento("payment.serviceFallback", "Servico");
+  const conectorHora = tPagamento("payment.atTime", "as");
+  const dataHora = `${formatarDataVisual(rascunhoMarcacaoCache.data)} ${conectorHora} ${normalizarTexto(rascunhoMarcacaoCache.hora) || "--:--"}`;
   const matricula = normalizarTexto(rascunhoMarcacaoCache.matricula) || "-";
   const modelo = normalizarTexto(rascunhoMarcacaoCache.modelo) || "-";
 
   const precoServico = Number(rascunhoMarcacaoCache.servicoPreco);
   const precoValido = Number.isFinite(precoServico) && precoServico >= 0 ? precoServico : null;
+  const pendente = tPagamento("payment.pending", "A confirmar");
 
   const itemResumo = document.createElement("article");
   itemResumo.className = "resumo-item";
   itemResumo.innerHTML = `
     <div class="resumo-item-topo">
       <p class="resumo-item-nome">${servicoNome}</p>
-      <p class="resumo-item-preco">${precoValido === null ? "A confirmar" : formatarMoeda(precoValido)}</p>
+      <p class="resumo-item-preco">${precoValido === null ? pendente : formatarMoeda(precoValido)}</p>
     </div>
-    <p class="resumo-item-meta">Data/Hora: ${dataHora}</p>
-    <p class="resumo-item-meta">Modelo: ${modelo}</p>
-    <p class="resumo-item-meta">Matrícula: ${matricula}</p>
+    <p class="resumo-item-meta">${tPagamento("payment.datetimeMeta", "Data/Hora")}: ${dataHora}</p>
+    <p class="resumo-item-meta">${tPagamento("payment.modelMeta", "Modelo")}: ${modelo}</p>
+    <p class="resumo-item-meta">${tPagamento("payment.plateMeta", "Matricula")}: ${matricula}</p>
   `;
 
   elementosPagamento.resumoItens.appendChild(itemResumo);
@@ -417,37 +465,46 @@ function recolherDadosFormulario() {
 }
 
 function validarFormularioPagamento(dadosFormulario) {
-  if (!dadosFormulario.nome) return "Preencha o nome completo.";
-  if (!dadosFormulario.telefone) return "Preencha o telemóvel.";
-  if (normalizarNumeros(dadosFormulario.telefone).length < 9) return "Telemóvel inválido.";
-  if (!dadosFormulario.metodoPagamento) return "Selecione um método de pagamento.";
+  if (!dadosFormulario.nome) return tPagamento("payment.validationName", "Preencha o nome completo.");
+  if (!dadosFormulario.telefone) return tPagamento("payment.validationPhone", "Preencha o telemovel.");
+  if (normalizarNumeros(dadosFormulario.telefone).length < 9) {
+    return tPagamento("payment.validationPhoneInvalid", "Telemovel invalido.");
+  }
+  if (!dadosFormulario.metodoPagamento) {
+    return tPagamento("payment.validationMethod", "Selecione um metodo de pagamento.");
+  }
 
   if (dadosFormulario.metodoPagamento === "mbway" && dadosFormulario.mbway.length !== 9) {
-    return "Introduza um número MB WAY válido (9 dígitos).";
+    return tPagamento("payment.validationMbway", "Introduza um numero MB WAY valido (9 digitos).");
   }
 
   if (dadosFormulario.metodoPagamento === "cartao" && dadosFormulario.cartaoUltimos4.length !== 4) {
-    return "Introduza os últimos 4 dígitos do cartão.";
+    return tPagamento("payment.validationCardLast4", "Introduza os ultimos 4 digitos do cartao.");
   }
 
   if (!dadosFormulario.termosAceites) {
-    return "Tem de confirmar os dados para continuar.";
+    return tPagamento("payment.validationTerms", "Tem de confirmar os dados para continuar.");
   }
 
   if (tipoFluxoAtual === TIPOS_FLUXO.CARRINHO) {
-    if (!itensCarrinhoCache.length) return "O carrinho está vazio. Adicione serviços antes de pagar.";
-    if (!dadosFormulario.morada) return "Preencha a morada.";
-    if (!dadosFormulario.codigoPostal) return "Preencha o código postal.";
-    if (!dadosFormulario.localidade) return "Preencha a localidade.";
+    if (!itensCarrinhoCache.length) {
+      return tPagamento("payment.validationCartEmpty", "O carrinho esta vazio. Adicione servicos antes de pagar.");
+    }
+    if (!dadosFormulario.morada) return tPagamento("payment.validationAddress", "Preencha a morada.");
+    if (!dadosFormulario.codigoPostal) return tPagamento("payment.validationPostal", "Preencha o codigo postal.");
+    if (!dadosFormulario.localidade) return tPagamento("payment.validationCity", "Preencha a localidade.");
   }
 
   if (tipoFluxoAtual === TIPOS_FLUXO.MARCACAO) {
     if (!rascunhoMarcacaoCache) {
-      return "Não existe uma marcação pendente para pagamento.";
+      return tPagamento("payment.validationBookingMissing", "Nao existe uma marcacao pendente para pagamento.");
     }
 
     if (!rascunhoMarcacaoCache.servicoId || !rascunhoMarcacaoCache.data || !rascunhoMarcacaoCache.hora) {
-      return "Dados da marcação incompletos. Volte ao formulário de marcação.";
+      return tPagamento(
+        "payment.validationBookingIncomplete",
+        "Dados da marcacao incompletos. Volte ao formulario de marcacao."
+      );
     }
   }
 
@@ -455,9 +512,11 @@ function validarFormularioPagamento(dadosFormulario) {
 }
 
 function mapearItensParaPedido() {
+  const nomeServicoFallback = tPagamento("payment.serviceFallback", "Servico");
+
   return itensCarrinhoCache.map(itemCarrinho => ({
     produtoId: String(itemCarrinho.slug || ""),
-    nome: String(itemCarrinho.title || "Serviço"),
+    nome: String(itemCarrinho.title || nomeServicoFallback),
     quantidade: Math.max(1, Number(itemCarrinho.qty) || 1),
     preco: Math.max(0, Number(itemCarrinho.price) || 0)
   }));
@@ -499,25 +558,26 @@ function construirPayloadMarcacao(dadosFormulario) {
 function definirEstadoBotaoConfirmar(emCarregamento) {
   if (!elementosPagamento.botaoConfirmar) return;
 
+  const estaBloqueado = elementosPagamento.botaoConfirmar.dataset.blocked === "true";
+  elementosPagamento.botaoConfirmar.dataset.loading = emCarregamento ? "true" : "false";
+  elementosPagamento.botaoConfirmar.disabled = emCarregamento || estaBloqueado;
+
   if (emCarregamento) {
-    elementosPagamento.botaoConfirmar.disabled = true;
-    elementosPagamento.botaoConfirmar.textContent = "A processar...";
+    elementosPagamento.botaoConfirmar.textContent = tPagamento("payment.loading", "A processar...");
     return;
   }
 
   if (tipoFluxoAtual === TIPOS_FLUXO.MARCACAO) {
-    elementosPagamento.botaoConfirmar.disabled = false;
-    elementosPagamento.botaoConfirmar.textContent = "Pagar e confirmar marcação";
+    definirTextoTraduzido(elementosPagamento.botaoConfirmar, "payment.bookingSubmitBtn", "Pagar e confirmar marcacao");
     return;
   }
 
-  elementosPagamento.botaoConfirmar.disabled = false;
-  elementosPagamento.botaoConfirmar.textContent = "Confirmar pedido";
+  definirTextoTraduzido(elementosPagamento.botaoConfirmar, "payment.submitBtn", "Confirmar pedido");
 }
 
 async function submeterPedidoCarrinho(dadosFormulario, tokenAutenticacao) {
   if (!tokenAutenticacao) {
-    definirMensagem("erro", "Sessão inválida. Faça login novamente.");
+    definirMensagemTraduzida("erro", "cart.invalidSession", "Sessao invalida. Faca login novamente.");
     return false;
   }
 
@@ -542,7 +602,7 @@ async function submeterPedidoCarrinho(dadosFormulario, tokenAutenticacao) {
   }
 
   if (!respostaHttp.ok) {
-    definirMensagem("erro", respostaApi?.erro || "Não foi possível confirmar o pedido.");
+    definirMensagem("erro", respostaApi?.erro || tPagamento("payment.orderError", "Nao foi possivel confirmar o pedido."));
     return false;
   }
 
@@ -553,7 +613,11 @@ async function submeterPedidoCarrinho(dadosFormulario, tokenAutenticacao) {
   }
 
   localStorage.setItem("ultimoPedido", JSON.stringify(respostaApi || {}));
-  definirMensagem("sucesso", "Pedido confirmado com sucesso. A redirecionar para a sua conta...");
+  definirMensagemTraduzida(
+    "sucesso",
+    "payment.orderSuccessRedirect",
+    "Pedido confirmado com sucesso. A redirecionar para a sua conta..."
+  );
 
   setTimeout(function redirecionarConta() {
     window.location.href = "conta.html";
@@ -569,7 +633,7 @@ async function submeterMarcacaoComPagamento(dadosFormulario, tokenAutenticacao) 
       return false;
     }
 
-    definirMensagem("erro", "Sessão inválida. Faça login novamente.");
+    definirMensagemTraduzida("erro", "cart.invalidSession", "Sessao invalida. Faca login novamente.");
     return false;
   }
 
@@ -594,14 +658,20 @@ async function submeterMarcacaoComPagamento(dadosFormulario, tokenAutenticacao) 
   }
 
   if (!respostaHttp.ok) {
-    const mensagemErro = respostaApi?.message || respostaApi?.erro || "Não foi possível confirmar a marcação.";
-    definirMensagem("erro", mensagemErro);
+    definirMensagem(
+      "erro",
+      respostaApi?.message || respostaApi?.erro || tPagamento("payment.bookingError", "Nao foi possivel confirmar a marcacao.")
+    );
     return false;
   }
 
   limparRascunhoMarcacao();
   localStorage.setItem("ultimaMarcacao", JSON.stringify(respostaApi || {}));
-  definirMensagem("sucesso", "Pagamento registado. Marcação confirmada com sucesso.");
+  definirMensagemTraduzida(
+    "sucesso",
+    "payment.bookingSuccess",
+    "Pagamento registado. Marcacao confirmada com sucesso."
+  );
 
   setTimeout(function redirecionarConfirmacao() {
     window.location.href = "confirmacao.html";
@@ -621,7 +691,7 @@ async function submeterPagamento(eventoSubmit) {
       return;
     }
 
-    definirMensagem("erro", "Precisa de iniciar sessão para continuar.");
+    definirMensagemTraduzida("erro", "payment.loginRequired", "Precisa de iniciar sessao para continuar.");
     return;
   }
 
@@ -642,29 +712,59 @@ async function submeterPagamento(eventoSubmit) {
     }
   } catch (erroPagamento) {
     console.error(erroPagamento);
-    definirMensagem("erro", "Erro ao ligar ao servidor. Confirme se o backend está ativo.");
+    definirMensagemTraduzida(
+      "erro",
+      "payment.serverError",
+      "Erro ao ligar ao servidor. Confirme se o backend esta ativo."
+    );
   } finally {
     definirEstadoBotaoConfirmar(false);
   }
 }
 
-function bloquearFluxoComMensagem(mensagem) {
+function bloquearFluxoComMensagem(chaveTraducao, fallbackTraducao) {
   if (elementosPagamento.botaoConfirmar) {
+    elementosPagamento.botaoConfirmar.dataset.blocked = "true";
     elementosPagamento.botaoConfirmar.disabled = true;
   }
 
-  definirMensagem("erro", mensagem);
+  definirMensagemTraduzida("erro", chaveTraducao, fallbackTraducao);
+}
+
+function atualizarTextosDinamicos() {
+  if (!elementosPagamento.formulario) return;
+
+  configurarPaginaPorFluxo();
+
+  if (elementosPagamento.botaoConfirmar?.dataset.loading === "true") {
+    elementosPagamento.botaoConfirmar.textContent = tPagamento("payment.loading", "A processar...");
+  } else {
+    definirEstadoBotaoConfirmar(false);
+  }
+
+  if (tipoFluxoAtual === TIPOS_FLUXO.MARCACAO) {
+    renderizarResumoMarcacao();
+  } else {
+    renderizarResumoCarrinho();
+  }
+
+  atualizarMensagemTraduzidaAtual();
 }
 
 function iniciarPaginaPagamento() {
   if (!elementosPagamento.formulario) return;
+
+  if (elementosPagamento.botaoConfirmar) {
+    elementosPagamento.botaoConfirmar.dataset.blocked = "false";
+    elementosPagamento.botaoConfirmar.dataset.loading = "false";
+  }
 
   const { utilizadorAtual, tokenAutenticacao } = obterSessaoAutenticacao();
   if (!utilizadorAtual || !tokenAutenticacao) {
     if (typeof requireLogin === "function") {
       requireLogin(`pagamento.html${window.location.search || ""}`);
     } else {
-      definirMensagem("erro", "Precisa de iniciar sessão para continuar.");
+      definirMensagemTraduzida("erro", "payment.loginRequired", "Precisa de iniciar sessao para continuar.");
     }
     return;
   }
@@ -676,7 +776,10 @@ function iniciarPaginaPagamento() {
     rascunhoMarcacaoCache = obterRascunhoMarcacao();
 
     if (!rascunhoMarcacaoCache) {
-      bloquearFluxoComMensagem("Não há uma marcação pendente de pagamento. Volte ao formulário de marcação.");
+      bloquearFluxoComMensagem(
+        "payment.bookingBlocked",
+        "Nao ha uma marcacao pendente de pagamento. Volte ao formulario de marcacao."
+      );
       renderizarResumoMarcacao();
       return;
     }
@@ -689,7 +792,10 @@ function iniciarPaginaPagamento() {
     renderizarResumoCarrinho();
 
     if (!itensCarrinhoCache.length) {
-      bloquearFluxoComMensagem("Carrinho vazio. Volte ao carrinho para adicionar serviços.");
+      bloquearFluxoComMensagem(
+        "payment.cartBlocked",
+        "Carrinho vazio. Volte ao carrinho para adicionar servicos."
+      );
       return;
     }
   }
@@ -703,9 +809,10 @@ function iniciarPaginaPagamento() {
   elementosPagamento.formulario.addEventListener("submit", submeterPagamento);
 }
 
+document.addEventListener("langchange", atualizarTextosDinamicos);
+
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", iniciarPaginaPagamento);
 } else {
   iniciarPaginaPagamento();
 }
-

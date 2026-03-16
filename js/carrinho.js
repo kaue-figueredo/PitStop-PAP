@@ -15,6 +15,17 @@ function obterUtilizadorSessao() {
   }
 }
 
+function tCarrinho(chave, fallback) {
+  try {
+    if (window.i18n && typeof window.i18n.t === "function") {
+      const traduzido = window.i18n.t(chave);
+      if (traduzido && traduzido !== chave) return traduzido;
+    }
+  } catch {}
+
+  return fallback;
+}
+
 function renderCart() {
   // Renderiza tabela do carrinho e handlers de quantidade/remocao.
   const listaItensCarrinho = getCart();
@@ -25,8 +36,7 @@ function renderCart() {
   elementoMensagem.textContent = "";
 
   if (listaItensCarrinho.length === 0) {
-    // Estado vazio do carrinho.
-    corpoTabelaCarrinho.innerHTML = '<tr><td colspan="5" style="text-align:center;">O carrinho está vazio.</td></tr>';
+    corpoTabelaCarrinho.innerHTML = `<tr><td colspan="5" style="text-align:center;">${tCarrinho("cart.empty", "O carrinho esta vazio")}</td></tr>`;
     document.getElementById("grandTotal").textContent = "0.00";
     return;
   }
@@ -34,7 +44,6 @@ function renderCart() {
   let totalCarrinho = 0;
 
   listaItensCarrinho.forEach(itemCarrinho => {
-    // Monta linha visual para cada item do carrinho.
     const totalLinha = itemCarrinho.price * (itemCarrinho.qty || 1);
     totalCarrinho += totalLinha;
 
@@ -47,7 +56,7 @@ function renderCart() {
         style="width:70px" data-slug="${itemCarrinho.slug}"/>
       </td>
       <td>EUR ${totalLinha.toFixed(2)}</td>
-      <td><button class="btn btn-ghost" data-remove="${itemCarrinho.slug}">Remover</button></td>
+      <td><button class="btn btn-ghost" data-remove="${itemCarrinho.slug}">${tCarrinho("cart.removeBtn", "Remover")}</button></td>
     `;
 
     corpoTabelaCarrinho.appendChild(linhaTabela);
@@ -56,7 +65,6 @@ function renderCart() {
   document.getElementById("grandTotal").textContent = totalCarrinho.toFixed(2);
 
   corpoTabelaCarrinho.querySelectorAll("input[type=number]").forEach(inputQuantidade => {
-    // Atualiza quantidade em tempo real.
     inputQuantidade.addEventListener("change", eventoMudanca => {
       setQty(inputQuantidade.getAttribute("data-slug"), parseInt(eventoMudanca.target.value || "1", 10));
       renderCart();
@@ -64,7 +72,6 @@ function renderCart() {
   });
 
   corpoTabelaCarrinho.querySelectorAll("button[data-remove]").forEach(botaoRemover => {
-    // Remove item selecionado.
     botaoRemover.addEventListener("click", () => {
       removeFromCart(botaoRemover.getAttribute("data-remove"));
       renderCart();
@@ -79,28 +86,25 @@ async function checkout() {
   const elementoMensagem = document.getElementById("cartMsg");
 
   if (!utilizadorSessao) {
-    // Sem sessao: redireciona para login e segue para pagamento apos autenticar.
     const destinoLogin = encodeURIComponent("pagamento.html");
     window.location.href = `login.html?redirect=${destinoLogin}`;
     return;
   }
 
   if (listaItensCarrinho.length === 0) {
-    // Nao permite checkout sem itens.
-    elementoMensagem.textContent = "O carrinho está vazio.";
+    elementoMensagem.textContent = tCarrinho("cart.empty", "O carrinho esta vazio");
     return;
   }
 
   const utilizadorId = utilizadorSessao.id || utilizadorSessao._id || "";
   if (!utilizadorId) {
-    // Protege contra sessao incompleta/corrompida.
-    elementoMensagem.textContent = "Sessão inválida. Faça login novamente.";
+    elementoMensagem.textContent = tCarrinho("cart.invalidSession", "Sessao invalida. Faca login novamente.");
     return;
   }
 
   window.location.href = "pagamento.html";
 }
 
-// Eventos principais da pagina do carrinho.
 document.getElementById("btnCheckout").addEventListener("click", checkout);
 document.addEventListener("DOMContentLoaded", renderCart);
+document.addEventListener("langchange", renderCart);
