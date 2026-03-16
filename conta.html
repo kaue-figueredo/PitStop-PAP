@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>PITSTOP - Conta do Cliente</title>
 
-  <meta name="description" content="Area do cliente PITSTOP para gerir motos, marcacoes e historico de servicos."/>
-  <meta name="keywords" content="conta cliente pitstop, perfil cliente, marcacoes oficina motos"/>
+  <meta name="description" content="Área do cliente PITSTOP para gerir motos, marcações e histórico de serviços."/>
+  <meta name="keywords" content="conta cliente pitstop, perfil cliente, marcações oficina motos"/>
 
   <link rel="stylesheet" href="css/main.css"/>
   <link rel="stylesheet" href="css/conta.css"/>
@@ -59,7 +59,7 @@
   <section class="conta-header">
     <div>
       <h1 class="conta-title">Conta do cliente</h1>
-      <p class="conta-subtitle">Gestao de motos, proximas marcacoes e historico de servicos em um so lugar.</p>
+      <p class="conta-subtitle">Gestão de motos, próximas marcações e histórico de serviços em um só lugar.</p>
     </div>
     <p id="contaMensagem" class="conta-mensagem" role="status" aria-live="polite"></p>
   </section>
@@ -81,19 +81,19 @@
           <dd id="estatisticaMotos">0</dd>
         </div>
         <div>
-          <dt>Marcacoes ativas</dt>
+          <dt>Marcações ativas</dt>
           <dd id="estatisticaFuturas">0</dd>
         </div>
         <div>
-          <dt>Historico</dt>
+          <dt>Histórico</dt>
           <dd id="estatisticaHistorico">0</dd>
         </div>
       </dl>
 
       <div class="perfil-acoes">
-        <a class="btn btn-outline" href="marcacao.html">Nova marcacao</a>
+        <a class="btn btn-outline" href="marcacao.html">Nova marcação</a>
         <a id="botaoAdminPainel" class="btn btn-outline escondido" href="admin.html">Painel admin</a>
-        <button id="botaoLogout" type="button" class="btn btn-ghost">Terminar sessao</button>
+        <button id="botaoLogout" type="button" class="btn btn-ghost">Terminar sessão</button>
       </div>
     </aside>
 
@@ -107,7 +107,7 @@
         <div id="areaFormularioMoto" class="formulario-moto escondido">
           <div class="linha-campos">
             <input id="campoMotoModelo" type="text" placeholder="Modelo" autocomplete="off"/>
-            <input id="campoMotoMatricula" type="text" placeholder="Matricula" autocomplete="off"/>
+            <input id="campoMotoMatricula" type="text" placeholder="Matrícula" autocomplete="off"/>
             <input id="campoMotoAno" type="number" min="1950" max="2099" placeholder="Ano"/>
           </div>
           <div class="linha-acoes">
@@ -120,7 +120,7 @@
             <thead>
               <tr>
                 <th>Modelo</th>
-                <th>Matricula</th>
+                <th>Matrícula</th>
                 <th>Ano</th>
               </tr>
             </thead>
@@ -135,19 +135,19 @@
 
       <article class="conta-card">
         <div class="card-topo">
-          <h3>Proximas marcacoes</h3>
+          <h3>Próximas marcações</h3>
         </div>
         <div id="marcacoesLista" class="lista-conteudo">
-          <p class="estado-vazio">A carregar marcacoes...</p>
+          <p class="estado-vazio">A carregar marcações...</p>
         </div>
       </article>
 
       <article class="conta-card">
         <div class="card-topo">
-          <h3>Historico de servicos</h3>
+          <h3>Histórico de serviços</h3>
         </div>
         <div id="historicoLista" class="lista-conteudo">
-          <p class="estado-vazio">A carregar historico...</p>
+          <p class="estado-vazio">A carregar histórico...</p>
         </div>
       </article>
     </div>
@@ -157,7 +157,7 @@
 <footer>
   <div class="container footer-row">
     <div>(c) 2025 PITSTOP - Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
-    <div>Seg-Sex 09:00-13:00 / 14:00-18:00 - Sab 09:00-13:00 - Dom fechado</div>
+    <div>Seg-Sex 09:00-13:00 / 14:00-18:00 - Sáb 09:00-13:00 - Dom fechado</div>
   </div>
 </footer>
 

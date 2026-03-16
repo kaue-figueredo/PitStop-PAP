@@ -25,7 +25,7 @@ const botaoSubmeter = formularioMarcacao
     ? formularioMarcacao.querySelector("button[type='submit']")
     : null;
 
-const textoBotaoNormal = botaoSubmeter ? botaoSubmeter.textContent : "Marcar marcacao";
+const textoBotaoNormal = botaoSubmeter ? botaoSubmeter.textContent : "Marcar marcação";
 
 // Le objeto JSON do localStorage com fallback seguro.
 function lerObjetoStorage(chaveStorage) {
@@ -141,7 +141,7 @@ function dataBloqueadaNoCalendario(dataDia) {
 
 // Reseta select de horarios para estado inicial.
 function limparHorarios() {
-    elementSelectHorarios.innerHTML = `<option value="">Escolha um horario</option>`;
+    elementSelectHorarios.innerHTML = `<option value="">Escolha um horário</option>`;
 }
 
 // Limpa data escolhida no campo e no flatpickr.
@@ -293,7 +293,7 @@ function mostrarResumoCalendario(contagemResumo, ano, mes) {
 
     definirEstadoCalendario(
         "",
-        `${etiquetaMes}: sem dias com vagas para este servico.`
+        `${etiquetaMes}: sem dias com vagas para este serviço.`
     );
 }
 
@@ -348,10 +348,10 @@ function ativarModoRemarcacaoSeNecessario() {
     dadosModoRemarcacao = dadosRemarcacaoStorage;
 
     const tituloPagina = document.querySelector(".booking-title");
-    if (tituloPagina) tituloPagina.textContent = "Atualizar marcacao";
+    if (tituloPagina) tituloPagina.textContent = "Atualizar marcação";
 
     if (botaoSubmeter) {
-        botaoSubmeter.textContent = "Atualizar marcacao";
+        botaoSubmeter.textContent = "Atualizar marcação";
     }
 }
 
@@ -369,7 +369,7 @@ async function colorirCalendario(dataReferencia) {
         limparEstilosDiasCalendario();
         if (instanciaCalendario) instanciaCalendario.redraw();
         definirCarregamentoCampoData(false);
-        definirEstadoCalendario("", "Escolha um servico para desbloquear o calendario.");
+        definirEstadoCalendario("", "Escolha um serviço para desbloquear o calendário.");
         return;
     }
 
@@ -408,7 +408,7 @@ async function colorirCalendario(dataReferencia) {
     } catch (erroCalendario) {
         if (idPedidoAtual !== idUltimoPedidoResumo) return;
         console.error("Erro ao atualizar calendario:", erroCalendario);
-        definirEstadoCalendario("error", "Nao foi possivel carregar a disponibilidade do calendario.");
+        definirEstadoCalendario("error", "Não foi possível carregar a disponibilidade do calendário.");
     } finally {
         if (idPedidoAtual === idUltimoPedidoResumo) {
             definirCarregamentoCampoData(false);
@@ -434,7 +434,7 @@ async function atualizarEstadoCalendarioPorServico(opcoes = {}) {
 
         definirInteracaoCampoData(false);
         definirCarregamentoCampoData(false);
-        definirEstadoCalendario("", "Escolha um servico para desbloquear o calendario.");
+        definirEstadoCalendario("", "Escolha um serviço para desbloquear o calendário.");
         return;
     }
 
@@ -455,23 +455,23 @@ async function atualizarEstadoCalendarioPorServico(opcoes = {}) {
 // Carrega servicos da API e pre-seleciona quando aplicavel.
 async function carregarServicos() {
     try {
-        elementSelectServico.innerHTML = `<option value="">A carregar servicos...</option>`;
+        elementSelectServico.innerHTML = `<option value="">A carregar serviços...</option>`;
         const respostaHttp = await fetch(`${URL_API_BASE}/api/servicos`);
 
         if (!respostaHttp.ok) {
-            throw new Error(`Erro ao carregar servicos (HTTP ${respostaHttp.status})`);
+            throw new Error(`Erro ao carregar serviços (HTTP ${respostaHttp.status})`);
         }
 
         const listaServicos = await respostaHttp.json();
 
         if (!Array.isArray(listaServicos) || listaServicos.length === 0) {
-            elementSelectServico.innerHTML = `<option value="">Sem servicos disponiveis</option>`;
+            elementSelectServico.innerHTML = `<option value="">Sem serviços disponíveis</option>`;
             definirInteracaoCampoData(false);
-            definirEstadoCalendario("error", "Sem servicos disponiveis para agendamento.");
+            definirEstadoCalendario("error", "Sem serviços disponíveis para agendamento.");
             return;
         }
 
-        elementSelectServico.innerHTML = `<option value="">Selecione um servico</option>`;
+        elementSelectServico.innerHTML = `<option value="">Selecione um serviço</option>`;
 
         listaServicos.forEach(servicoItem => {
             elementSelectServico.innerHTML += `<option value="${servicoItem._id}">${servicoItem.nome} - EUR ${servicoItem.preco}</option>`;
@@ -491,10 +491,10 @@ async function carregarServicos() {
         await atualizarEstadoCalendarioPorServico({ limparData: false });
     } catch (erroCarregamento) {
         console.error(erroCarregamento);
-        elementSelectServico.innerHTML = `<option value="">Erro ao carregar servicos</option>`;
+        elementSelectServico.innerHTML = `<option value="">Erro ao carregar serviços</option>`;
         definirInteracaoCampoData(false);
-        definirEstadoCalendario("error", "Nao foi possivel carregar servicos e disponibilidade.");
-        definirMensagem("erro", "Nao foi possivel carregar os servicos neste momento.");
+        definirEstadoCalendario("error", "Não foi possível carregar serviços e disponibilidade.");
+        definirMensagem("erro", "Não foi possível carregar os serviços neste momento.");
     }
 }
 
@@ -514,14 +514,14 @@ async function carregarHorariosDisponiveis() {
         );
 
         if (!respostaHttp.ok) {
-            throw new Error(`Erro ao obter horarios (HTTP ${respostaHttp.status})`);
+            throw new Error(`Erro ao obter horários (HTTP ${respostaHttp.status})`);
         }
 
         const respostaDisponibilidade = await respostaHttp.json();
         elementSelectHorarios.innerHTML = "";
 
         if (!Array.isArray(respostaDisponibilidade.horarios) || respostaDisponibilidade.horarios.length === 0) {
-            elementSelectHorarios.innerHTML = `<option value="">Sem horarios disponiveis</option>`;
+            elementSelectHorarios.innerHTML = `<option value="">Sem horários disponíveis</option>`;
             return;
         }
 
@@ -529,7 +529,7 @@ async function carregarHorariosDisponiveis() {
             const atributoDesativado = horarioItem.livre ? "" : "disabled";
             const etiquetaHorario = horarioItem.livre
                 ? horarioItem.hora
-                : `${horarioItem.hora} (indisponivel)`;
+                : `${horarioItem.hora} (indisponível)`;
 
             elementSelectHorarios.innerHTML += `<option value="${horarioItem.hora}" ${atributoDesativado}>${etiquetaHorario}</option>`;
         });
@@ -547,8 +547,8 @@ async function carregarHorariosDisponiveis() {
             dadosModoRemarcacao.horaAtual = null;
         }
     } catch (erroHorarios) {
-        console.error("Erro ao carregar horarios:", erroHorarios);
-        elementSelectHorarios.innerHTML = `<option value="">Erro ao carregar horarios</option>`;
+        console.error("Erro ao carregar horários:", erroHorarios);
+        elementSelectHorarios.innerHTML = `<option value="">Erro ao carregar horários</option>`;
     }
 }
 
@@ -610,11 +610,11 @@ function iniciarFlatpickr() {
 
 // Validacao minima obrigatoria antes de enviar marcacao.
 function validarDadosMinimos(dadosMarcacao) {
-    if (!dadosMarcacao.servicoId) return "Selecione um servico.";
+    if (!dadosMarcacao.servicoId) return "Selecione um serviço.";
     if (!dadosMarcacao.nome) return "Preencha o nome.";
-    if (!dadosMarcacao.telefone) return "Preencha o telemovel.";
+    if (!dadosMarcacao.telefone) return "Preencha o telemóvel.";
     if (!dadosMarcacao.data) return "Escolha uma data.";
-    if (!dadosMarcacao.hora) return "Escolha um horario.";
+    if (!dadosMarcacao.hora) return "Escolha um horário.";
     return "";
 }
 
@@ -624,7 +624,7 @@ function obterResumoServicoSelecionado() {
     const textoOpcao = normalizarTexto(opcaoSelecionada?.textContent);
 
     if (!textoOpcao) {
-        return { servicoNome: "Servico", servicoPreco: null };
+        return { servicoNome: "Serviço", servicoPreco: null };
     }
 
     const matchPreco = textoOpcao.match(/^(.*?)-\s*EUR\s*([0-9]+(?:[.,][0-9]+)?)/i);
@@ -632,7 +632,7 @@ function obterResumoServicoSelecionado() {
         return { servicoNome: textoOpcao, servicoPreco: null };
     }
 
-    const nomeServico = normalizarTexto(matchPreco[1]) || "Servico";
+    const nomeServico = normalizarTexto(matchPreco[1]) || "Serviço";
     const precoServico = Number(String(matchPreco[2]).replace(",", "."));
 
     return {
@@ -660,7 +660,7 @@ async function submeterFormulario(eventoSubmit) {
     const { usuarioAtual, tokenAutenticacao } = obterSessaoAutenticacao();
 
     if (!usuarioAtual || !tokenAutenticacao) {
-        definirMensagem("erro", "Precisa de fazer login para concluir a marcacao.");
+        definirMensagem("erro", "Precisa de fazer login para concluir a marcação.");
         return;
     }
 
@@ -729,8 +729,8 @@ async function submeterFormulario(eventoSubmit) {
         }
 
         definirMensagem("sucesso", dadosModoRemarcacao
-            ? "Marcacao atualizada com sucesso."
-            : "Marcacao criada com sucesso.");
+            ? "Marcação atualizada com sucesso."
+            : "Marcação criada com sucesso.");
 
         if (dadosModoRemarcacao) {
             localStorage.removeItem("marcacaoRemarcar");
@@ -744,8 +744,8 @@ async function submeterFormulario(eventoSubmit) {
             }, 450);
         }
     } catch (erroSubmit) {
-        console.error("Erro ao enviar marcacao:", erroSubmit);
-        definirMensagem("erro", `Erro de ligacao ao servidor. Confirme se o backend esta ativo em ${URL_API_BASE}.`);
+        console.error("Erro ao enviar marcação:", erroSubmit);
+        definirMensagem("erro", `Erro de ligação ao servidor. Confirme se o backend está ativo em ${URL_API_BASE}.`);
     } finally {
         definirEstadoBotaoSubmeter(false);
     }
@@ -771,7 +771,7 @@ function iniciarPaginaMarcacao() {
     iniciarFlatpickr();
     registrarEventosFormulario();
 
-    definirEstadoCalendario("loading", "A carregar servicos e disponibilidade...");
+    definirEstadoCalendario("loading", "A carregar serviços e disponibilidade...");
     carregarServicos();
 }
 

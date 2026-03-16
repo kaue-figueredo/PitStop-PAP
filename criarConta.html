@@ -56,10 +56,10 @@
           Verifica a tua caixa de entrada e clica no link de confirmação antes de fazeres login.
         </div>
         <div class="sucesso-acoes" id="sucessoAcoes">
-          <button class="btn-secundario" type="button" id="btnReenviarEmail">Reenviar email de verificacao</button>
-          <a href="login.html" class="btn-login-direto" id="btnLoginDireto">Ja verifiquei, ir para o login</a>
+          <button class="btn-secundario" type="button" id="btnReenviarEmail">Reenviar email de verificação</button>
+          <a href="login.html" class="btn-login-direto" id="btnLoginDireto">Já verifiquei, ir para o login</a>
         </div>
-        <p class="sucesso-contador" id="sucessoContador">A aguardar verificacao...</p>
+        <p class="sucesso-contador" id="sucessoContador">A aguardar verificação...</p>
       </div>
     </div>
   </div>
@@ -107,7 +107,7 @@
         btnReenviar.textContent = "A reenviar...";
       }
 
-      if (contador) contador.textContent = "A enviar novo email de verificacao...";
+      if (contador) contador.textContent = "A enviar novo email de verificação...";
       try {
         const res = await fetch(`${obterUrlApiBase()}/api/auth/resend-verification`, {
           method: "POST",
@@ -121,11 +121,11 @@
             : (data?.erro || "Erro ao reenviar o email.");
         }
       } catch {
-        if (contador) contador.textContent = "Nao foi possivel reenviar o email.";
+        if (contador) contador.textContent = "Não foi possível reenviar o email.";
       } finally {
         if (btnReenviar) {
           btnReenviar.disabled = false;
-          btnReenviar.textContent = "Reenviar email de verificacao";
+          btnReenviar.textContent = "Reenviar email de verificação";
         }
       }
     }
@@ -177,7 +177,7 @@
             btnReenviar.onclick = () => reenviarEmailVerificacao(email);
           }
           const contador = document.getElementById("sucessoContador");
-          if (contador) contador.textContent = "A aguardar verificacao...";
+          if (contador) contador.textContent = "A aguardar verificação...";
           iniciarPollingVerificacao(email);
         } else {
           const btnReenviar = document.getElementById("btnReenviarEmail");

@@ -67,9 +67,9 @@ function mostrarResultadoVerificacaoViaUrl() {
     if (!estadoVerificacao) return;
 
     if (estadoVerificacao === "ok") {
-        definirMensagemLogin(mensagemUrl || "Email verificado com sucesso. Pode iniciar sessao.", "success");
+        definirMensagemLogin(mensagemUrl || "Email verificado com sucesso. Pode iniciar sessão.", "success");
     } else if (estadoVerificacao === "erro") {
-        definirMensagemLogin(mensagemUrl || "Nao foi possivel verificar o email.", "error");
+        definirMensagemLogin(mensagemUrl || "Não foi possível verificar o email.", "error");
     }
 
     // Limpa query de verificacao para nao repetir mensagem no refresh.

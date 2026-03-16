@@ -65,6 +65,7 @@
   <h1>Carrinho</h1>
 
   <div class="card">
+    <div class="table-wrapper">
     <table class="table" id="cartTable">
       <thead>
         <tr>
@@ -77,15 +78,16 @@
       </thead>
       <tbody></tbody>
     </table>
+    </div>
 
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:.8rem;">
+    <div class="cart-summary" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:.8rem;">
       <div class="small">Valores indicativos “a partir de”. O preço final é confirmado na oficina.</div>
       <div><strong>Total: € <span id="grandTotal">0.00</span></strong></div>
     </div>
 
-    <div style="display:flex;gap:.6rem;margin-top:1rem;">
+    <div class="cart-actions" style="display:flex;gap:.6rem;margin-top:1rem;">
       <a class="btn btn-outline" href="servicos.html">Continuar a escolher serviços</a>
-      <button class="btn" id="btnCheckout">Avancar para pagamento</button>
+      <button class="btn" id="btnCheckout">Avançar para pagamento</button>
     </div>
 
     <p id="cartMsg" class="small"></p>

@@ -157,11 +157,11 @@ function preencherDadosPerfil(usuarioAtual) {
     }
 
     if (elementosConta.emailPerfil) {
-        elementosConta.emailPerfil.textContent = usuarioAtual.email || "Email nao definido";
+        elementosConta.emailPerfil.textContent = usuarioAtual.email || "Email não definido";
     }
 
     if (elementosConta.telefonePerfil) {
-        elementosConta.telefonePerfil.textContent = usuarioAtual.telefone || "Telemovel nao definido";
+        elementosConta.telefonePerfil.textContent = usuarioAtual.telefone || "Telemóvel não definido";
     }
 }
 
@@ -359,7 +359,7 @@ function guardarDadosRemarcacao(marcacaoSelecionada) {
 
 // Cancela marcacao apos confirmacao do utilizador.
 async function cancelarMarcacao(idMarcacao, referenciaMarcacao) {
-    const mensagemConfirmacao = `Tem a certeza que quer cancelar a marcacao ${referenciaMarcacao || ""}?`;
+    const mensagemConfirmacao = `Tem a certeza que quer cancelar a marcação ${referenciaMarcacao || ""}?`;
     if (!window.confirm(mensagemConfirmacao)) return;
 
     try {
@@ -368,14 +368,14 @@ async function cancelarMarcacao(idMarcacao, referenciaMarcacao) {
         definirMensagemConta("sucesso", "Marcacao cancelada com sucesso.");
         await carregarMarcacoes();
     } catch (erroCancelamento) {
-        lidarComErroApi(erroCancelamento, "Nao foi possivel cancelar a marcacao.");
+        lidarComErroApi(erroCancelamento, "Não foi possível cancelar a marcação.");
     }
 }
 
 // Cria card visual de uma marcacao futura com acoes.
 function criarCardMarcacao(marcacaoItem) {
-    const servicoNome = marcacaoItem?.servicoId?.nome || "Servico";
-    const referenciaMarcacao = marcacaoItem?.referenceNumber || "Sem referencia";
+    const servicoNome = marcacaoItem?.servicoId?.nome || "Serviço";
+    const referenciaMarcacao = marcacaoItem?.referenceNumber || "Sem referência";
     const statusMarcacao = marcacaoItem?.status || "confirmed";
 
     const cartaoMarcacao = document.createElement("article");
@@ -444,7 +444,7 @@ function renderizarMarcacoesFuturas(listaMarcacoesFuturas) {
     elementosConta.listaMarcacoes.innerHTML = "";
 
     if (!Array.isArray(listaMarcacoesFuturas) || listaMarcacoesFuturas.length === 0) {
-        renderizarEstadoLista(elementosConta.listaMarcacoes, "Nao existem marcacoes ativas.");
+        renderizarEstadoLista(elementosConta.listaMarcacoes, "Não existem marcações ativas.");
         return;
     }
 
@@ -460,7 +460,7 @@ function criarItemHistorico(marcacaoHistorico) {
 
     const servicoHistorico = document.createElement("p");
     servicoHistorico.className = "historico-servico";
-    servicoHistorico.textContent = marcacaoHistorico?.servicoId?.nome || "Servico";
+    servicoHistorico.textContent = marcacaoHistorico?.servicoId?.nome || "Serviço";
 
     const dataHistorico = document.createElement("p");
     dataHistorico.className = "historico-data";
@@ -479,7 +479,7 @@ function renderizarHistorico(listaHistorico) {
     elementosConta.listaHistorico.innerHTML = "";
 
     if (!Array.isArray(listaHistorico) || listaHistorico.length === 0) {
-        renderizarEstadoLista(elementosConta.listaHistorico, "Ainda nao existem servicos concluidos.");
+        renderizarEstadoLista(elementosConta.listaHistorico, "Ainda não existem serviços concluídos.");
         return;
     }
 
@@ -498,9 +498,9 @@ async function carregarMotos() {
         renderizarTabelaMotos(listaMotosCache);
         atualizarEstatisticasConta();
     } catch (erroMotos) {
-        const redirecionado = lidarComErroApi(erroMotos, "Nao foi possivel carregar motos.");
+        const redirecionado = lidarComErroApi(erroMotos, "Não foi possível carregar motos.");
         if (!redirecionado) {
-            renderizarLinhaMensagemTabela("Nao foi possivel carregar motos.");
+            renderizarLinhaMensagemTabela("Não foi possível carregar motos.");
         }
     }
 }
@@ -508,7 +508,7 @@ async function carregarMotos() {
 // Busca marcacoes futuras e historico do cliente.
 async function carregarMarcacoes() {
     renderizarEstadoLista(elementosConta.listaMarcacoes, "A carregar marcacoes...");
-    renderizarEstadoLista(elementosConta.listaHistorico, "A carregar historico...");
+    renderizarEstadoLista(elementosConta.listaHistorico, "A carregar histórico...");
 
     try {
         const respostaMarcacoes = await chamarApiPrivada("/api/marcacoes");
@@ -525,10 +525,10 @@ async function carregarMarcacoes() {
         renderizarHistorico(listaHistoricoCache);
         atualizarEstatisticasConta();
     } catch (erroMarcacoes) {
-        const redirecionado = lidarComErroApi(erroMarcacoes, "Nao foi possivel carregar marcacoes.");
+        const redirecionado = lidarComErroApi(erroMarcacoes, "Não foi possível carregar marcações.");
         if (!redirecionado) {
-            renderizarEstadoLista(elementosConta.listaMarcacoes, "Nao foi possivel carregar marcacoes.");
-            renderizarEstadoLista(elementosConta.listaHistorico, "Nao foi possivel carregar historico.");
+            renderizarEstadoLista(elementosConta.listaMarcacoes, "Não foi possível carregar marcações.");
+            renderizarEstadoLista(elementosConta.listaHistorico, "Não foi possível carregar histórico.");
         }
     }
 }
@@ -555,14 +555,14 @@ function limparCamposFormularioMoto() {
 // Validacao minima do formulario de moto.
 function validarFormularioMoto(dadosMoto) {
     if (!dadosMoto.modelo) return "Preencha o modelo da moto.";
-    if (!dadosMoto.matricula) return "Preencha a matricula da moto.";
+    if (!dadosMoto.matricula) return "Preencha a matrícula da moto.";
     if (!dadosMoto.ano) return "Preencha o ano da moto.";
 
     const anoNumerico = Number(dadosMoto.ano);
     const anoAtual = new Date().getFullYear() + 1;
 
     if (!Number.isInteger(anoNumerico) || anoNumerico < 1950 || anoNumerico > anoAtual) {
-        return "Ano invalido. Use um ano entre 1950 e o ano atual.";
+        return "Ano inválido. Use um ano entre 1950 e o ano atual.";
     }
 
     return "";
@@ -600,7 +600,7 @@ async function guardarMoto() {
 
         await carregarMotos();
     } catch (erroGuardarMoto) {
-        lidarComErroApi(erroGuardarMoto, "Nao foi possivel guardar a moto.");
+        lidarComErroApi(erroGuardarMoto, "Não foi possível guardar a moto.");
     } finally {
         if (elementosConta.botaoGuardarMoto) {
             elementosConta.botaoGuardarMoto.disabled = false;
@@ -635,7 +635,7 @@ function validarSessaoInicial() {
     dadosSessaoConta = obterSessaoAutenticacao();
 
     if (!dadosSessaoConta.usuarioAtual || !dadosSessaoConta.tokenAutenticacao) {
-        definirMensagemConta("erro", "Precisa de iniciar sessao para ver esta pagina.");
+        definirMensagemConta("erro", "Precisa de iniciar sessão para ver esta página.");
         setTimeout(redirecionarParaLogin, 800);
         return false;
     }

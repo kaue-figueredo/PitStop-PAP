@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>PITSTOP - Painel Admin</title>
 
-  <meta name="description" content="Painel de administracao PITSTOP para gerir servicos, marcacoes e pedidos."/>
-  <meta name="keywords" content="admin pitstop, painel oficina, gestao marcacoes e pedidos"/>
+  <meta name="description" content="Painel de administração PITSTOP para gerir serviços, marcações e pedidos."/>
+  <meta name="keywords" content="admin pitstop, painel oficina, gestão marcações e pedidos"/>
 
   <link rel="stylesheet" href="css/main.css"/>
   <link rel="stylesheet" href="css/admin.css"/>
@@ -31,10 +31,10 @@
     </div>
 
     <nav>
-      <a href="index.html">Inicio</a>
+      <a href="index.html">Início</a>
       <a href="produtos.html">Peças</a>
       <a href="marcacao.html">Marcações</a>
-      <a href="servicos.html">Servicos</a>
+      <a href="servicos.html">Serviços</a>
       <a href="conta.html">Conta</a>
       <a href="admin.html" class="active">Admin</a>
     </nav>
@@ -42,7 +42,7 @@
     <div class="actions admin-actions-header">
       <a id="btnCart" class="btn btn-ghost" href="carrinho.html"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXNob3BwaW5nLWNhcnQtaWNvbiBsdWNpZGUtc2hvcHBpbmctY2FydCI+PGNpcmNsZSBjeD0iOCIgY3k9IjIxIiByPSIxIi8+PGNpcmNsZSBjeD0iMTkiIGN5PSIyMSIgcj0iMSIvPjxwYXRoIGQ9Ik0yLjA1IDIuMDVoMmwyLjY2IDEyLjQyYTIgMiAwIDAgMCAyIDEuNThoOS43OGEyIDIgMCAwIDAgMS45NS0xLjU3bDEuNjUtNy40M0g1LjEyIi8+PC9zdmc+" alt="Carrinho" style="width:24px;height:24px;vertical-align:middle;filter:invert(1)"> <span id="cartCount" class="cart-count">0</span></a>
       <a id="btnLogin" class="btn btn-outline" href="login.html">Login</a>
-      <button id="btnAdminLogout" type="button" class="btn btn-ghost">Terminar sessao</button>
+      <button id="btnAdminLogout" type="button" class="btn btn-ghost">Terminar sessão</button>
     </div>
   </div>
 </header>
@@ -66,12 +66,12 @@
   <section class="admin-header">
     <div>
       <h1 class="admin-title">Painel do administrador</h1>
-      <p class="admin-subtitle">Gestao em tempo real dos servicos, marcacoes e pedidos da oficina.</p>
+      <p class="admin-subtitle">Gestão em tempo real dos serviços, marcações e pedidos da oficina.</p>
       <div class="admin-live-controls">
-        <p id="adminUltimaAtualizacao" class="admin-sync-label">Sem atualizacao ainda.</p>
+        <p id="adminUltimaAtualizacao" class="admin-sync-label">Sem atualização ainda.</p>
         <label class="admin-auto-refresh" for="adminAutoRefreshToggle">
           <input id="adminAutoRefreshToggle" type="checkbox"/>
-          Atualizacao automatica (60s)
+          Atualização automática (60s)
         </label>
       </div>
     </div>
@@ -82,7 +82,7 @@
   </section>
 
   <!-- Navegacao por tabs -->
-  <nav class="admin-tabs-nav" role="tablist" aria-label="Secoes do painel">
+  <nav class="admin-tabs-nav" role="tablist" aria-label="Secções do painel">
     <button class="admin-tab-btn is-active" data-tab="dashboard" role="tab" aria-selected="true" aria-controls="tab-dashboard">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
       Dashboard
@@ -93,11 +93,11 @@
     </button>
     <button class="admin-tab-btn" data-tab="servicos" role="tab" aria-selected="false" aria-controls="tab-servicos">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-      Servicos
+      Serviços
     </button>
     <button class="admin-tab-btn" data-tab="marcacoes" role="tab" aria-selected="false" aria-controls="tab-marcacoes">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      Marcacoes
+      Marcações
       <span id="tabBadgeMarcacoes" class="admin-tab-badge" style="display:none">0</span>
     </button>
     <button class="admin-tab-btn" data-tab="pedidos" role="tab" aria-selected="false" aria-controls="tab-pedidos">
@@ -119,11 +119,11 @@
         <strong id="statUtilizadores" class="admin-kpi-value">0</strong>
       </div>
       <div class="admin-kpi-card">
-        <span class="admin-kpi-label">Servicos</span>
+        <span class="admin-kpi-label">Serviços</span>
         <strong id="statServicos" class="admin-kpi-value">0</strong>
       </div>
       <div class="admin-kpi-card">
-        <span class="admin-kpi-label">Marcacoes hoje</span>
+        <span class="admin-kpi-label">Marcações hoje</span>
         <strong id="statMarcacoesHoje" class="admin-kpi-value">0</strong>
       </div>
       <div class="admin-kpi-card">
@@ -137,14 +137,14 @@
       <div class="admin-kpi-card admin-kpi-card-wide">
         <span class="admin-kpi-label">Receita paga</span>
         <strong id="statReceitaTotal" class="admin-kpi-value admin-kpi-success">EUR 0.00</strong>
-        <small id="statReceitaDetalhe" class="admin-kpi-sub">Pedidos EUR 0.00 | Marcacoes EUR 0.00</small>
+        <small id="statReceitaDetalhe" class="admin-kpi-sub">Pedidos EUR 0.00 | Marcações EUR 0.00</small>
       </div>
     </div>
 
     <div class="admin-dashboard-actions">
       <button id="btnAtualizarDashboard" type="button" class="btn btn-outline">Atualizar dashboard</button>
       <div class="admin-dashboard-filters">
-        <button id="btnFiltroMarcacoesPendentes" type="button" class="admin-chip-btn">Ver marcacoes pendentes</button>
+        <button id="btnFiltroMarcacoesPendentes" type="button" class="admin-chip-btn">Ver marcações pendentes</button>
         <button id="btnFiltroPedidosPendentes" type="button" class="admin-chip-btn">Ver pedidos pendentes</button>
       </div>
     </div>
@@ -153,7 +153,7 @@
     <section class="admin-ops-grid">
       <article class="admin-card admin-ops-card">
         <div class="admin-ops-head">
-          <h2>Marcacoes pendentes</h2>
+          <h2>Marcações pendentes</h2>
           <span id="opsMarcacoesPendentesCount" class="admin-counter">0 itens</span>
         </div>
         <div id="opsMarcacoesPendentes" class="admin-ops-list">
@@ -185,7 +185,7 @@
         <div class="admin-ops-head">
           <h2>Atividade administrativa</h2>
           <div class="admin-ops-head-actions">
-            <span class="admin-counter">Ultimos eventos</span>
+            <span class="admin-counter">Últimos eventos</span>
             <button id="btnLimparAtividadeAdmin" type="button" class="admin-ops-btn">Limpar</button>
           </div>
         </div>
@@ -263,25 +263,25 @@
   <div id="tab-servicos" class="admin-tab-panel" style="display:none" role="tabpanel">
     <article id="adminServicos" class="admin-card">
       <div class="card-topo-admin">
-        <h3>Servicos</h3>
+        <h3>Serviços</h3>
         <button id="btnAtualizarServicos" type="button" class="btn btn-outline">Atualizar</button>
       </div>
 
       <div class="admin-toolbar">
-        <input id="filtroServicosTexto" type="text" class="admin-input" placeholder="Pesquisar servico por nome ou descricao"/>
-        <span id="servicosContador" class="admin-counter">0 servicos</span>
+        <input id="filtroServicosTexto" type="text" class="admin-input" placeholder="Pesquisar serviço por nome ou descrição"/>
+        <span id="servicosContador" class="admin-counter">0 serviços</span>
       </div>
 
       <form id="formServicoAdmin" class="admin-form-grid" novalidate>
-        <input id="servicoNome" type="text" class="admin-input" placeholder="Nome do servico" required/>
-        <input id="servicoPreco" type="number" min="0" step="0.01" class="admin-input" placeholder="Preco (EUR)" required/>
-        <input id="servicoDuracao" type="number" min="1" step="1" class="admin-input" placeholder="Duracao (min)" required/>
-        <input id="servicoDescricao" type="text" class="admin-input admin-form-full" placeholder="Descricao do servico"/>
-        <button type="submit" class="btn admin-form-full">Adicionar servico</button>
+        <input id="servicoNome" type="text" class="admin-input" placeholder="Nome do serviço" required/>
+        <input id="servicoPreco" type="number" min="0" step="0.01" class="admin-input" placeholder="Preço (EUR)" required/>
+        <input id="servicoDuracao" type="number" min="1" step="1" class="admin-input" placeholder="Duração (min)" required/>
+        <input id="servicoDescricao" type="text" class="admin-input admin-form-full" placeholder="Descrição do serviço"/>
+        <button type="submit" class="btn admin-form-full">Adicionar serviço</button>
       </form>
 
       <div id="listaServicosAdmin" class="admin-service-list">
-        <p class="admin-empty-state">A carregar servicos...</p>
+        <p class="admin-empty-state">A carregar serviços...</p>
       </div>
     </article>
   </div>
@@ -292,7 +292,7 @@
   <div id="tab-marcacoes" class="admin-tab-panel" style="display:none" role="tabpanel">
     <article id="adminMarcacoes" class="admin-card">
       <div class="card-topo-admin">
-        <h3>Marcacoes</h3>
+        <h3>Marcações</h3>
         <div class="admin-top-actions">
           <button id="btnExportarMarcacoesPDF" type="button" class="btn btn-pdf">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
@@ -304,7 +304,7 @@
       </div>
 
       <div class="admin-toolbar admin-toolbar-grid">
-        <input id="filtroMarcacoesTexto" type="text" class="admin-input" placeholder="Pesquisar por referencia, cliente ou servico"/>
+        <input id="filtroMarcacoesTexto" type="text" class="admin-input" placeholder="Pesquisar por referência, cliente ou serviço"/>
         <select id="filtroMarcacoesStatus" class="admin-select">
           <option value="">Todos os status</option>
           <option value="pending">Pendente</option>
@@ -317,7 +317,7 @@
           <option value="pago">Pago</option>
           <option value="falhou">Falhou</option>
         </select>
-        <input id="filtroMarcacoesDataDe" type="date" class="admin-input" title="Data de inicio"/>
+        <input id="filtroMarcacoesDataDe" type="date" class="admin-input" title="Data de início"/>
         <input id="filtroMarcacoesDataAte" type="date" class="admin-input" title="Data de fim"/>
         <button id="btnLimparFiltroMarcacoes" type="button" class="btn btn-ghost">Limpar filtros</button>
       </div>
@@ -328,18 +328,18 @@
         <table class="admin-table" id="tabelaMarcacoesAdmin">
           <thead>
             <tr>
-              <th>Referencia</th>
+              <th>Referência</th>
               <th>Cliente</th>
-              <th>Servico</th>
+              <th>Serviço</th>
               <th>Valor</th>
               <th>Data/Hora</th>
               <th>Status</th>
               <th>Pagamento</th>
-              <th>Acao</th>
+              <th>Ação</th>
             </tr>
           </thead>
           <tbody id="corpoMarcacoesAdmin">
-            <tr><td colspan="8">A carregar marcacoes...</td></tr>
+            <tr><td colspan="8">A carregar marcações...</td></tr>
           </tbody>
         </table>
       </div>
@@ -364,12 +364,12 @@
       </div>
 
       <div class="admin-toolbar admin-toolbar-grid">
-        <input id="filtroPedidosTexto" type="text" class="admin-input" placeholder="Pesquisar por cliente, email ou metodo"/>
+        <input id="filtroPedidosTexto" type="text" class="admin-input" placeholder="Pesquisar por cliente, email ou método"/>
         <select id="filtroPedidosEstado" class="admin-select">
           <option value="">Todos os estados</option>
           <option value="pendente">Pendente</option>
           <option value="em_processamento">Em processamento</option>
-          <option value="concluido">Concluido</option>
+          <option value="concluido">Concluído</option>
           <option value="cancelado">Cancelado</option>
         </select>
         <select id="filtroPedidosPagamento" class="admin-select">
@@ -378,8 +378,8 @@
           <option value="pago">Pago</option>
           <option value="falhou">Falhou</option>
         </select>
-        <input id="filtroPedidosTotalMin" type="number" min="0" step="0.01" class="admin-input" placeholder="Total minimo (EUR)"/>
-        <input id="filtroPedidosTotalMax" type="number" min="0" step="0.01" class="admin-input" placeholder="Total maximo (EUR)"/>
+        <input id="filtroPedidosTotalMin" type="number" min="0" step="0.01" class="admin-input" placeholder="Total mínimo (EUR)"/>
+        <input id="filtroPedidosTotalMax" type="number" min="0" step="0.01" class="admin-input" placeholder="Total máximo (EUR)"/>
         <button id="btnLimparFiltroPedidos" type="button" class="btn btn-ghost">Limpar filtros</button>
       </div>
 
@@ -394,7 +394,7 @@
               <th>Total</th>
               <th>Estado</th>
               <th>Pagamento</th>
-              <th>Acao</th>
+              <th>Ação</th>
             </tr>
           </thead>
           <tbody id="corpoPedidosAdmin">
@@ -410,7 +410,7 @@
 <footer>
   <div class="container footer-row">
     <div>(c) 2025 PITSTOP - Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
-    <div>Seg-Sex 09:00-13:00 / 14:00-18:00 - Sab 09:00-13:00 - Dom fechado</div>
+    <div>Seg-Sex 09:00-13:00 / 14:00-18:00 - Sáb 09:00-13:00 - Dom fechado</div>
   </div>
 </footer>
 

@@ -164,6 +164,12 @@ body::after {
 }
 
 /* ===== NAVIGATION MODERNA ===== */
+nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
 nav a {
   text-decoration: none;
   color: #e0e0eb;
@@ -172,6 +178,13 @@ nav a {
   font-size: 14px;
   position: relative;
   transition: color 0.3s ease;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 nav a::after {
@@ -480,6 +493,12 @@ footer {
 }
 
 /* ===== TABLE MODERNA ===== */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .table {
   width: 100%;
   border-collapse: separate;
@@ -524,6 +543,11 @@ footer {
 .badge:hover {
   background: rgba(10, 10, 22, 0.8);
   transform: scale(1.05);
+}
+
+/* ===== CART ===== */
+.cart-actions {
+  flex-wrap: wrap;
 }
 
 /* ===== SECTION ===== */
@@ -723,9 +747,57 @@ blockquote {
   .about-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .brand {
+    gap: 1.6rem;
+  }
+  nav a {
+    margin: 0 0.5rem;
+    font-size: 13px;
+  }
 }
 
 @media (max-width: 768px) {
+  .row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .brand {
+    order: 1;
+    width: 100%;
+    gap: 1rem;
+  }
+
+  nav {
+    order: 2;
+    width: 100%;
+    gap: 0.4rem 0.8rem;
+  }
+
+  nav a {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  .actions {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brand-logo img {
+    transform: scale(2.3);
+  }
+
+  .brand-sub {
+    font-size: 0.78rem;
+  }
+
   .hero {
     padding: 5rem 0 6rem 0;
   }
@@ -733,8 +805,8 @@ blockquote {
   .btn,
   .btn-primary,
   .btn-highlight {
-    padding: 0.8rem 1.4rem;
-    font-size: 1rem;
+    padding: 0.65rem 1.05rem;
+    font-size: 0.95rem;
   }
   
   .container {
@@ -753,11 +825,55 @@ blockquote {
   }
   
   .brand {
-    gap: 1.5rem;
+    gap: 0.9rem;
   }
   
+  nav {
+    gap: 0.35rem 0.6rem;
+  }
+
   nav a {
-    margin: 0 0.4rem;
-    font-size: 13px;
+    font-size: 12.5px;
+  }
+
+  .brand-logo {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brand-logo img {
+    transform: scale(2.1);
+  }
+
+  .footer-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .whatsapp-float {
+    width: 50px;
+    height: 50px;
+    font-size: 1.5rem;
+    bottom: 16px;
+    right: 16px;
+  }
+
+  .table {
+    min-width: 520px;
+  }
+
+  .cart-summary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .cart-actions {
+    flex-direction: column;
+  }
+
+  .cart-actions .btn {
+    width: 100%;
+    text-align: center;
   }
 }

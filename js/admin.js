@@ -214,7 +214,7 @@ function formatarDataHoraCompleta(dataRef) {
 function atualizarEtiquetaUltimaAtualizacao(dataRef) {
     if (!elementosAdmin.etiquetaUltimaAtualizacao) return;
     const textoData = formatarDataHoraCompleta(dataRef);
-    elementosAdmin.etiquetaUltimaAtualizacao.textContent = `Ultima atualizacao: ${textoData}`;
+    elementosAdmin.etiquetaUltimaAtualizacao.textContent = `Última atualização: ${textoData}`;
 }
 
 function registarSincronizacaoAdmin() {
@@ -307,11 +307,11 @@ function registarAtividadeAdmin(tituloEvento, detalheEvento) {
 
 function limparAtividadeAdmin() {
     if (!estadoAdmin.atividade.length) {
-        notificarAdmin("info", "Nao existe atividade para limpar.");
+        notificarAdmin("info", "Não existe atividade para limpar.");
         return;
     }
 
-    const confirmouLimpeza = window.confirm("Pretende limpar todo o historico de atividade administrativa?");
+    const confirmouLimpeza = window.confirm("Pretende limpar todo o histórico de atividade administrativa?");
     if (!confirmouLimpeza) return;
 
     estadoAdmin.atividade = [];
@@ -637,7 +637,7 @@ function renderizarOpsMarcacoesPendentes() {
     atualizarContadorOperacional(elementosAdmin.opsMarcacoesPendentesCount, marcacoesPendentes.length);
 
     if (!marcacoesPendentes.length) {
-        elementosAdmin.opsMarcacoesPendentes.innerHTML = "<p class=\"admin-empty-state\">Nao existem marcacoes pendentes.</p>";
+        elementosAdmin.opsMarcacoesPendentes.innerHTML = "<p class=\"admin-empty-state\">Não existem marcações pendentes.</p>";
         return;
     }
 
@@ -646,7 +646,7 @@ function renderizarOpsMarcacoesPendentes() {
         .map(marcacao => {
             const idMarcacao = escaparHtml(marcacao?._id || "");
             const clienteNome = escaparHtml(marcacao?.nome || marcacao?.clienteId?.nome || "Cliente");
-            const servicoNome = escaparHtml(marcacao?.servicoId?.nome || "Servico");
+            const servicoNome = escaparHtml(marcacao?.servicoId?.nome || "Serviço");
             const dataHora = escaparHtml(formatarDataHoraVisual(marcacao?.data, marcacao?.hora));
 
             return `
@@ -675,7 +675,7 @@ function renderizarOpsPagamentosPendentes() {
             tipo: "marcacao",
             id: String(marcacao?._id || ""),
             titulo: marcacao?.nome || marcacao?.clienteId?.nome || "Cliente",
-            detalhe: `${marcacao?.servicoId?.nome || "Servico"} - ${formatarDataHoraVisual(marcacao?.data, marcacao?.hora)}`,
+            detalhe: `${marcacao?.servicoId?.nome || "Serviço"} - ${formatarDataHoraVisual(marcacao?.data, marcacao?.hora)}`,
             ordem: obterTimestampMarcacao(marcacao)
         }));
 
@@ -695,7 +695,7 @@ function renderizarOpsPagamentosPendentes() {
     atualizarContadorOperacional(elementosAdmin.opsPagamentosPendentesCount, pagamentosPendentes.length);
 
     if (!pagamentosPendentes.length) {
-        elementosAdmin.opsPagamentosPendentes.innerHTML = "<p class=\"admin-empty-state\">Nao existem pagamentos pendentes.</p>";
+        elementosAdmin.opsPagamentosPendentes.innerHTML = "<p class=\"admin-empty-state\">Não existem pagamentos pendentes.</p>";
         return;
     }
 
@@ -706,7 +706,7 @@ function renderizarOpsPagamentosPendentes() {
             const titulo = escaparHtml(itemPendente.titulo || "Cliente");
             const detalhe = escaparHtml(itemPendente.detalhe || "-");
             const ehMarcacao = itemPendente.tipo === "marcacao";
-            const etiqueta = ehMarcacao ? "Marcacao" : "Pedido";
+            const etiqueta = ehMarcacao ? "Marcação" : "Pedido";
             const acao = ehMarcacao ? "pagar_marcacao" : "pagar_pedido";
 
             return `
@@ -738,7 +738,7 @@ function renderizarOpsPedidosEmCurso() {
     atualizarContadorOperacional(elementosAdmin.opsPedidosEmCursoCount, pedidosEmCurso.length);
 
     if (!pedidosEmCurso.length) {
-        elementosAdmin.opsPedidosEmCurso.innerHTML = "<p class=\"admin-empty-state\">Nao existem pedidos em curso.</p>";
+        elementosAdmin.opsPedidosEmCurso.innerHTML = "<p class=\"admin-empty-state\">Não existem pedidos em curso.</p>";
         return;
     }
 
@@ -830,20 +830,20 @@ function montarOpcoesSelect(valorAtual, opcoes) {
 function exportarMarcacoesCsv() {
     const listaExportar = listaFiltradaMarcacoes();
     if (!listaExportar.length) {
-        notificarAdmin("erro", "Nao existem marcacoes para exportar.");
+        notificarAdmin("erro", "Não existem marcações para exportar.");
         return;
     }
 
     const cabecalhos = [
-        "Referencia",
+        "Referência",
         "Cliente",
         "Telefone",
         "Email",
-        "Servico",
+        "Serviço",
         "Data",
         "Hora",
         "Status",
-        "Metodo Pagamento",
+        "Método Pagamento",
         "Estado Pagamento"
     ];
 
@@ -862,14 +862,14 @@ function exportarMarcacoesCsv() {
 
     const dataExportacao = new Date().toISOString().slice(0, 10);
     descarregarCsv(`marcacoes-${dataExportacao}.csv`, cabecalhos, linhas);
-    notificarAdmin("sucesso", `CSV de marcacoes exportado (${linhas.length} registos).`);
-    registarAtividadeAdmin("Exportacao CSV", `Marcacoes exportadas (${linhas.length} registos).`);
+    notificarAdmin("sucesso", `CSV de marcações exportado (${linhas.length} registos).`);
+    registarAtividadeAdmin("Exportação CSV", `Marcações exportadas (${linhas.length} registos).`);
 }
 
 function exportarPedidosCsv() {
     const listaExportar = listaFiltradaPedidos();
     if (!listaExportar.length) {
-        notificarAdmin("erro", "Nao existem pedidos para exportar.");
+        notificarAdmin("erro", "Não existem pedidos para exportar.");
         return;
     }
 
@@ -881,7 +881,7 @@ function exportarPedidosCsv() {
         "Itens",
         "Total",
         "Estado",
-        "Metodo Pagamento",
+        "Método Pagamento",
         "Estado Pagamento"
     ];
 
@@ -910,7 +910,7 @@ function exportarPedidosCsv() {
     const dataExportacao = new Date().toISOString().slice(0, 10);
     descarregarCsv(`pedidos-${dataExportacao}.csv`, cabecalhos, linhas);
     notificarAdmin("sucesso", `CSV de pedidos exportado (${linhas.length} registos).`);
-    registarAtividadeAdmin("Exportacao CSV", `Pedidos exportados (${linhas.length} registos).`);
+    registarAtividadeAdmin("Exportação CSV", `Pedidos exportados (${linhas.length} registos).`);
 }
 
 function renderizarResumoAdmin(resumoAdmin = {}) {
@@ -959,7 +959,7 @@ function renderizarServicosAdmin() {
 
     elementosAdmin.listaServicos.innerHTML = "";
     if (!servicosFiltrados.length) {
-        elementosAdmin.listaServicos.innerHTML = "<p class=\"admin-empty-state\">Nenhum servico encontrado.</p>";
+        elementosAdmin.listaServicos.innerHTML = "<p class=\"admin-empty-state\">Nenhum serviço encontrado.</p>";
         return;
     }
 
@@ -976,10 +976,10 @@ function renderizarServicosAdmin() {
         cartaoServico.innerHTML = `
             <div class="admin-service-grid">
                 <input type="text" class="admin-input" data-campo="nome" value="${nomeServico}" placeholder="Nome"/>
-                <input type="number" class="admin-input" data-campo="preco" min="0" step="0.01" value="${precoServico}" placeholder="Preco"/>
-                <input type="number" class="admin-input" data-campo="duracao" min="1" step="1" value="${duracaoServico}" placeholder="Duracao"/>
+                <input type="number" class="admin-input" data-campo="preco" min="0" step="0.01" value="${precoServico}" placeholder="Preço"/>
+                <input type="number" class="admin-input" data-campo="duracao" min="1" step="1" value="${duracaoServico}" placeholder="Duração"/>
             </div>
-            <input type="text" class="admin-service-desc" data-campo="descricao" value="${descricaoServico}" placeholder="Descricao"/>
+            <input type="text" class="admin-service-desc" data-campo="descricao" value="${descricaoServico}" placeholder="Descrição"/>
             <div class="admin-service-actions">
                 <button type="button" class="btn btn-outline" data-acao-servico="guardar" data-id="${escaparHtml(servico?._id || "")}">Guardar</button>
                 <button type="button" class="btn btn-ghost" data-acao-servico="remover" data-id="${escaparHtml(servico?._id || "")}">Remover</button>
@@ -1003,7 +1003,7 @@ function renderizarTabelaMarcacoes() {
     );
 
     if (!marcacoesFiltradas.length) {
-        renderizarEstadoTabela(elementosAdmin.corpoMarcacoes, 8, "Nenhuma marcacao encontrada.");
+        renderizarEstadoTabela(elementosAdmin.corpoMarcacoes, 8, "Nenhuma marcação encontrada.");
         sincronizarEstadoFiltrosRapidos();
         renderizarCentroOperacional();
         return;
@@ -1160,14 +1160,14 @@ async function carregarResumoAdmin() {
         renderizarResumoAdmin(resumoAdmin || {});
         return true;
     } catch (erroResumo) {
-        lidarErroAdmin(erroResumo, "Nao foi possivel carregar o resumo do admin.");
+        lidarErroAdmin(erroResumo, "Não foi possível carregar o resumo do admin.");
         return false;
     }
 }
 
 async function carregarServicosAdmin() {
     if (elementosAdmin.listaServicos) {
-        elementosAdmin.listaServicos.innerHTML = "<p class=\"admin-empty-state\">A carregar servicos...</p>";
+        elementosAdmin.listaServicos.innerHTML = "<p class=\"admin-empty-state\">A carregar serviços...</p>";
     }
 
     try {
@@ -1178,13 +1178,13 @@ async function carregarServicosAdmin() {
     } catch (erroServicos) {
         estadoAdmin.servicos = [];
         renderizarServicosAdmin();
-        lidarErroAdmin(erroServicos, "Nao foi possivel carregar os servicos.");
+        lidarErroAdmin(erroServicos, "Não foi possível carregar os serviços.");
         return false;
     }
 }
 
 async function carregarMarcacoesAdmin() {
-    renderizarEstadoTabela(elementosAdmin.corpoMarcacoes, 8, "A carregar marcacoes...");
+    renderizarEstadoTabela(elementosAdmin.corpoMarcacoes, 8, "A carregar marcações...");
 
     try {
         const respostaMarcacoes = await chamarApiAdmin("/api/admin/marcacoes?limite=200");
@@ -1194,7 +1194,7 @@ async function carregarMarcacoesAdmin() {
     } catch (erroMarcacoes) {
         estadoAdmin.marcacoes = [];
         renderizarTabelaMarcacoes();
-        lidarErroAdmin(erroMarcacoes, "Nao foi possivel carregar as marcacoes.");
+        lidarErroAdmin(erroMarcacoes, "Não foi possível carregar as marcações.");
         return false;
     }
 }
@@ -1210,7 +1210,7 @@ async function carregarPedidosAdmin() {
     } catch (erroPedidos) {
         estadoAdmin.pedidos = [];
         renderizarTabelaPedidos();
-        lidarErroAdmin(erroPedidos, "Nao foi possivel carregar os pedidos.");
+        lidarErroAdmin(erroPedidos, "Não foi possível carregar os pedidos.");
         return false;
     }
 }
@@ -1234,11 +1234,11 @@ async function carregarTudoAdmin(opcoes = {}) {
         registarSincronizacaoAdmin();
         if (!silencioso) {
             notificarAdmin("sucesso", "Painel atualizado.");
-            registarAtividadeAdmin("Sincronizacao manual", "Dados principais recarregados.");
+            registarAtividadeAdmin("Sincronização manual", "Dados principais recarregados.");
         }
     } else if (!silencioso) {
-        notificarAdmin("erro", "Nao foi possivel atualizar todo o painel.");
-        registarAtividadeAdmin("Falha de sincronizacao", "Alguns modulos nao responderam.");
+        notificarAdmin("erro", "Não foi possível atualizar todo o painel.");
+        registarAtividadeAdmin("Falha de sincronização", "Alguns módulos não responderam.");
     }
 
     definirEstadoBotao(elementosAdmin.botaoAtualizarTudo, false);
@@ -1252,9 +1252,9 @@ function validarDadosServico(dadosServico) {
     const precoServico = normalizarNumero(dadosServico?.preco);
     const duracaoServico = normalizarNumero(dadosServico?.duracao);
 
-    if (!nomeServico) return { erro: "Indique o nome do servico." };
-    if (!Number.isFinite(precoServico) || precoServico < 0) return { erro: "Preco invalido." };
-    if (!Number.isFinite(duracaoServico) || duracaoServico <= 0) return { erro: "Duracao invalida." };
+    if (!nomeServico) return { erro: "Indique o nome do serviço." };
+    if (!Number.isFinite(precoServico) || precoServico < 0) return { erro: "Preço inválido." };
+    if (!Number.isFinite(duracaoServico) || duracaoServico <= 0) return { erro: "Duração inválida." };
 
     return {
         dados: {
@@ -1286,13 +1286,13 @@ async function criarServicoAdmin(eventoSubmit) {
     definirEstadoBotao(botaoSubmit, true, "A adicionar...");
     try {
         await chamarApiAdmin("/api/admin/servicos", "POST", dados);
-        notificarAdmin("sucesso", "Servico criado com sucesso.");
+        notificarAdmin("sucesso", "Serviço criado com sucesso.");
         limparCamposFormularioServico();
         await Promise.all([carregarServicosAdmin(), carregarResumoAdmin()]);
         registarSincronizacaoAdmin();
-        registarAtividadeAdmin("Servico criado", dados.nome);
+        registarAtividadeAdmin("Serviço criado", dados.nome);
     } catch (erroCriarServico) {
-        lidarErroAdmin(erroCriarServico, "Nao foi possivel criar o servico.");
+        lidarErroAdmin(erroCriarServico, "Não foi possível criar o serviço.");
     } finally {
         definirEstadoBotao(botaoSubmit, false);
     }
@@ -1317,30 +1317,30 @@ async function guardarAlteracoesServico(idServico, cartaoServico, botaoAcao) {
     definirEstadoBotao(botaoAcao, true, "A guardar...");
     try {
         await chamarApiAdmin(`/api/admin/servicos/${idServico}`, "PATCH", dados);
-        notificarAdmin("sucesso", "Servico atualizado.");
+        notificarAdmin("sucesso", "Serviço atualizado.");
         await Promise.all([carregarServicosAdmin(), carregarResumoAdmin()]);
         registarSincronizacaoAdmin();
-        registarAtividadeAdmin("Servico atualizado", `ID ${idServico.slice(-6)}`);
+        registarAtividadeAdmin("Serviço atualizado", `ID ${idServico.slice(-6)}`);
     } catch (erroAtualizarServico) {
-        lidarErroAdmin(erroAtualizarServico, "Nao foi possivel atualizar o servico.");
+        lidarErroAdmin(erroAtualizarServico, "Não foi possível atualizar o serviço.");
     } finally {
         definirEstadoBotao(botaoAcao, false);
     }
 }
 
 async function removerServicoAdmin(idServico, botaoAcao) {
-    const confirmou = window.confirm("Tem a certeza que quer remover este servico?");
+    const confirmou = window.confirm("Tem a certeza que quer remover este serviço?");
     if (!confirmou) return;
 
     definirEstadoBotao(botaoAcao, true, "A remover...");
     try {
         await chamarApiAdmin(`/api/admin/servicos/${idServico}`, "DELETE");
-        notificarAdmin("sucesso", "Servico removido.");
+        notificarAdmin("sucesso", "Serviço removido.");
         await Promise.all([carregarServicosAdmin(), carregarResumoAdmin()]);
         registarSincronizacaoAdmin();
-        registarAtividadeAdmin("Servico removido", `ID ${idServico.slice(-6)}`);
+        registarAtividadeAdmin("Serviço removido", `ID ${idServico.slice(-6)}`);
     } catch (erroRemoverServico) {
-        lidarErroAdmin(erroRemoverServico, "Nao foi possivel remover o servico.");
+        lidarErroAdmin(erroRemoverServico, "Não foi possível remover o serviço.");
     } finally {
         definirEstadoBotao(botaoAcao, false);
     }
@@ -1358,12 +1358,12 @@ async function guardarAlteracoesMarcacao(idMarcacao, linhaTabela, botaoAcao) {
     definirEstadoBotao(botaoAcao, true, "A guardar...");
     try {
         await chamarApiAdmin(`/api/admin/marcacoes/${idMarcacao}`, "PATCH", dadosAtualizar);
-        notificarAdmin("sucesso", "Marcacao atualizada.");
+        notificarAdmin("sucesso", "Marcação atualizada.");
         await Promise.all([carregarMarcacoesAdmin(), carregarResumoAdmin()]);
         registarSincronizacaoAdmin();
-        registarAtividadeAdmin("Marcacao atualizada", `ID ${idMarcacao.slice(-6)}`);
+        registarAtividadeAdmin("Marcação atualizada", `ID ${idMarcacao.slice(-6)}`);
     } catch (erroAtualizarMarcacao) {
-        lidarErroAdmin(erroAtualizarMarcacao, "Nao foi possivel atualizar a marcacao.");
+        lidarErroAdmin(erroAtualizarMarcacao, "Não foi possível atualizar a marcação.");
     } finally {
         definirEstadoBotao(botaoAcao, false);
     }
@@ -1386,7 +1386,7 @@ async function guardarAlteracoesPedido(idPedido, linhaTabela, botaoAcao) {
         registarSincronizacaoAdmin();
         registarAtividadeAdmin("Pedido atualizado", `ID ${idPedido.slice(-6)}`);
     } catch (erroAtualizarPedido) {
-        lidarErroAdmin(erroAtualizarPedido, "Nao foi possivel atualizar o pedido.");
+        lidarErroAdmin(erroAtualizarPedido, "Não foi possível atualizar o pedido.");
     } finally {
         definirEstadoBotao(botaoAcao, false);
     }
@@ -1404,7 +1404,7 @@ async function atualizarRapidaMarcacao(idMarcacao, botaoAcao, status, estadoPaga
         registarSincronizacaoAdmin();
         return true;
     } catch (erroAtualizarMarcacaoRapida) {
-        lidarErroAdmin(erroAtualizarMarcacaoRapida, "Nao foi possivel atualizar a marcacao.");
+        lidarErroAdmin(erroAtualizarMarcacaoRapida, "Não foi possível atualizar a marcação.");
         return false;
     } finally {
         definirEstadoBotao(botaoAcao, false);
@@ -1423,7 +1423,7 @@ async function atualizarRapidoPedido(idPedido, botaoAcao, estado, estadoPagament
         registarSincronizacaoAdmin();
         return true;
     } catch (erroAtualizarPedidoRapido) {
-        lidarErroAdmin(erroAtualizarPedidoRapido, "Nao foi possivel atualizar o pedido.");
+        lidarErroAdmin(erroAtualizarPedidoRapido, "Não foi possível atualizar o pedido.");
         return false;
     } finally {
         definirEstadoBotao(botaoAcao, false);
@@ -1443,9 +1443,9 @@ async function tratarAcaoCentroOperacional(acaoOperacional, idRegisto, botaoAcao
             botaoAcao,
             "confirmed",
             estadoPagamentoAtual,
-            "Marcacao confirmada pela fila operacional."
+            "Marcação confirmada pela fila operacional."
         );
-        if (ok) registarAtividadeAdmin("Marcacao confirmada", `Registo ${id.slice(-6)} atualizado.`);
+        if (ok) registarAtividadeAdmin("Marcação confirmada", `Registo ${id.slice(-6)} atualizado.`);
         return;
     }
 
@@ -1458,9 +1458,9 @@ async function tratarAcaoCentroOperacional(acaoOperacional, idRegisto, botaoAcao
             botaoAcao,
             "cancelled",
             proximoEstadoPagamento,
-            "Marcacao cancelada pela fila operacional."
+            "Marcação cancelada pela fila operacional."
         );
-        if (ok) registarAtividadeAdmin("Marcacao cancelada", `Registo ${id.slice(-6)} atualizado.`);
+        if (ok) registarAtividadeAdmin("Marcação cancelada", `Registo ${id.slice(-6)} atualizado.`);
         return;
     }
 
@@ -1472,9 +1472,9 @@ async function tratarAcaoCentroOperacional(acaoOperacional, idRegisto, botaoAcao
             botaoAcao,
             statusAtual || "confirmed",
             "pago",
-            "Pagamento da marcacao regularizado."
+            "Pagamento da marcação regularizado."
         );
-        if (ok) registarAtividadeAdmin("Pagamento marcacao", `Marcacao ${id.slice(-6)} marcada como paga.`);
+        if (ok) registarAtividadeAdmin("Pagamento marcação", `Marcação ${id.slice(-6)} marcada como paga.`);
         return;
     }
 
@@ -1664,7 +1664,7 @@ function registarEventosPagina() {
             configurarAutoRefreshAdmin(ativar);
             guardarPreferenciaAutoRefresh(ativar);
             notificarAdmin("sucesso", ativar ? "Auto-refresh ativo (60s)." : "Auto-refresh desativado.");
-            registarAtividadeAdmin("Auto-refresh", ativar ? "Atualizacao automatica ativada." : "Atualizacao automatica desativada.");
+            registarAtividadeAdmin("Auto-refresh", ativar ? "Atualização automática ativada." : "Atualização automática desativada.");
         });
     }
 
@@ -1719,9 +1719,9 @@ function registarEventosPagina() {
                     botaoAcao,
                     "confirmed",
                     linhaTabela?.querySelector("[data-campo='pagamento']")?.value || "pendente",
-                    "Marcacao confirmada."
+                    "Marcação confirmada."
                 );
-                if (ok) registarAtividadeAdmin("Marcacao confirmada", `Registo ${idMarcacao.slice(-6)} concluido.`);
+                if (ok) registarAtividadeAdmin("Marcação confirmada", `Registo ${idMarcacao.slice(-6)} concluído.`);
                 return;
             }
 
@@ -1732,9 +1732,9 @@ function registarEventosPagina() {
                     botaoAcao,
                     statusAtual,
                     "pago",
-                    "Marcacao marcada como paga."
+                    "Marcação marcada como paga."
                 );
-                if (ok) registarAtividadeAdmin("Pagamento marcacao", `Registo ${idMarcacao.slice(-6)} marcado como pago.`);
+                if (ok) registarAtividadeAdmin("Pagamento marcação", `Registo ${idMarcacao.slice(-6)} marcado como pago.`);
                 return;
             }
 
@@ -1746,9 +1746,9 @@ function registarEventosPagina() {
                     botaoAcao,
                     "cancelled",
                     proximoEstadoPagamento,
-                    "Marcacao cancelada."
+                    "Marcação cancelada."
                 );
-                if (ok) registarAtividadeAdmin("Marcacao cancelada", `Registo ${idMarcacao.slice(-6)} cancelado.`);
+                if (ok) registarAtividadeAdmin("Marcação cancelada", `Registo ${idMarcacao.slice(-6)} cancelado.`);
             }
         });
     }
@@ -1908,13 +1908,13 @@ function adicionarRodapePdf(doc) {
 
 function exportarMarcacoesPdf() {
     if (typeof window.jspdf === "undefined" && typeof window.jsPDF === "undefined") {
-        mostrarToastAdmin("erro", "Biblioteca PDF nao disponivel. Verifique a ligacao.");
+        mostrarToastAdmin("erro", "Biblioteca PDF não disponível. Verifique a ligação.");
         return;
     }
 
     const lista = listaFiltradaMarcacoes();
     if (!lista.length) {
-        mostrarToastAdmin("info", "Sem marcacoes para exportar com os filtros atuais.");
+        mostrarToastAdmin("info", "Sem marcações para exportar com os filtros atuais.");
         return;
     }
 
@@ -1936,7 +1936,7 @@ function exportarMarcacoesPdf() {
     doc.text("Gerado em: " + dataStr + " às " + horaStr, doc.internal.pageSize.getWidth() - 14, 18, { align: "right" });
 
     // Tabela
-    const cabecalhos = [["Referencia", "Cliente", "Servico", "Valor (EUR)", "Data / Hora", "Status", "Pagamento"]];
+    const cabecalhos = [["Referência", "Cliente", "Serviço", "Valor (EUR)", "Data / Hora", "Status", "Pagamento"]];
     const linhas = lista.map(function(m) {
         return [
             String(m.referencia || m._id || "").slice(-8).toUpperCase(),
@@ -1966,12 +1966,12 @@ function exportarMarcacoesPdf() {
 
     const nomeArquivo = "marcacoes-pitstop-" + dataStr.replace(/\//g, "-") + ".pdf";
     doc.save(nomeArquivo);
-    mostrarToastAdmin("sucesso", "PDF de marcacoes gerado com " + lista.length + " registos.");
+    mostrarToastAdmin("sucesso", "PDF de marcações gerado com " + lista.length + " registos.");
 }
 
 function exportarPedidosPdf() {
     if (typeof window.jspdf === "undefined" && typeof window.jsPDF === "undefined") {
-        mostrarToastAdmin("erro", "Biblioteca PDF nao disponivel. Verifique a ligacao.");
+        mostrarToastAdmin("erro", "Biblioteca PDF não disponível. Verifique a ligação.");
         return;
     }
 

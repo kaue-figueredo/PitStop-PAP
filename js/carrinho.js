@@ -26,7 +26,7 @@ function renderCart() {
 
   if (listaItensCarrinho.length === 0) {
     // Estado vazio do carrinho.
-    corpoTabelaCarrinho.innerHTML = '<tr><td colspan="5" style="text-align:center;">O carrinho esta vazio.</td></tr>';
+    corpoTabelaCarrinho.innerHTML = '<tr><td colspan="5" style="text-align:center;">O carrinho está vazio.</td></tr>';
     document.getElementById("grandTotal").textContent = "0.00";
     return;
   }
@@ -87,14 +87,14 @@ async function checkout() {
 
   if (listaItensCarrinho.length === 0) {
     // Nao permite checkout sem itens.
-    elementoMensagem.textContent = "O carrinho esta vazio.";
+    elementoMensagem.textContent = "O carrinho está vazio.";
     return;
   }
 
   const utilizadorId = utilizadorSessao.id || utilizadorSessao._id || "";
   if (!utilizadorId) {
     // Protege contra sessao incompleta/corrompida.
-    elementoMensagem.textContent = "Sessao invalida. Faca login novamente.";
+    elementoMensagem.textContent = "Sessão inválida. Faça login novamente.";
     return;
   }
 
