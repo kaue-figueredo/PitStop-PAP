@@ -131,9 +131,9 @@
         });
         const data = await res.json();
         if (contador) {
-          contador.textContent = res.ok
+          contador.textContent = (res.ok && data?.emailEnviado)
             ? "Email reenviado! Verifica a tua caixa de entrada."
-            : (data?.erro || "Erro ao reenviar o email.");
+            : (data?.msg || data?.erro || "Erro ao reenviar o email.");
         }
       } catch {
         if (contador) contador.textContent = "Não foi possível reenviar o email.";
@@ -184,16 +184,27 @@
         if (acoes) acoes.style.display = "flex";
 
         if (data.emailVerificacaoPendente) {
-          document.getElementById("sucessoTexto").textContent =
-            "Conta criada! Enviámos um email de verificação para " + email + ".";
-          document.getElementById("emailAviso").style.display = "block";
+          document.getElementById("sucessoTexto").textContent = data.emailEnviado
+            ? ("Conta criada! Enviámos um email de verificação para " + email + ".")
+            : ("Conta criada, mas não foi possível enviar o email de verificação para " + email + ".");
+          const emailAviso = document.getElementById("emailAviso");
+          emailAviso.style.display = "block";
+          emailAviso.textContent = data.emailEnviado
+            ? "Verifica a tua caixa de entrada e clica no link de confirmação antes de fazeres login."
+            : "Ainda não foi possível enviar o email de verificação. Corrige o SMTP e usa o botão abaixo para reenviar.";
           const btnReenviar = document.getElementById("btnReenviarEmail");
           if (btnReenviar) {
             btnReenviar.onclick = () => reenviarEmailVerificacao(email);
           }
           const contador = document.getElementById("sucessoContador");
-          if (contador) contador.textContent = "A aguardar verificação...";
-          iniciarPollingVerificacao(email);
+          if (contador) {
+            contador.textContent = data.emailEnviado
+              ? "A aguardar verificação..."
+              : (data.msg || "O email de verificação ainda não foi enviado.");
+          }
+          if (data.emailEnviado) {
+            iniciarPollingVerificacao(email);
+          }
         } else {
           const btnReenviar = document.getElementById("btnReenviarEmail");
           if (btnReenviar) btnReenviar.style.display = "none";

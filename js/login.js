@@ -141,11 +141,14 @@ async function submeterLogin(eventoSubmit) {
                             body: JSON.stringify({ email: emailLogin })
                         });
                         const d = await r.json();
+                        const reenvioComSucesso = r.ok && d?.emailEnviado;
                         definirMensagemLogin(
-                            r.ok ? "Email de verificação reenviado! Verifica a caixa de entrada." : (d.erro || "Erro ao reenviar."),
-                            r.ok ? "success" : "error"
+                            reenvioComSucesso
+                                ? "Email de verificação reenviado! Verifica a caixa de entrada."
+                                : (d?.msg || d?.erro || "Erro ao reenviar."),
+                            reenvioComSucesso ? "success" : "error"
                         );
-                        if (r.ok) btnReenvio.remove();
+                        if (reenvioComSucesso) btnReenvio.remove();
                     } catch {
                         definirMensagemLogin("Erro de ligação ao servidor.", "error");
                     } finally {
