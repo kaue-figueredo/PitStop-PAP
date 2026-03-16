@@ -6,6 +6,7 @@ function obterUrlApiBase() {
 
 let categoriaAtiva = "";
 let todosOsProdutos = [];
+let estadoProdutos = "idle";
 
 function tProdutos(chave, fallback) {
     try {
@@ -67,6 +68,13 @@ function renderizarProdutos(lista) {
     });
 }
 
+function renderizarMensagemProdutos(chave, fallback, cor = "#aaa") {
+    const container = document.getElementById("produtosLista");
+    if (!container) return;
+
+    container.innerHTML = `<p style="color:${cor};grid-column:1/-1;text-align:center;padding:2rem;">${tProdutos(chave, fallback)}</p>`;
+}
+
 function filtrarEMostrar() {
     const texto = (document.getElementById("produtosSearch")?.value || "").toLowerCase().trim();
     const cat = categoriaAtiva;
@@ -88,18 +96,21 @@ async function carregarProdutos() {
     const container = document.getElementById("produtosLista");
     if (!container) return;
 
-    container.innerHTML = `<p style="color:#aaa;grid-column:1/-1;text-align:center;padding:2rem;">${tProdutos("products.loading", "A carregar produtos...")}</p>`;
+    estadoProdutos = "loading";
+    renderizarMensagemProdutos("products.loading", "A carregar produtos...");
 
     try {
         const resp = await fetch(`${obterUrlApiBase()}/api/produtos`);
         if (!resp.ok) throw new Error("Erro HTTP " + resp.status);
         const produtos = await resp.json();
         todosOsProdutos = produtos;
+        estadoProdutos = "loaded";
 
         filtrarEMostrar();
     } catch (err) {
+        estadoProdutos = "error";
         console.error("Erro ao carregar produtos:", err);
-        container.innerHTML = `<p style="color:#ff4d4d;grid-column:1/-1;text-align:center;padding:2rem;">${tProdutos("products.loadError", "Erro ao carregar produtos. Tenta recarregar a pagina.")}</p>`;
+        renderizarMensagemProdutos("products.loadError", "Erro ao carregar produtos. Tenta recarregar a pagina.", "#ff4d4d");
     }
 }
 
@@ -125,5 +136,17 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("langchange", () => {
-    filtrarEMostrar();
+    if (estadoProdutos === "loading") {
+        renderizarMensagemProdutos("products.loading", "A carregar produtos...");
+        return;
+    }
+
+    if (estadoProdutos === "error") {
+        renderizarMensagemProdutos("products.loadError", "Erro ao carregar produtos. Tenta recarregar a pagina.", "#ff4d4d");
+        return;
+    }
+
+    if (estadoProdutos === "loaded") {
+        filtrarEMostrar();
+    }
 });
