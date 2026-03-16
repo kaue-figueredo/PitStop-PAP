@@ -95,7 +95,10 @@ module.exports = {
                     idPedido: pedidoCriado._id,
                     itens: pedidoCriado.itens,
                     total: pedidoCriado.total,
-                    metodoPagamento: pedidoCriado.metodoPagamento
+                    metodoPagamento: pedidoCriado.metodoPagamento,
+                    cliente: pedidoCriado.cliente,
+                    endereco: pedidoCriado.endereco,
+                    notas: pedidoCriado.notas
                 }),
                 "confirmacao_pedido"
             );

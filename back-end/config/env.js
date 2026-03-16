@@ -34,7 +34,7 @@ const CONFIG = {
     SMTP_PORT: Number(process.env.SMTP_PORT) || 587,
     SMTP_SECURE: parseBoolean(process.env.SMTP_SECURE, false),
     SMTP_USER: (process.env.SMTP_USER || "").trim(),
-    SMTP_PASS: process.env.SMTP_PASS || "",
+    SMTP_PASS: (process.env.SMTP_PASS || "").replace(/\s+/g, ""),
     SMTP_FROM_NAME: (process.env.SMTP_FROM_NAME || "PITSTOP Fast Service").trim(),
     SMTP_FROM_EMAIL: (process.env.SMTP_FROM_EMAIL || "").trim(),
     CLOUDINARY_CLOUD_NAME: (process.env.CLOUDINARY_CLOUD_NAME || "").trim(),

@@ -4,6 +4,15 @@ function limparTexto(valorOriginal) {
     return typeof valorOriginal === "string" ? valorOriginal.trim() : "";
 }
 
+function escaparHtml(valorOriginal) {
+    return String(valorOriginal || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
 function formatarDataHora(dataTexto, horaTexto) {
     const data = limparTexto(dataTexto);
     const hora = limparTexto(horaTexto);
@@ -46,10 +55,51 @@ function montarHtmlListaItens(itens = []) {
         const nome = limparTexto(item?.nome) || "Item";
         const quantidade = Math.max(1, Number(item?.quantidade) || 1);
         const preco = formatarMoeda(Number(item?.preco) || 0);
-        return `<li>${nome} - ${quantidade} x ${preco}</li>`;
+        return `<li>${escaparHtml(nome)} - ${quantidade} x ${escaparHtml(preco)}</li>`;
     });
 
     return `<ul>${linhas.join("")}</ul>`;
+}
+
+function montarLinhasClientePedido(cliente = {}, endereco = {}, notas = "") {
+    const nome = limparTexto(cliente?.nome);
+    const email = limparTexto(cliente?.email);
+    const telefone = limparTexto(cliente?.telefone);
+    const morada = limparTexto(endereco?.morada);
+    const codigoPostal = limparTexto(endereco?.codigoPostal);
+    const localidade = limparTexto(endereco?.localidade);
+    const nota = limparTexto(notas);
+
+    const linhas = [];
+    if (nome) linhas.push({ label: "Nome", valor: nome });
+    if (email) linhas.push({ label: "Email", valor: email });
+    if (telefone) linhas.push({ label: "Telefone", valor: telefone });
+    if (morada) linhas.push({ label: "Morada", valor: morada });
+    if (codigoPostal || localidade) linhas.push({ label: "Localidade", valor: [codigoPostal, localidade].filter(Boolean).join(" ") });
+    if (nota) linhas.push({ label: "Notas", valor: nota });
+
+    return linhas;
+}
+
+function montarTextoDadosPedido(cliente = {}, endereco = {}, notas = "") {
+    const linhas = montarLinhasClientePedido(cliente, endereco, notas);
+    if (!linhas.length) return [];
+    return [
+        "Dados do cliente:",
+        ...linhas.map(linha => `${linha.label}: ${linha.valor}`)
+    ];
+}
+
+function montarHtmlDadosPedido(cliente = {}, endereco = {}, notas = "") {
+    const linhas = montarLinhasClientePedido(cliente, endereco, notas);
+    if (!linhas.length) return "";
+
+    return `
+        <p><strong>Dados do cliente:</strong></p>
+        <ul>
+            ${linhas.map(linha => `<li><strong>${escaparHtml(linha.label)}:</strong> ${escaparHtml(linha.valor)}</li>`).join("")}
+        </ul>
+    `;
 }
 
 async function enviarConfirmacaoMarcacao({
@@ -240,7 +290,10 @@ async function enviarConfirmacaoPedido({
     idPedido,
     itens,
     total,
-    metodoPagamento
+    metodoPagamento,
+    cliente,
+    endereco,
+    notas
 }) {
     const emailDestino = limparTexto(para);
     if (!emailDestino) return { enviado: false, motivo: "sem_destino" };
@@ -265,17 +318,20 @@ async function enviarConfirmacaoPedido({
         ...itensTexto,
         "",
         `Metodo de pagamento: ${pagamento}`,
-        `Total: ${totalFormatado}`
+        `Total: ${totalFormatado}`,
+        "",
+        ...montarTextoDadosPedido(cliente, endereco, notas)
     ].join("\n");
 
     const html = `
-        <p>Ola ${nome || "cliente"},</p>
+        <p>Ola ${escaparHtml(nome || "cliente")},</p>
         <p>Recebemos o seu pedido com sucesso.</p>
-        <p><strong>Referencia:</strong> ${referencia}</p>
+        <p><strong>Referencia:</strong> ${escaparHtml(referencia)}</p>
         <p><strong>Itens:</strong></p>
         ${montarHtmlListaItens(itens)}
-        <p><strong>Metodo de pagamento:</strong> ${pagamento}</p>
-        <p><strong>Total:</strong> ${totalFormatado}</p>
+        <p><strong>Metodo de pagamento:</strong> ${escaparHtml(pagamento)}</p>
+        <p><strong>Total:</strong> ${escaparHtml(totalFormatado)}</p>
+        ${montarHtmlDadosPedido(cliente, endereco, notas)}
     `;
 
     return enviarEmail({ para: emailDestino, assunto, texto, html });
