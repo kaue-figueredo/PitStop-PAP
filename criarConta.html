@@ -191,7 +191,7 @@
           emailAviso.style.display = "block";
           emailAviso.textContent = data.emailEnviado
             ? "Verifica a tua caixa de entrada e clica no link de confirmação antes de fazeres login."
-            : "Ainda não foi possível enviar o email de verificação. Corrige o SMTP e usa o botão abaixo para reenviar.";
+            : "Ainda não foi possível enviar o email de verificação. Corrige a configuração de email e usa o botão abaixo para reenviar.";
           const btnReenviar = document.getElementById("btnReenviarEmail");
           if (btnReenviar) {
             btnReenviar.onclick = () => reenviarEmailVerificacao(email);
