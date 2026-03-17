@@ -568,6 +568,14 @@ nav a.active::after {
   color: #9aa2bf;
 }
 
+.admin-order-items {
+  display: inline-block;
+  margin-top: 0.28rem;
+  max-width: 320px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
 .admin-action-btn {
   border: 1px solid rgba(255, 109, 109, 0.7);
   border-radius: 999px;

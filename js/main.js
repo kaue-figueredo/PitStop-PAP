@@ -24,6 +24,37 @@ function atualizarBotaoLoginHeader() {
   botaoLogin.title = "Login";
 }
 
+function prepararMenuHamburger() {
+  const header = document.querySelector(".header");
+  const row = header?.querySelector(".row");
+  const nav = header?.querySelector("nav");
+  if (!header || !row || !nav) {
+    return { header, nav, toggle: null };
+  }
+
+  if (!nav.id) {
+    nav.id = "mainNav";
+  }
+
+  let toggle = header.querySelector(".nav-toggle");
+  if (!toggle) {
+    toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "nav-toggle";
+    toggle.setAttribute("aria-controls", nav.id);
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "Abrir menu");
+    toggle.innerHTML = [
+      '<span class="nav-toggle-line"></span>',
+      '<span class="nav-toggle-line"></span>',
+      '<span class="nav-toggle-line"></span>'
+    ].join("");
+    row.insertBefore(toggle, nav);
+  }
+
+  return { header, nav, toggle };
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   document.documentElement.classList.add("js");
   atualizarBotaoLoginHeader();
@@ -41,9 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  const toggle = document.querySelector(".nav-toggle");
-  const header = document.querySelector(".header");
-  const nav = document.getElementById("mainNav");
+  const { toggle, header, nav } = prepararMenuHamburger();
 
   if (toggle && header && nav) {
     const setMenuOpen = (open) => {
@@ -59,6 +88,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     nav.querySelectorAll("a").forEach(link => {
       link.addEventListener("click", () => setMenuOpen(false));
+    });
+
+    document.addEventListener("click", eventoClique => {
+      if (!header.classList.contains("nav-open")) return;
+      if (header.contains(eventoClique.target)) return;
+      setMenuOpen(false);
+    });
+
+    document.addEventListener("keydown", eventoTeclado => {
+      if (eventoTeclado.key === "Escape") {
+        setMenuOpen(false);
+      }
     });
 
     window.addEventListener("resize", () => {

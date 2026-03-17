@@ -113,6 +113,24 @@
         </div>
       </div>
 
+      <fieldset id="paymentDeliveryOptions" class="pagamento-metodos pagamento-entrega">
+        <legend data-i18n="payment.deliveryMethod">Entrega das pecas</legend>
+
+        <label class="metodo-opcao">
+          <input type="radio" name="tipoEntrega" value="morada" checked/>
+          <span class="metodo-titulo" data-i18n="payment.deliveryHomeTitle">Receber em casa</span>
+          <small class="metodo-descricao" data-i18n="payment.deliveryHomeDesc">As pecas seguem para a morada indicada no checkout.</small>
+        </label>
+
+        <label class="metodo-opcao">
+          <input type="radio" name="tipoEntrega" value="oficina"/>
+          <span class="metodo-titulo" data-i18n="payment.deliveryWorkshopTitle">Enviar para a oficina para montagem</span>
+          <small class="metodo-descricao" data-i18n="payment.deliveryWorkshopDesc">As pecas seguem diretamente para a PITSTOP e avisamos por email quando chegarem.</small>
+        </label>
+      </fieldset>
+
+      <p id="deliveryHint" class="pagamento-hint escondido" data-i18n="payment.deliveryWorkshopHint">Ao escolher oficina, nao precisa de preencher a morada. As pecas vao diretamente para a PITSTOP.</p>
+
       <fieldset class="pagamento-metodos">
         <legend data-i18n="payment.paymentMethod">Método de pagamento</legend>
 
@@ -208,7 +226,7 @@
       </div>
 
       <div class="resumo-nota">
-        <p data-i18n="payment.workshopNote">A oficina valida o pedido e confirma os detalhes finais por contacto direto.</p>
+        <p id="summaryNoteText" data-i18n="payment.deliveryHomeNote">Entregamos para a morada indicada e confirmamos os detalhes finais por contacto direto.</p>
       </div>
     </aside>
   </section>

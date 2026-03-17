@@ -31,6 +31,8 @@ const elementosPagamento = {
   campoMorada: document.getElementById("paymentFieldAddress"),
   campoCodigoPostal: document.getElementById("paymentFieldPostalCode"),
   campoLocalidade: document.getElementById("paymentFieldCity"),
+  campoEntrega: document.getElementById("paymentDeliveryOptions"),
+  dicaEntrega: document.getElementById("deliveryHint"),
   termos: document.getElementById("paymentTerms"),
   notas: document.getElementById("paymentNotes"),
   metodoExtra: document.getElementById("metodoExtra"),
@@ -42,7 +44,8 @@ const elementosPagamento = {
   resumoItens: document.getElementById("summaryItems"),
   resumoSubtotal: document.getElementById("summarySubtotal"),
   resumoTaxa: document.getElementById("summaryFee"),
-  resumoTotal: document.getElementById("summaryTotal")
+  resumoTotal: document.getElementById("summaryTotal"),
+  notaResumo: document.getElementById("summaryNoteText")
 };
 
 let itensCarrinhoCache = [];
@@ -229,10 +232,24 @@ function obterMetodoSelecionado() {
   return radioSelecionado ? radioSelecionado.value : "";
 }
 
+function obterTipoEntregaSelecionado() {
+  const radioSelecionado = document.querySelector("input[name='tipoEntrega']:checked");
+  return radioSelecionado ? radioSelecionado.value : "morada";
+}
+
 function setObrigatorioCampoEndereco(ativo) {
-  if (elementosPagamento.morada) elementosPagamento.morada.required = ativo;
-  if (elementosPagamento.codigoPostal) elementosPagamento.codigoPostal.required = ativo;
-  if (elementosPagamento.localidade) elementosPagamento.localidade.required = ativo;
+  if (elementosPagamento.morada) {
+    elementosPagamento.morada.required = ativo;
+    elementosPagamento.morada.disabled = !ativo;
+  }
+  if (elementosPagamento.codigoPostal) {
+    elementosPagamento.codigoPostal.required = ativo;
+    elementosPagamento.codigoPostal.disabled = !ativo;
+  }
+  if (elementosPagamento.localidade) {
+    elementosPagamento.localidade.required = ativo;
+    elementosPagamento.localidade.disabled = !ativo;
+  }
 }
 
 function mostrarCamposEndereco(ativo) {
@@ -248,6 +265,55 @@ function mostrarCamposEndereco(ativo) {
   });
 
   setObrigatorioCampoEndereco(ativo);
+}
+
+function atualizarNotaResumo() {
+  if (!elementosPagamento.notaResumo) return;
+
+  if (tipoFluxoAtual === TIPOS_FLUXO.MARCACAO) {
+    definirTextoTraduzido(
+      elementosPagamento.notaResumo,
+      "payment.workshopNote",
+      "A oficina valida o pedido e confirma os detalhes finais por contacto direto."
+    );
+    return;
+  }
+
+  if (obterTipoEntregaSelecionado() === "oficina") {
+    definirTextoTraduzido(
+      elementosPagamento.notaResumo,
+      "payment.deliveryWorkshopNote",
+      "As pecas seguem para a oficina e recebe um email quando estiverem prontas para montagem."
+    );
+    return;
+  }
+
+  definirTextoTraduzido(
+    elementosPagamento.notaResumo,
+    "payment.deliveryHomeNote",
+    "Entregamos para a morada indicada e confirmamos os detalhes finais por contacto direto."
+  );
+}
+
+function atualizarCamposEntrega() {
+  if (tipoFluxoAtual === TIPOS_FLUXO.MARCACAO) {
+    if (elementosPagamento.campoEntrega) elementosPagamento.campoEntrega.classList.add("escondido");
+    if (elementosPagamento.dicaEntrega) elementosPagamento.dicaEntrega.classList.add("escondido");
+    mostrarCamposEndereco(false);
+    atualizarNotaResumo();
+    return;
+  }
+
+  if (elementosPagamento.campoEntrega) elementosPagamento.campoEntrega.classList.remove("escondido");
+
+  const entregaNaOficina = obterTipoEntregaSelecionado() === "oficina";
+  mostrarCamposEndereco(!entregaNaOficina);
+
+  if (elementosPagamento.dicaEntrega) {
+    elementosPagamento.dicaEntrega.classList.toggle("escondido", !entregaNaOficina);
+  }
+
+  atualizarNotaResumo();
 }
 
 function configurarPaginaPorFluxo() {
@@ -270,7 +336,7 @@ function configurarPaginaPorFluxo() {
       definirTextoTraduzido(elementosPagamento.botaoVoltar, "payment.backToBooking", "Voltar a marcacao");
     }
 
-    mostrarCamposEndereco(false);
+    atualizarCamposEntrega();
     return;
   }
 
@@ -288,7 +354,7 @@ function configurarPaginaPorFluxo() {
     definirTextoTraduzido(elementosPagamento.botaoVoltar, "payment.backToCart", "Voltar ao carrinho");
   }
 
-  mostrarCamposEndereco(true);
+  atualizarCamposEntrega();
 }
 
 function atualizarCamposMetodo() {
@@ -457,6 +523,7 @@ function recolherDadosFormulario() {
     codigoPostal: normalizarTexto(elementosPagamento.codigoPostal?.value).toUpperCase(),
     localidade: normalizarTexto(elementosPagamento.localidade?.value),
     metodoPagamento: obterMetodoSelecionado(),
+    tipoEntrega: tipoFluxoAtual === TIPOS_FLUXO.CARRINHO ? obterTipoEntregaSelecionado() : "morada",
     mbway: normalizarNumeros(elementosPagamento.inputMbway?.value),
     cartaoUltimos4: normalizarNumeros(elementosPagamento.inputCartao?.value),
     notas: normalizarTexto(elementosPagamento.notas?.value),
@@ -490,9 +557,11 @@ function validarFormularioPagamento(dadosFormulario) {
     if (!itensCarrinhoCache.length) {
       return tPagamento("payment.validationCartEmpty", "O carrinho esta vazio. Adicione servicos antes de pagar.");
     }
-    if (!dadosFormulario.morada) return tPagamento("payment.validationAddress", "Preencha a morada.");
-    if (!dadosFormulario.codigoPostal) return tPagamento("payment.validationPostal", "Preencha o codigo postal.");
-    if (!dadosFormulario.localidade) return tPagamento("payment.validationCity", "Preencha a localidade.");
+    if (dadosFormulario.tipoEntrega !== "oficina") {
+      if (!dadosFormulario.morada) return tPagamento("payment.validationAddress", "Preencha a morada.");
+      if (!dadosFormulario.codigoPostal) return tPagamento("payment.validationPostal", "Preencha o codigo postal.");
+      if (!dadosFormulario.localidade) return tPagamento("payment.validationCity", "Preencha a localidade.");
+    }
   }
 
   if (tipoFluxoAtual === TIPOS_FLUXO.MARCACAO) {
@@ -523,18 +592,21 @@ function mapearItensParaPedido() {
 }
 
 function construirPayloadPedido(dadosFormulario) {
+  const tipoEntrega = dadosFormulario.tipoEntrega === "oficina" ? "oficina" : "morada";
+
   return {
     itens: mapearItensParaPedido(),
     metodoPagamento: dadosFormulario.metodoPagamento,
+    tipoEntrega,
     cliente: {
       nome: dadosFormulario.nome,
       telefone: dadosFormulario.telefone,
       email: dadosFormulario.email
     },
     endereco: {
-      morada: dadosFormulario.morada,
-      codigoPostal: dadosFormulario.codigoPostal,
-      localidade: dadosFormulario.localidade
+      morada: tipoEntrega === "oficina" ? "" : dadosFormulario.morada,
+      codigoPostal: tipoEntrega === "oficina" ? "" : dadosFormulario.codigoPostal,
+      localidade: tipoEntrega === "oficina" ? "" : dadosFormulario.localidade
     },
     notas: dadosFormulario.notas
   };
@@ -804,6 +876,10 @@ function iniciarPaginaPagamento() {
 
   document.querySelectorAll("input[name='metodoPagamento']").forEach(radioMetodo => {
     radioMetodo.addEventListener("change", atualizarCamposMetodo);
+  });
+
+  document.querySelectorAll("input[name='tipoEntrega']").forEach(radioEntrega => {
+    radioEntrega.addEventListener("change", atualizarCamposEntrega);
   });
 
   elementosPagamento.formulario.addEventListener("submit", submeterPagamento);

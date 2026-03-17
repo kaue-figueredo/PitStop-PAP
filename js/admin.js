@@ -546,11 +546,12 @@ function listaFiltradaPedidos() {
         const clienteNome = textoMinusculo(pedido?.cliente?.nome || pedido?.userId?.nome);
         const clienteEmail = textoMinusculo(pedido?.cliente?.email || pedido?.userId?.email);
         const metodoPagamento = textoMinusculo(pedido?.metodoPagamento);
+        const tipoEntrega = textoMinusculo(obterRotuloEntregaPedido(pedido));
         const itensTexto = Array.isArray(pedido?.itens)
             ? pedido.itens.map(item => textoMinusculo(item?.nome)).join(" ")
             : "";
 
-        const bucketTexto = `${clienteNome} ${clienteEmail} ${metodoPagamento} ${itensTexto}`;
+        const bucketTexto = `${clienteNome} ${clienteEmail} ${metodoPagamento} ${tipoEntrega} ${itensTexto}`;
         if (textoPesquisa && !bucketTexto.includes(textoPesquisa)) return false;
 
         if (filtroEstado && textoMinusculo(pedido?.estado) !== filtroEstado) return false;
@@ -625,6 +626,49 @@ function encontrarMarcacaoPorId(idMarcacao) {
 function encontrarPedidoPorId(idPedido) {
     const id = String(idPedido || "");
     return estadoAdmin.pedidos.find(pedido => String(pedido?._id || "") === id) || null;
+}
+
+function pedidoVaiParaOficina(pedido) {
+    return textoMinusculo(pedido?.tipoEntrega) === "oficina";
+}
+
+function pedidoTemPecasRecebidasNaOficina(pedido) {
+    return Boolean(pedido?.pecasRecebidasNaOficinaEm);
+}
+
+function obterRotuloEntregaPedido(pedido) {
+    return pedidoVaiParaOficina(pedido) ? "Oficina" : "Morada";
+}
+
+function obterDetalheEntregaPedido(pedido) {
+    if (pedidoVaiParaOficina(pedido)) {
+        if (pedidoTemPecasRecebidasNaOficina(pedido)) {
+            return `Pecas recebidas em ${formatarDataVisual(pedido?.pecasRecebidasNaOficinaEm)}`;
+        }
+        return "A aguardar chegada das pecas";
+    }
+
+    const partesMorada = [
+        normalizarTexto(pedido?.endereco?.morada),
+        normalizarTexto(pedido?.endereco?.codigoPostal),
+        normalizarTexto(pedido?.endereco?.localidade)
+    ].filter(Boolean);
+
+    return partesMorada.join(", ") || "Morada a confirmar";
+}
+
+function formatarResumoItensPedido(pedido) {
+    if (!Array.isArray(pedido?.itens) || !pedido.itens.length) {
+        return "Sem pecas associadas";
+    }
+
+    return pedido.itens
+        .map(itemPedido => {
+            const nome = normalizarTexto(itemPedido?.nome) || "Peca";
+            const quantidade = Math.max(1, Number(itemPedido?.quantidade) || 1);
+            return `${nome} x${quantidade}`;
+        })
+        .join(" | ");
 }
 
 function renderizarOpsMarcacoesPendentes() {
@@ -751,6 +795,8 @@ function renderizarOpsPedidosEmCurso() {
             const estadoPedido = textoMinusculo(pedido?.estado);
             const etiquetaEstado = estadoPedido === "em_processamento" ? "Em processamento" : "Pendente";
             const classeEtiqueta = estadoPedido === "em_processamento" ? "is-info" : "is-warning";
+            const entregaPedido = obterRotuloEntregaPedido(pedido);
+            const podeMarcarChegada = pedidoVaiParaOficina(pedido) && !pedidoTemPecasRecebidasNaOficina(pedido);
 
             return `
                 <article class="admin-ops-item">
@@ -758,10 +804,11 @@ function renderizarOpsPedidosEmCurso() {
                         <p class="admin-ops-title">${clienteNome}</p>
                         <span class="admin-ops-tag ${classeEtiqueta}">${etiquetaEstado}</span>
                     </div>
-                    <p class="admin-ops-meta">${totalPedido} - ${escaparHtml(formatarDataVisual(pedido?.data))}</p>
+                    <p class="admin-ops-meta">${totalPedido} - ${escaparHtml(formatarDataVisual(pedido?.data))} - ${escaparHtml(entregaPedido)}</p>
                     <div class="admin-ops-actions">
                         <button type="button" class="admin-ops-btn" data-ops-action="processar_pedido" data-id="${idPedido}">Processar</button>
                         <button type="button" class="admin-ops-btn is-success" data-ops-action="concluir_pedido" data-id="${idPedido}">Concluir</button>
+                        ${podeMarcarChegada ? `<button type="button" class="admin-ops-btn" data-ops-action="receber_oficina" data-id="${idPedido}">Pecas chegaram</button>` : ""}
                         <button type="button" class="admin-ops-btn is-danger" data-ops-action="cancelar_pedido" data-id="${idPedido}">Cancelar</button>
                     </div>
                 </article>
@@ -1095,7 +1142,7 @@ function renderizarTabelaPedidos() {
     );
 
     if (!pedidosFiltrados.length) {
-        renderizarEstadoTabela(elementosAdmin.corpoPedidos, 6, "Nenhum pedido encontrado.");
+        renderizarEstadoTabela(elementosAdmin.corpoPedidos, 7, "Nenhum pedido encontrado.");
         sincronizarEstadoFiltrosRapidos();
         renderizarCentroOperacional();
         return;
@@ -1108,17 +1155,22 @@ function renderizarTabelaPedidos() {
             const clienteNome = escaparHtml(pedido?.cliente?.nome || pedido?.userId?.nome || "-");
             const clienteEmail = escaparHtml(pedido?.cliente?.email || pedido?.userId?.email || "-");
             const clienteTelefone = escaparHtml(pedido?.cliente?.telefone || pedido?.userId?.telefone || "-");
+            const resumoItens = escaparHtml(formatarResumoItensPedido(pedido));
             const totalPedido = formatarMoeda(pedido?.total || 0);
             const estadoPedido = normalizarTexto(pedido?.estado || "pendente");
             const estadoPagamento = normalizarTexto(pedido?.estadoPagamento || "pendente");
             const metodoPagamento = escaparHtml(pedido?.metodoPagamento || "-");
+            const entregaPedido = escaparHtml(obterRotuloEntregaPedido(pedido));
+            const detalheEntrega = escaparHtml(obterDetalheEntregaPedido(pedido));
+            const podeMarcarChegada = pedidoVaiParaOficina(pedido) && !pedidoTemPecasRecebidasNaOficina(pedido);
 
             return `
                 <tr data-id="${idPedido}">
                     <td>${escaparHtml(dataPedido)}</td>
                     <td>
                         <strong>${clienteNome}</strong><br/>
-                        <small>${clienteEmail} | ${clienteTelefone}</small>
+                        <small>${clienteEmail} | ${clienteTelefone}</small><br/>
+                        <small class="admin-order-items">Pecas: ${resumoItens}</small>
                     </td>
                     <td>${escaparHtml(totalPedido)}</td>
                     <td><span class="${obterBadgeStatusGeral(estadoPedido)}">${escaparHtml(estadoPedido)}</span></td>
@@ -1127,11 +1179,16 @@ function renderizarTabelaPedidos() {
                         <small>${metodoPagamento}</small>
                     </td>
                     <td>
+                        <strong>${entregaPedido}</strong><br/>
+                        <small>${detalheEntrega}</small>
+                    </td>
+                    <td>
                         <div class="admin-row-actions">
                             <div class="admin-quick-actions">
                                 <button type="button" class="admin-quick-btn" data-acao-pedido="concluir_pagar" data-id="${idPedido}">
                                     Concluir + Pago
                                 </button>
+                                ${podeMarcarChegada ? `<button type="button" class="admin-quick-btn" data-acao-pedido="receber_oficina" data-id="${idPedido}">Pecas chegaram</button>` : ""}
                                 <button type="button" class="admin-quick-btn is-danger" data-acao-pedido="cancelar" data-id="${idPedido}">
                                     Cancelar
                                 </button>
@@ -1411,12 +1468,13 @@ async function atualizarRapidaMarcacao(idMarcacao, botaoAcao, status, estadoPaga
     }
 }
 
-async function atualizarRapidoPedido(idPedido, botaoAcao, estado, estadoPagamento, mensagemSucesso) {
+async function atualizarRapidoPedido(idPedido, botaoAcao, estado, estadoPagamento, mensagemSucesso, extras = {}) {
     definirEstadoBotao(botaoAcao, true, "A aplicar...");
     try {
         await chamarApiAdmin(`/api/admin/pedidos/${idPedido}`, "PATCH", {
             estado,
-            estadoPagamento
+            estadoPagamento,
+            ...extras
         });
         notificarAdmin("sucesso", mensagemSucesso);
         await Promise.all([carregarPedidosAdmin(), carregarResumoAdmin()]);
@@ -1489,6 +1547,22 @@ async function tratarAcaoCentroOperacional(acaoOperacional, idRegisto, botaoAcao
             "Pedido colocado em processamento."
         );
         if (ok) registarAtividadeAdmin("Pedido em processamento", `Pedido ${id.slice(-6)} em curso.`);
+        return;
+    }
+
+    if (acao === "receber_oficina") {
+        const pedido = encontrarPedidoPorId(id);
+        const estadoAtual = normalizarTexto(pedido?.estado || "pendente");
+        const estadoPagamentoAtual = normalizarTexto(pedido?.estadoPagamento || "pendente");
+        const ok = await atualizarRapidoPedido(
+            id,
+            botaoAcao,
+            estadoAtual || "pendente",
+            estadoPagamentoAtual || "pendente",
+            "Cliente avisado de que as pecas chegaram a oficina.",
+            { pecasRecebidasNaOficina: true }
+        );
+        if (ok) registarAtividadeAdmin("Chegada a oficina", `Pedido ${id.slice(-6)} com pecas recebidas.`);
         return;
     }
 
@@ -1778,6 +1852,22 @@ function registarEventosPagina() {
                     "Pedido concluido e pago."
                 );
                 if (ok) registarAtividadeAdmin("Pedido concluido", `Pedido ${idPedido.slice(-6)} fechado.`);
+                return;
+            }
+
+            if (acaoPedido === "receber_oficina") {
+                const pedido = encontrarPedidoPorId(idPedido);
+                const estadoAtual = normalizarTexto(pedido?.estado || "pendente");
+                const estadoPagamentoAtual = normalizarTexto(pedido?.estadoPagamento || "pendente");
+                const ok = await atualizarRapidoPedido(
+                    idPedido,
+                    botaoAcao,
+                    estadoAtual || "pendente",
+                    estadoPagamentoAtual || "pendente",
+                    "Cliente avisado de que as pecas chegaram a oficina.",
+                    { pecasRecebidasNaOficina: true }
+                );
+                if (ok) registarAtividadeAdmin("Chegada a oficina", `Pedido ${idPedido.slice(-6)} com pecas recebidas.`);
                 return;
             }
 
