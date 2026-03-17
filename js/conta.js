@@ -26,7 +26,18 @@ const elementosConta = {
     listaMarcacoes: document.getElementById("marcacoesLista"),
     listaCompras: document.getElementById("comprasLista"),
     listaHistorico: document.getElementById("historicoLista"),
+    listaAtividade: document.getElementById("atividadeLista"),
     contadorCompras: document.getElementById("contadorCompras"),
+    resumoMarcacaoData: document.getElementById("resumoMarcacaoData"),
+    resumoMarcacaoMeta: document.getElementById("resumoMarcacaoMeta"),
+    resumoCompraData: document.getElementById("resumoCompraData"),
+    resumoCompraMeta: document.getElementById("resumoCompraMeta"),
+    resumoOficinaData: document.getElementById("resumoOficinaData"),
+    resumoOficinaMeta: document.getElementById("resumoOficinaMeta"),
+    resumoPendenciasData: document.getElementById("resumoPendenciasData"),
+    resumoPendenciasMeta: document.getElementById("resumoPendenciasMeta"),
+    tabsConta: Array.from(document.querySelectorAll(".conta-tab")),
+    paineisConta: Array.from(document.querySelectorAll("[data-account-panel]")),
     botaoAdminPainel: document.getElementById("botaoAdminPainel"),
     botaoLogout: document.getElementById("botaoLogout")
 };
@@ -36,6 +47,7 @@ let listaMotosCache = [];
 let listaMarcacoesFuturasCache = [];
 let listaPedidosCache = [];
 let listaHistoricoCache = [];
+let painelContaAtual = "all";
 
 // Lida com JSON guardado no localStorage de forma segura.
 function lerObjetoStorage(chaveStorage) {
@@ -159,6 +171,30 @@ function traduzirConta(chaveTraducao, textoFallback, parametros = null) {
     return textoTraduzido;
 }
 
+function obterIdiomaConta() {
+    return window.i18n?.getLang?.() || document.documentElement.lang || "pt";
+}
+
+function obterLocaleConta() {
+    const idiomaAtual = obterIdiomaConta();
+    if (idiomaAtual === "en") return "en-GB";
+    if (idiomaAtual === "hi") return "hi-IN";
+    return "pt-PT";
+}
+
+function obterDataMarcacao(marcacaoItem) {
+    if (!marcacaoItem?.data) return null;
+
+    const horaMarcacao = String(marcacaoItem?.hora || "00:00");
+    const dataMarcacao = new Date(`${marcacaoItem.data}T${horaMarcacao}:00`);
+    return Number.isNaN(dataMarcacao.getTime()) ? null : dataMarcacao;
+}
+
+function obterDataPedido(pedidoItem) {
+    const dataPedido = new Date(pedidoItem?.data || "");
+    return Number.isNaN(dataPedido.getTime()) ? null : dataPedido;
+}
+
 // Preenche cabecalho do perfil com dados da sessao.
 function preencherDadosPerfil(usuarioAtual) {
     if (!usuarioAtual) return;
@@ -208,12 +244,21 @@ function atualizarEstatisticasConta() {
 function formatarDataVisual(dataTexto) {
     if (!dataTexto) return "-";
 
-    const dataConvertida = new Date(`${dataTexto}T00:00:00`);
-    if (Number.isNaN(dataConvertida.getTime())) {
-        return dataTexto;
+    let dataConvertida = null;
+
+    if (dataTexto instanceof Date) {
+        dataConvertida = dataTexto;
+    } else if (/^\d{4}-\d{2}-\d{2}$/.test(String(dataTexto))) {
+        dataConvertida = new Date(`${dataTexto}T00:00:00`);
+    } else {
+        dataConvertida = new Date(dataTexto);
     }
 
-    return dataConvertida.toLocaleDateString("pt-PT", {
+    if (Number.isNaN(dataConvertida.getTime())) {
+        return String(dataTexto);
+    }
+
+    return dataConvertida.toLocaleDateString(obterLocaleConta(), {
         day: "2-digit",
         month: "2-digit",
         year: "numeric"
@@ -224,14 +269,11 @@ function formatarDataVisual(dataTexto) {
 function formatarDataHoraVisual(dataTexto, horaTexto) {
     const dataFormatada = formatarDataVisual(dataTexto);
     const horaFormatada = horaTexto || "--:--";
-    return `${dataFormatada} as ${horaFormatada}`;
+    return `${dataFormatada} ${traduzirConta("account.atTime", "as")} ${horaFormatada}`;
 }
 
 function formatarMoeda(valorNumero) {
-    const idiomaAtual = window.i18n?.getLang?.() || document.documentElement.lang || "pt";
-    const localeMoeda = idiomaAtual === "en" ? "en-GB" : idiomaAtual === "hi" ? "hi-IN" : "pt-PT";
-
-    return new Intl.NumberFormat(localeMoeda, {
+    return new Intl.NumberFormat(obterLocaleConta(), {
         style: "currency",
         currency: "EUR"
     }).format(Number(valorNumero || 0));
@@ -311,7 +353,7 @@ function renderizarTabelaMotos(listaMotos) {
     elementosConta.corpoTabelaMotos.innerHTML = "";
 
     if (!Array.isArray(listaMotos) || listaMotos.length === 0) {
-        renderizarLinhaMensagemTabela("Nenhuma moto registada.");
+        renderizarLinhaMensagemTabela(traduzirConta("account.noBikes", "Nenhuma moto registada."));
         return;
     }
 
@@ -340,6 +382,227 @@ function renderizarEstadoLista(elementoLista, textoMensagem) {
     elementoLista.innerHTML = `<p class="estado-vazio">${escaparHtml(textoMensagem)}</p>`;
 }
 
+function aplicarPainelConta(nomePainel) {
+    painelContaAtual = nomePainel || "all";
+
+    elementosConta.tabsConta.forEach(tabConta => {
+        tabConta.classList.toggle("is-active", tabConta.dataset.accountTab === painelContaAtual);
+    });
+
+    elementosConta.paineisConta.forEach(painelConta => {
+        const nomePainelAtual = painelConta.dataset.accountPanel || "";
+        const mostrarPainel =
+            painelContaAtual === "all" ||
+            nomePainelAtual === painelContaAtual ||
+            (painelContaAtual === "history" && nomePainelAtual === "activity");
+
+        painelConta.classList.toggle("escondido", !mostrarPainel);
+    });
+}
+
+function contarItensPedido(pedidoItem) {
+    if (!Array.isArray(pedidoItem?.itens)) return 0;
+    return pedidoItem.itens.reduce((totalItens, itemPedido) => {
+        return totalItens + Math.max(1, Number(itemPedido?.quantidade) || 1);
+    }, 0);
+}
+
+function obterEstadoOficinaPedido(pedidoItem) {
+    if (pedidoItem?.tipoEntrega !== "oficina") return "nao_aplicavel";
+    return pedidoItem?.pecasRecebidasNaOficinaEm ? "pronto" : "em_transito";
+}
+
+function classeEstadoOficinaPedido(pedidoItem) {
+    const estadoOficina = obterEstadoOficinaPedido(pedidoItem);
+    if (estadoOficina === "pronto") return "status-confirmed";
+    if (estadoOficina === "em_transito") return "status-processing";
+    return "status-pending";
+}
+
+function textoEstadoOficinaPedido(pedidoItem) {
+    const estadoOficina = obterEstadoOficinaPedido(pedidoItem);
+    if (estadoOficina === "pronto") {
+        return traduzirConta("account.orderWorkshopReady", "Pronto para montagem");
+    }
+
+    if (estadoOficina === "em_transito") {
+        return traduzirConta("account.orderWorkshopTransit", "A caminho da oficina");
+    }
+
+    return "";
+}
+
+function criarUrlMarcacaoMontagem(pedidoItem) {
+    const urlMarcacao = new URL("marcacao.html", window.location.href);
+    if (pedidoItem?._id) {
+        urlMarcacao.searchParams.set("pedido", pedidoItem._id);
+        urlMarcacao.searchParams.set("origem", "oficina");
+    }
+    return urlMarcacao.toString();
+}
+
+function atualizarResumoConta() {
+    const proximaMarcacao = [...listaMarcacoesFuturasCache]
+        .sort((marcacaoA, marcacaoB) => {
+            const dataA = obterDataMarcacao(marcacaoA)?.getTime() || 0;
+            const dataB = obterDataMarcacao(marcacaoB)?.getTime() || 0;
+            return dataA - dataB;
+        })[0];
+
+    if (elementosConta.resumoMarcacaoData) {
+        elementosConta.resumoMarcacaoData.textContent = proximaMarcacao
+            ? formatarDataHoraVisual(proximaMarcacao.data, proximaMarcacao.hora)
+            : "--";
+    }
+
+    if (elementosConta.resumoMarcacaoMeta) {
+        elementosConta.resumoMarcacaoMeta.textContent = proximaMarcacao
+            ? `${proximaMarcacao?.servicoId?.nome || traduzirConta("account.serviceFallback", "Servico")} | ${proximaMarcacao?.referenceNumber || "--"}`
+            : traduzirConta("account.summaryNextBookingEmpty", "Sem marcacoes ativas neste momento.");
+    }
+
+    const ultimoPedido = [...listaPedidosCache]
+        .sort((pedidoA, pedidoB) => {
+            const dataA = obterDataPedido(pedidoA)?.getTime() || 0;
+            const dataB = obterDataPedido(pedidoB)?.getTime() || 0;
+            return dataB - dataA;
+        })[0];
+
+    if (elementosConta.resumoCompraData) {
+        elementosConta.resumoCompraData.textContent = ultimoPedido
+            ? formatarMoeda(ultimoPedido.total || 0)
+            : "--";
+    }
+
+    if (elementosConta.resumoCompraMeta) {
+        elementosConta.resumoCompraMeta.textContent = ultimoPedido
+            ? `${traduzirConta("account.orderRef", "Pedido")} #${obterReferenciaPedido(ultimoPedido)} | ${formatarDataVisual(ultimoPedido.data)}`
+            : traduzirConta("account.summaryLastOrderEmpty", "Ainda sem compras registadas.");
+    }
+
+    const pedidosOficina = listaPedidosCache.filter(pedidoItem => pedidoItem?.tipoEntrega === "oficina");
+    const pedidosOficinaProntos = pedidosOficina.filter(pedidoItem => pedidoItem?.pecasRecebidasNaOficinaEm);
+
+    if (elementosConta.resumoOficinaData) {
+        elementosConta.resumoOficinaData.textContent = String(pedidosOficina.length);
+    }
+
+    if (elementosConta.resumoOficinaMeta) {
+        if (!pedidosOficina.length) {
+            elementosConta.resumoOficinaMeta.textContent = traduzirConta(
+                "account.summaryWorkshopEmpty",
+                "Sem pecas pendentes para montagem."
+            );
+        } else if (pedidosOficinaProntos.length) {
+            elementosConta.resumoOficinaMeta.textContent = traduzirConta(
+                "account.summaryWorkshopReadyMeta",
+                "{{count}} pronto(s) para marcar montagem.",
+                { count: pedidosOficinaProntos.length }
+            );
+        } else {
+            elementosConta.resumoOficinaMeta.textContent = traduzirConta(
+                "account.summaryWorkshopTransitMeta",
+                "{{count}} pedido(s) a caminho da oficina.",
+                { count: pedidosOficina.length }
+            );
+        }
+    }
+
+    const pedidosPendentes = listaPedidosCache.filter(pedidoItem => pedidoItem?.estadoPagamento !== "pago").length;
+    const marcacoesPendentes = listaMarcacoesFuturasCache.filter(marcacaoItem => marcacaoItem?.estadoPagamento !== "pago").length;
+    const totalPendencias = pedidosPendentes + marcacoesPendentes;
+
+    if (elementosConta.resumoPendenciasData) {
+        elementosConta.resumoPendenciasData.textContent = String(totalPendencias);
+    }
+
+    if (elementosConta.resumoPendenciasMeta) {
+        elementosConta.resumoPendenciasMeta.textContent = totalPendencias
+            ? traduzirConta(
+                "account.summaryPendingPaymentsMeta",
+                "{{orders}} compra(s) e {{bookings}} marcacao(oes) com pagamento pendente.",
+                { orders: pedidosPendentes, bookings: marcacoesPendentes }
+            )
+            : traduzirConta("account.summaryPendingPaymentsEmpty", "Tudo regularizado.");
+    }
+}
+
+function construirAtividadesRecentes() {
+    const atividadesPedidos = listaPedidosCache.map(pedidoItem => ({
+        tipo: "order",
+        chave: `pedido-${pedidoItem?._id || Math.random()}`,
+        data: obterDataPedido(pedidoItem),
+        titulo: `${traduzirConta("account.activityOrder", "Compra")} #${obterReferenciaPedido(pedidoItem)}`,
+        detalhe: `${contarItensPedido(pedidoItem)} ${traduzirConta("account.activityItems", "itens")} | ${formatarMoeda(pedidoItem?.total || 0)}`,
+        badge: pedidoItem?.tipoEntrega === "oficina"
+            ? textoEstadoOficinaPedido(pedidoItem) || textoStatusPedido(pedidoItem?.estado)
+            : textoStatusPedido(pedidoItem?.estado),
+        badgeClasse: pedidoItem?.tipoEntrega === "oficina"
+            ? classeEstadoOficinaPedido(pedidoItem)
+            : classeStatusPedido(pedidoItem?.estado)
+    }));
+
+    const atividadesMarcacoes = listaMarcacoesFuturasCache.map(marcacaoItem => ({
+        tipo: "booking",
+        chave: `marcacao-${marcacaoItem?._id || Math.random()}`,
+        data: obterDataMarcacao(marcacaoItem),
+        titulo: traduzirConta("account.activityUpcomingBooking", "Marcacao agendada"),
+        detalhe: `${marcacaoItem?.servicoId?.nome || traduzirConta("account.serviceFallback", "Servico")} | ${formatarDataHoraVisual(marcacaoItem?.data, marcacaoItem?.hora)}`,
+        badge: textoStatusMarcacao(marcacaoItem?.status),
+        badgeClasse: classeStatusMarcacao(marcacaoItem?.status)
+    }));
+
+    const atividadesHistorico = listaHistoricoCache.map(marcacaoItem => ({
+        tipo: "history",
+        chave: `historico-${marcacaoItem?._id || Math.random()}`,
+        data: obterDataMarcacao(marcacaoItem),
+        titulo: traduzirConta("account.activityCompletedService", "Servico concluido"),
+        detalhe: `${marcacaoItem?.servicoId?.nome || traduzirConta("account.serviceFallback", "Servico")} | ${formatarDataHoraVisual(marcacaoItem?.data, marcacaoItem?.hora)}`,
+        badge: traduzirConta("account.activityDone", "Concluido"),
+        badgeClasse: "status-confirmed"
+    }));
+
+    return [...atividadesPedidos, ...atividadesMarcacoes, ...atividadesHistorico]
+        .filter(atividadeItem => atividadeItem.data instanceof Date && !Number.isNaN(atividadeItem.data.getTime()))
+        .sort((atividadeA, atividadeB) => atividadeB.data.getTime() - atividadeA.data.getTime())
+        .slice(0, 6);
+}
+
+function criarItemAtividade(atividadeItem) {
+    const itemAtividade = document.createElement("article");
+    itemAtividade.className = `atividade-item atividade-${atividadeItem.tipo}`;
+    itemAtividade.innerHTML = `
+        <div class="atividade-conteudo">
+            <p class="atividade-titulo">${escaparHtml(atividadeItem.titulo)}</p>
+            <p class="atividade-detalhe">${escaparHtml(atividadeItem.detalhe)}</p>
+        </div>
+        <div class="atividade-lateral">
+            <span class="status-pill ${escaparHtml(atividadeItem.badgeClasse)}">${escaparHtml(atividadeItem.badge)}</span>
+            <p class="atividade-data">${escaparHtml(atividadeItem.data.toLocaleDateString(obterLocaleConta(), { day: "2-digit", month: "2-digit", year: "numeric" }))}</p>
+        </div>
+    `;
+    return itemAtividade;
+}
+
+function renderizarAtividadeRecente() {
+    if (!elementosConta.listaAtividade) return;
+
+    const listaAtividade = construirAtividadesRecentes();
+    elementosConta.listaAtividade.innerHTML = "";
+
+    if (!listaAtividade.length) {
+        renderizarEstadoLista(
+            elementosConta.listaAtividade,
+            traduzirConta("account.noActivity", "Ainda sem atividade recente na conta.")
+        );
+        return;
+    }
+
+    listaAtividade.forEach(atividadeItem => {
+        elementosConta.listaAtividade.appendChild(criarItemAtividade(atividadeItem));
+    });
+}
+
 // Traduz status tecnico para classe CSS visual.
 function classeStatusMarcacao(statusMarcacao) {
     if (statusMarcacao === "pending") return "status-pending";
@@ -349,9 +612,9 @@ function classeStatusMarcacao(statusMarcacao) {
 
 // Traduz status tecnico para texto apresentado ao cliente.
 function textoStatusMarcacao(statusMarcacao) {
-    if (statusMarcacao === "pending") return "Pendente";
-    if (statusMarcacao === "cancelled") return "Cancelada";
-    return "Confirmada";
+    if (statusMarcacao === "pending") return traduzirConta("account.bookingStatusPending", "Pendente");
+    if (statusMarcacao === "cancelled") return traduzirConta("account.bookingStatusCancelled", "Cancelada");
+    return traduzirConta("account.bookingStatusConfirmed", "Confirmada");
 }
 
 function classeStatusPedido(statusPedido) {
@@ -462,8 +725,8 @@ async function cancelarMarcacao(idMarcacao, referenciaMarcacao) {
 
 // Cria card visual de uma marcacao futura com acoes.
 function criarCardMarcacao(marcacaoItem) {
-    const servicoNome = marcacaoItem?.servicoId?.nome || "Serviço";
-    const referenciaMarcacao = marcacaoItem?.referenceNumber || "Sem referência";
+    const servicoNome = marcacaoItem?.servicoId?.nome || traduzirConta("account.serviceFallback", "Servico");
+    const referenciaMarcacao = marcacaoItem?.referenceNumber || traduzirConta("account.noReference", "Sem referencia");
     const statusMarcacao = marcacaoItem?.status || "confirmed";
 
     const cartaoMarcacao = document.createElement("article");
@@ -500,7 +763,7 @@ function criarCardMarcacao(marcacaoItem) {
     acoesMarcacao.className = "marcacao-acoes";
 
     const botaoRemarcar = criarBotaoAcaoMarcacao(
-        "Remarcar",
+        traduzirConta("account.bookingActionReschedule", "Remarcar"),
         "conta-btn conta-btn-outline",
         function aoClicarRemarcar() {
             guardarDadosRemarcacao(marcacaoItem);
@@ -508,7 +771,7 @@ function criarCardMarcacao(marcacaoItem) {
     );
 
     const botaoCancelar = criarBotaoAcaoMarcacao(
-        "Cancelar",
+        traduzirConta("account.bookingActionCancel", "Cancelar"),
         "conta-btn conta-btn-primary",
         function aoClicarCancelar() {
             cancelarMarcacao(marcacaoItem?._id, referenciaMarcacao);
@@ -532,7 +795,10 @@ function renderizarMarcacoesFuturas(listaMarcacoesFuturas) {
     elementosConta.listaMarcacoes.innerHTML = "";
 
     if (!Array.isArray(listaMarcacoesFuturas) || listaMarcacoesFuturas.length === 0) {
-        renderizarEstadoLista(elementosConta.listaMarcacoes, "Não existem marcações ativas.");
+        renderizarEstadoLista(
+            elementosConta.listaMarcacoes,
+            traduzirConta("account.noActiveBookings", "Nao existem marcacoes ativas.")
+        );
         return;
     }
 
@@ -580,9 +846,14 @@ function criarCardPedido(pedidoItem) {
         pedidoItem.itens.forEach(itemPedido => {
             const linhaItem = document.createElement("div");
             linhaItem.className = "pedido-item";
+            const quantidadeItem = Math.max(1, Number(itemPedido?.quantidade) || 1);
+            const precoItem = Number(itemPedido?.preco || 0);
             linhaItem.innerHTML = `
-                <span>${escaparHtml(itemPedido?.nome || traduzirConta("account.orderFallbackItem", "Peca"))}</span>
-                <strong>x${Math.max(1, Number(itemPedido?.quantidade) || 1)}</strong>
+                <div>
+                    <span>${escaparHtml(itemPedido?.nome || traduzirConta("account.orderFallbackItem", "Peca"))}</span>
+                    <small class="pedido-item-meta">${escaparHtml(`${quantidadeItem} x ${formatarMoeda(precoItem)}`)}</small>
+                </div>
+                <strong>${escaparHtml(formatarMoeda(quantidadeItem * precoItem))}</strong>
             `;
             listaItens.appendChild(linhaItem);
         });
@@ -612,8 +883,37 @@ function criarCardPedido(pedidoItem) {
 
     cartaoPedido.appendChild(topoPedido);
     cartaoPedido.appendChild(metaPedido);
+
+    if (pedidoItem?.tipoEntrega === "oficina") {
+        const badgeOficina = document.createElement("div");
+        badgeOficina.className = "pedido-oficina";
+        badgeOficina.innerHTML = `
+            <span class="status-pill ${classeEstadoOficinaPedido(pedidoItem)}">${escaparHtml(textoEstadoOficinaPedido(pedidoItem))}</span>
+        `;
+        cartaoPedido.appendChild(badgeOficina);
+    }
+
     cartaoPedido.appendChild(listaItens);
     cartaoPedido.appendChild(notaPedido);
+
+    const acoesPedido = document.createElement("div");
+    acoesPedido.className = "pedido-acoes";
+
+    if (pedidoItem?.tipoEntrega === "oficina" && pedidoItem?.pecasRecebidasNaOficinaEm) {
+        const botaoMontagem = document.createElement("a");
+        botaoMontagem.className = "conta-btn conta-btn-primary";
+        botaoMontagem.href = criarUrlMarcacaoMontagem(pedidoItem);
+        botaoMontagem.textContent = traduzirConta("account.orderActionBookFitting", "Marcar montagem");
+        acoesPedido.appendChild(botaoMontagem);
+    }
+
+    const botaoVerPecas = document.createElement("a");
+    botaoVerPecas.className = "conta-btn conta-btn-outline";
+    botaoVerPecas.href = "produtos.html";
+    botaoVerPecas.textContent = traduzirConta("account.orderActionViewParts", "Ver mais pecas");
+    acoesPedido.appendChild(botaoVerPecas);
+
+    cartaoPedido.appendChild(acoesPedido);
 
     return cartaoPedido;
 }
@@ -647,7 +947,7 @@ function criarItemHistorico(marcacaoHistorico) {
 
     const servicoHistorico = document.createElement("p");
     servicoHistorico.className = "historico-servico";
-    servicoHistorico.textContent = marcacaoHistorico?.servicoId?.nome || "Serviço";
+    servicoHistorico.textContent = marcacaoHistorico?.servicoId?.nome || traduzirConta("account.serviceFallback", "Servico");
 
     const dataHistorico = document.createElement("p");
     dataHistorico.className = "historico-data";
@@ -666,7 +966,10 @@ function renderizarHistorico(listaHistorico) {
     elementosConta.listaHistorico.innerHTML = "";
 
     if (!Array.isArray(listaHistorico) || listaHistorico.length === 0) {
-        renderizarEstadoLista(elementosConta.listaHistorico, "Ainda não existem serviços concluídos.");
+        renderizarEstadoLista(
+            elementosConta.listaHistorico,
+            traduzirConta("account.noCompletedServices", "Ainda nao existem servicos concluidos.")
+        );
         return;
     }
 
@@ -710,6 +1013,8 @@ async function carregarMarcacoes() {
 
         renderizarMarcacoesFuturas(listaMarcacoesFuturasCache);
         renderizarHistorico(listaHistoricoCache);
+        atualizarResumoConta();
+        renderizarAtividadeRecente();
         atualizarEstatisticasConta();
     } catch (erroMarcacoes) {
         const redirecionado = lidarComErroApi(erroMarcacoes, "Não foi possível carregar marcações.");
@@ -730,6 +1035,8 @@ async function carregarPedidos() {
         const respostaPedidos = await chamarApiPrivada("/api/pedidos/minhas");
         listaPedidosCache = Array.isArray(respostaPedidos) ? respostaPedidos : [];
         renderizarPedidos(listaPedidosCache);
+        atualizarResumoConta();
+        renderizarAtividadeRecente();
         atualizarEstatisticasConta();
     } catch (erroPedidos) {
         const redirecionado = lidarComErroApi(
@@ -841,8 +1148,19 @@ function registarEventosPagina() {
         elementosConta.botaoLogout.addEventListener("click", terminarSessao);
     }
 
+    elementosConta.tabsConta.forEach(tabConta => {
+        tabConta.addEventListener("click", function aoClicarTabConta() {
+            aplicarPainelConta(tabConta.dataset.accountTab || "all");
+        });
+    });
+
     document.addEventListener("langchange", function aoMudarIdioma() {
+        renderizarTabelaMotos(listaMotosCache);
+        renderizarMarcacoesFuturas(listaMarcacoesFuturasCache);
+        renderizarHistorico(listaHistoricoCache);
         renderizarPedidos(listaPedidosCache);
+        renderizarAtividadeRecente();
+        atualizarResumoConta();
     });
 }
 
@@ -866,7 +1184,10 @@ async function iniciarPaginaConta() {
     if (!validarSessaoInicial()) return;
 
     registarEventosPagina();
+    aplicarPainelConta("all");
     atualizarEstatisticasConta();
+    atualizarResumoConta();
+    renderizarAtividadeRecente();
     limparMensagemConta();
 
     await Promise.all([

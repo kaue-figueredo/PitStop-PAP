@@ -79,6 +79,31 @@
     <p id="contaMensagem" class="conta-mensagem" role="status" aria-live="polite"></p>
   </section>
 
+  <section class="conta-insights">
+    <div class="conta-summary-grid">
+      <article class="conta-card resumo-card destaque-card">
+        <p class="resumo-eyebrow" data-i18n="account.summaryNextBooking">Proxima marcacao</p>
+        <h3 id="resumoMarcacaoData">--</h3>
+        <p id="resumoMarcacaoMeta" class="resumo-meta">Sem marcacoes ativas neste momento.</p>
+      </article>
+      <article class="conta-card resumo-card">
+        <p class="resumo-eyebrow" data-i18n="account.summaryLastOrder">Ultima compra</p>
+        <h3 id="resumoCompraData">--</h3>
+        <p id="resumoCompraMeta" class="resumo-meta">Ainda sem compras registadas.</p>
+      </article>
+      <article class="conta-card resumo-card">
+        <p class="resumo-eyebrow" data-i18n="account.summaryWorkshop">Pecas para oficina</p>
+        <h3 id="resumoOficinaData">0</h3>
+        <p id="resumoOficinaMeta" class="resumo-meta">Sem pecas pendentes para montagem.</p>
+      </article>
+      <article class="conta-card resumo-card">
+        <p class="resumo-eyebrow" data-i18n="account.summaryPendingPayments">Pagamentos pendentes</p>
+        <h3 id="resumoPendenciasData">0</h3>
+        <p id="resumoPendenciasMeta" class="resumo-meta">Tudo regularizado.</p>
+      </article>
+    </div>
+  </section>
+
   <section class="conta-layout">
     <aside class="conta-card perfil-card">
       <div class="perfil-topo">
@@ -113,7 +138,41 @@
     </aside>
 
     <div class="conta-principal">
-      <article class="conta-card">
+      <article class="conta-card conta-quick-card">
+        <div class="card-topo">
+          <div class="card-topo-texto">
+            <h3 data-i18n="account.quickActions">Acoes rapidas</h3>
+            <p class="card-subtitulo" data-i18n="account.quickActionsSubtitle">Atalhos diretos para o que faz mais na oficina.</p>
+          </div>
+        </div>
+        <div class="conta-quick-grid">
+          <a class="conta-quick-link conta-quick-link-primary" href="marcacao.html" data-i18n="account.quickBook">Marcar servico</a>
+          <a class="conta-quick-link" href="produtos.html" data-i18n="account.quickProducts">Ver pecas</a>
+          <a class="conta-quick-link" href="carrinho.html" data-i18n="account.quickCart">Abrir carrinho</a>
+          <a class="conta-quick-link" href="https://wa.me/351924911520" target="_blank" rel="noreferrer" data-i18n="account.quickWhatsApp">Falar com a oficina</a>
+        </div>
+      </article>
+
+      <div class="conta-tabs" role="tablist" aria-label="Secoes da conta">
+        <button type="button" class="conta-tab is-active" data-account-tab="all" data-i18n="account.tabOverview">Visao geral</button>
+        <button type="button" class="conta-tab" data-account-tab="bikes" data-i18n="account.tabBikes">Motos</button>
+        <button type="button" class="conta-tab" data-account-tab="bookings" data-i18n="account.tabBookings">Marcacoes</button>
+        <button type="button" class="conta-tab" data-account-tab="orders" data-i18n="account.tabOrders">Compras</button>
+        <button type="button" class="conta-tab" data-account-tab="history" data-i18n="account.tabHistory">Historico</button>
+      </div>
+
+      <article class="conta-card" data-account-panel="activity">
+        <div class="card-topo">
+          <div class="card-topo-texto">
+            <h3 data-i18n="account.recentActivity">Atividade recente</h3>
+            <p class="card-subtitulo" data-i18n="account.recentActivitySubtitle">Um resumo rapido da conta, compras e oficina.</p>
+          </div>
+        </div>
+        <div id="atividadeLista" class="lista-conteudo">
+          <p class="estado-vazio" data-i18n="account.loadingActivity">A carregar atividade...</p>
+        </div>
+      </article>
+      <article class="conta-card" data-account-panel="bikes">
         <div class="card-topo">
           <h3 data-i18n="account.myBikes">Minhas motos</h3>
           <button id="botaoToggleMoto" type="button" class="conta-btn conta-btn-outline" data-i18n="account.addBike">Adicionar moto</button>
@@ -148,7 +207,7 @@
         </div>
       </article>
 
-      <article class="conta-card">
+      <article class="conta-card" data-account-panel="bookings">
         <div class="card-topo">
           <h3 data-i18n="account.upcomingBookings">Próximas marcações</h3>
         </div>
@@ -157,7 +216,7 @@
         </div>
       </article>
 
-      <article class="conta-card">
+      <article class="conta-card" data-account-panel="history">
         <div class="card-topo">
           <h3 data-i18n="account.serviceHistory">Histórico de serviços</h3>
         </div>
@@ -166,7 +225,7 @@
         </div>
       </article>
 
-      <article class="conta-card">
+      <article class="conta-card" data-account-panel="orders">
         <div class="card-topo">
           <div class="card-topo-texto">
             <h3 data-i18n="account.myOrders">As Minhas Encomendas</h3>

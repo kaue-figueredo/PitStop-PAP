@@ -141,6 +141,152 @@
   gap: 1rem;
 }
 
+.conta-insights {
+  margin-bottom: 1rem;
+}
+
+.conta-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.resumo-card {
+  min-height: 150px;
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+}
+
+.destaque-card {
+  background:
+    radial-gradient(circle at top left, rgba(255, 72, 72, 0.2), transparent 48%),
+    rgba(8, 10, 18, 0.9);
+}
+
+.resumo-eyebrow {
+  color: #ff9d9d;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.resumo-card h3 {
+  font-size: clamp(1.05rem, 2.2vw, 1.45rem);
+  line-height: 1.2;
+  color: #f8faff;
+}
+
+.resumo-meta {
+  color: #a6afca;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.conta-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.conta-quick-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0.8rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: #eef2ff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.conta-quick-link:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 109, 109, 0.32);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.conta-quick-link-primary {
+  background: linear-gradient(135deg, rgba(239, 47, 47, 0.95), rgba(255, 89, 89, 0.9));
+  border-color: transparent;
+  color: #fff;
+}
+
+.conta-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.conta-tab {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 0.56rem 0.95rem;
+  background: rgba(255, 255, 255, 0.02);
+  color: #d9deee;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.conta-tab:hover {
+  border-color: rgba(255, 109, 109, 0.28);
+  color: #fff;
+}
+
+.conta-tab.is-active {
+  background: rgba(255, 77, 77, 0.16);
+  border-color: rgba(255, 109, 109, 0.5);
+  color: #ffb0b0;
+}
+
+.atividade-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.78rem 0.82rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.atividade-conteudo {
+  display: grid;
+  gap: 0.22rem;
+}
+
+.atividade-titulo {
+  color: #f4f7ff;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.atividade-detalhe {
+  color: #9ea8c6;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.atividade-lateral {
+  display: grid;
+  justify-items: end;
+  gap: 0.4rem;
+}
+
+.atividade-data {
+  color: #93a0c2;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
 .card-topo {
   display: flex;
   justify-content: space-between;
@@ -177,12 +323,16 @@
 }
 
 .conta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid transparent;
   border-radius: 999px;
   padding: 0.52rem 0.95rem;
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
+  text-decoration: none;
   transition: all 0.2s ease;
 }
 
@@ -464,15 +614,36 @@
   font-size: 0.88rem;
 }
 
+.pedido-item > div {
+  display: grid;
+  gap: 0.18rem;
+}
+
+.pedido-item-meta {
+  color: #97a0be;
+  font-size: 0.78rem;
+}
+
 .pedido-item strong {
   color: #ffb4b4;
   white-space: nowrap;
+}
+
+.pedido-oficina {
+  display: flex;
+  flex-wrap: wrap;
 }
 
 .pedido-nota {
   color: #98a2bf;
   font-size: 0.84rem;
   line-height: 1.5;
+}
+
+.pedido-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .conta-page button::after {
@@ -494,6 +665,14 @@
 }
 
 @media (max-width: 1060px) {
+  .conta-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .conta-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .conta-layout {
     grid-template-columns: 1fr;
   }
@@ -529,6 +708,11 @@
     grid-template-columns: 1fr;
   }
 
+  .conta-summary-grid,
+  .conta-quick-grid {
+    grid-template-columns: 1fr;
+  }
+
   .linha-campos {
     grid-template-columns: 1fr;
   }
@@ -537,14 +721,19 @@
     flex-direction: column;
   }
 
+  .atividade-item,
   .pedido-topo {
     flex-direction: column;
   }
 
+  .atividade-lateral,
   .pedido-badges {
     justify-content: flex-start;
+    justify-items: start;
   }
 
+  .pedido-acoes .conta-btn,
+  .conta-quick-link,
   .marcacao-acoes .conta-btn {
     width: 100%;
   }
