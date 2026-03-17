@@ -14,6 +14,26 @@ function normalizarMetodoPagamento(valorMetodo) {
     return metodosAceites.has(metodo) ? metodo : "balcao";
 }
 
+function normalizarTipoEntrega(valorTipoEntrega) {
+    return normalizarTexto(valorTipoEntrega).toLowerCase() === "oficina" ? "oficina" : "morada";
+}
+
+function normalizarEnderecoPedido(enderecoBruto = {}, tipoEntrega = "morada") {
+    if (tipoEntrega === "oficina") {
+        return {
+            morada: "",
+            codigoPostal: "",
+            localidade: ""
+        };
+    }
+
+    return {
+        morada: normalizarTexto(enderecoBruto?.morada),
+        codigoPostal: normalizarTexto(enderecoBruto?.codigoPostal),
+        localidade: normalizarTexto(enderecoBruto?.localidade)
+    };
+}
+
 function normalizarItemPedido(itemBruto = {}) {
     const produtoId = normalizarTexto(itemBruto.produtoId || itemBruto.slug);
     const nome = normalizarTexto(itemBruto.nome || itemBruto.title) || "Servico";
@@ -63,22 +83,29 @@ module.exports = {
             }
 
             const totalFinal = calcularTotalItens(itensPedido);
+            const tipoEntrega = normalizarTipoEntrega(requisicaoHttp.body?.tipoEntrega);
+            const enderecoPedido = normalizarEnderecoPedido(requisicaoHttp.body?.endereco, tipoEntrega);
+
+            if (tipoEntrega === "morada") {
+                if (!enderecoPedido.morada || !enderecoPedido.codigoPostal || !enderecoPedido.localidade) {
+                    return respostaHttp.status(400).json({
+                        erro: "Indique a morada completa para entrega do pedido."
+                    });
+                }
+            }
 
             const payloadPedido = {
                 userId: requisicaoHttp.userId,
                 itens: itensPedido,
                 total: Number(totalFinal.toFixed(2)),
                 metodoPagamento: normalizarMetodoPagamento(requisicaoHttp.body?.metodoPagamento),
+                tipoEntrega,
                 cliente: {
                     nome: normalizarTexto(requisicaoHttp.body?.cliente?.nome),
                     telefone: normalizarTexto(requisicaoHttp.body?.cliente?.telefone),
                     email: normalizarTexto(requisicaoHttp.body?.cliente?.email)
                 },
-                endereco: {
-                    morada: normalizarTexto(requisicaoHttp.body?.endereco?.morada),
-                    codigoPostal: normalizarTexto(requisicaoHttp.body?.endereco?.codigoPostal),
-                    localidade: normalizarTexto(requisicaoHttp.body?.endereco?.localidade)
-                },
+                endereco: enderecoPedido,
                 notas: normalizarTexto(requisicaoHttp.body?.notas)
             };
 
@@ -96,6 +123,7 @@ module.exports = {
                     itens: pedidoCriado.itens,
                     total: pedidoCriado.total,
                     metodoPagamento: pedidoCriado.metodoPagamento,
+                    tipoEntrega: pedidoCriado.tipoEntrega,
                     cliente: pedidoCriado.cliente,
                     endereco: pedidoCriado.endereco,
                     notas: pedidoCriado.notas
@@ -108,7 +136,13 @@ module.exports = {
                 await pedidoCriado.save();
             }
 
-            return respostaHttp.status(201).json(pedidoCriado);
+            return respostaHttp.status(201).json({
+                ...pedidoCriado.toObject(),
+                emailConfirmacao: {
+                    enviado: Boolean(resultadoEmail?.enviado),
+                    motivo: resultadoEmail?.motivo || ""
+                }
+            });
         } catch (erroCriarPedido) {
             console.error("Erro ao criar pedido:", erroCriarPedido);
             return respostaHttp.status(500).json({

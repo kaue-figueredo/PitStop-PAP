@@ -50,6 +50,7 @@ const MarcacaoSchema = new mongoose.Schema({
         enum: ["pendente", "pago", "falhou"],
         default: "pendente"
     },
+    confirmacaoEnviadaEm: Date,
     lembrete24hEnviadoEm: Date,
     feedbackEnviadoEm: Date,
     pagamentoConfirmadoEnviadoEm: Date,

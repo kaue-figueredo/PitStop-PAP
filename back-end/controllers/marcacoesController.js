@@ -41,9 +41,10 @@ function extrairEmailMarcacao(marcacao, clienteRegisto = null) {
 
 async function enviarNotificacaoSegura(fnNotificacao, etiqueta) {
     try {
-        await fnNotificacao();
+        return await fnNotificacao();
     } catch (erroNotificacao) {
         console.error(`[EMAIL] Falha na notificacao ${etiqueta}:`, erroNotificacao?.message || erroNotificacao);
+        return { enviado: false, motivo: "erro_excecao" };
     }
 }
 
@@ -126,7 +127,7 @@ exports.criarMarcacao = async (req, res) => {
 
         const cliente = await User.findById(clienteId).select("nome email");
         const emailDestino = extrairEmailMarcacao(nova, cliente);
-        await enviarNotificacaoSegura(
+        const resultadoEmail = await enviarNotificacaoSegura(
             () => enviarConfirmacaoMarcacao({
                 para: emailDestino,
                 nome: nomeLimpo || cliente?.nome,
@@ -135,12 +136,28 @@ exports.criarMarcacao = async (req, res) => {
                 data: nova.data,
                 hora: nova.hora,
                 metodoPagamento: nova.metodoPagamento,
-                valorServico: nova.valorServico
+                valorServico: nova.valorServico,
+                telefone: nova.telefone,
+                email: nova.email || cliente?.email,
+                matricula: nova.matricula,
+                modelo: nova.modelo,
+                notas: nova.notas
             }),
             "confirmacao_marcacao"
         );
 
-        res.status(201).json(nova);
+        if (resultadoEmail?.enviado) {
+            nova.confirmacaoEnviadaEm = new Date();
+            await nova.save();
+        }
+
+        res.status(201).json({
+            ...nova.toObject(),
+            emailConfirmacao: {
+                enviado: Boolean(resultadoEmail?.enviado),
+                motivo: resultadoEmail?.motivo || ""
+            }
+        });
     } catch (err) {
         console.error(err);
         res.status(500).json({ message: "Erro ao criar marcacao." });

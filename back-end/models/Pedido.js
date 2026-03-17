@@ -32,6 +32,11 @@ const PedidoSchema = new mongoose.Schema({
         telefone: { type: String, trim: true, default: "" },
         email: { type: String, trim: true, default: "" }
     },
+    tipoEntrega: {
+        type: String,
+        enum: ["morada", "oficina"],
+        default: "morada"
+    },
     endereco: {
         morada: { type: String, trim: true, default: "" },
         codigoPostal: { type: String, trim: true, default: "" },
@@ -42,6 +47,8 @@ const PedidoSchema = new mongoose.Schema({
     pagamentoConfirmadoEnviadoEm: Date,
     reciboEnviadoEm: Date,
     feedbackEnviadoEm: Date,
+    pecasRecebidasNaOficinaEm: Date,
+    avisoChegadaOficinaEnviadoEm: Date,
     data: { type: Date, default: Date.now }
 });
 

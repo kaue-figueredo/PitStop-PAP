@@ -8,6 +8,7 @@ const {
     enviarAtualizacaoMarcacao,
     enviarPagamentoMarcacao,
     enviarReciboMarcacao,
+    enviarPecasChegaramOficina,
     enviarPagamentoPedido,
     enviarReciboPedido,
     enviarPedidoFeedback
@@ -57,6 +58,12 @@ function validarStatusPagamento(statusPagamento) {
 function validarStatusPedido(statusPedido) {
     const status = limparTexto(statusPedido).toLowerCase();
     return STATUS_PEDIDO_VALIDOS.has(status) ? status : "";
+}
+
+function normalizarBooleano(valorOriginal) {
+    if (typeof valorOriginal === "boolean") return valorOriginal;
+    const valorTexto = limparTexto(valorOriginal).toLowerCase();
+    return valorTexto === "true" || valorTexto === "1" || valorTexto === "sim";
 }
 
 function normalizarServicoPayload(payloadBruto = {}) {
@@ -369,6 +376,7 @@ module.exports = {
             const { id } = req.params;
             const statusPedido = validarStatusPedido(req.body?.estado);
             const statusPagamento = validarStatusPagamento(req.body?.estadoPagamento);
+            const pecasRecebidasNaOficina = normalizarBooleano(req.body?.pecasRecebidasNaOficina);
             const pedidoAntes = await Pedido.findById(id)
                 .populate("userId", "nome email telefone role");
 
@@ -379,6 +387,12 @@ module.exports = {
             const dadosAtualizar = {};
             if (statusPedido) dadosAtualizar.estado = statusPedido;
             if (statusPagamento) dadosAtualizar.estadoPagamento = statusPagamento;
+            if (pecasRecebidasNaOficina && limparTexto(pedidoAntes.tipoEntrega).toLowerCase() !== "oficina") {
+                return res.status(400).json({ erro: "Este pedido nao esta marcado para entrega na oficina." });
+            }
+            if (pecasRecebidasNaOficina && !pedidoAntes.pecasRecebidasNaOficinaEm) {
+                dadosAtualizar.pecasRecebidasNaOficinaEm = new Date();
+            }
 
             if (!Object.keys(dadosAtualizar).length) {
                 return res.status(400).json({ erro: "Nenhum campo valido para atualizar no pedido." });
@@ -401,6 +415,10 @@ module.exports = {
             const nomeDestinoPedido = obterNomePedido(pedidoAtualizado);
 
             let requerGravacaoPedido = false;
+            const pecasAcabaramDeChegar =
+                !pedidoAntes.pecasRecebidasNaOficinaEm &&
+                Boolean(pedidoAtualizado.pecasRecebidasNaOficinaEm) &&
+                limparTexto(pedidoAtualizado.tipoEntrega).toLowerCase() === "oficina";
 
             if (pagamentoAtual === "pago" && !pedidoAtualizado.pagamentoConfirmadoEnviadoEm) {
                 const resultadoPagamentoPedido = await enviarNotificacaoSegura(
@@ -434,6 +452,23 @@ module.exports = {
 
                 if (resultadoReciboPedido?.enviado) {
                     pedidoAtualizado.reciboEnviadoEm = new Date();
+                    requerGravacaoPedido = true;
+                }
+            }
+
+            if (pecasAcabaramDeChegar && !pedidoAtualizado.avisoChegadaOficinaEnviadoEm) {
+                const resultadoChegadaOficina = await enviarNotificacaoSegura(
+                    () => enviarPecasChegaramOficina({
+                        para: emailDestinoPedido,
+                        nome: nomeDestinoPedido,
+                        idPedido: pedidoAtualizado._id,
+                        itens: pedidoAtualizado.itens
+                    }),
+                    "pecas_chegaram_oficina"
+                );
+
+                if (resultadoChegadaOficina?.enviado) {
+                    pedidoAtualizado.avisoChegadaOficinaEnviadoEm = new Date();
                     requerGravacaoPedido = true;
                 }
             }

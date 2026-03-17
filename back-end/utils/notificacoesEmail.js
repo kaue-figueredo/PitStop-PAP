@@ -38,6 +38,12 @@ function traduzirMetodoPagamento(metodoOriginal) {
     return "Pagamento na oficina";
 }
 
+function traduzirTipoEntrega(tipoEntregaOriginal) {
+    const tipoEntrega = limparTexto(tipoEntregaOriginal).toLowerCase();
+    if (tipoEntrega === "oficina") return "Entrega na oficina para montagem";
+    return "Entrega na morada indicada";
+}
+
 function gerarCodigoRecibo(prefixo, idEntidade, dataReferencia = new Date()) {
     const sufixo = String(idEntidade || "").slice(-6).toUpperCase() || "000000";
     const ano = dataReferencia.getFullYear();
@@ -54,14 +60,31 @@ function montarHtmlListaItens(itens = []) {
     const linhas = itens.map(item => {
         const nome = limparTexto(item?.nome) || "Item";
         const quantidade = Math.max(1, Number(item?.quantidade) || 1);
-        const preco = formatarMoeda(Number(item?.preco) || 0);
-        return `<li>${escaparHtml(nome)} - ${quantidade} x ${escaparHtml(preco)}</li>`;
+        const precoUnitario = Number(item?.preco) || 0;
+        const preco = formatarMoeda(precoUnitario);
+        const subtotal = formatarMoeda(precoUnitario * quantidade);
+        return `<li>${escaparHtml(nome)} - ${quantidade} x ${escaparHtml(preco)} <strong>= ${escaparHtml(subtotal)}</strong></li>`;
     });
 
     return `<ul>${linhas.join("")}</ul>`;
 }
 
-function montarLinhasClientePedido(cliente = {}, endereco = {}, notas = "") {
+function montarTextoListaItens(itens = []) {
+    if (!Array.isArray(itens) || !itens.length) {
+        return ["- Sem itens associados"];
+    }
+
+    return itens.map(item => {
+        const nome = limparTexto(item?.nome) || "Item";
+        const quantidade = Math.max(1, Number(item?.quantidade) || 1);
+        const precoUnitario = Number(item?.preco) || 0;
+        const preco = formatarMoeda(precoUnitario);
+        const subtotal = formatarMoeda(precoUnitario * quantidade);
+        return `- ${nome} | ${quantidade} x ${preco} = ${subtotal}`;
+    });
+}
+
+function montarLinhasClientePedido(cliente = {}, endereco = {}, notas = "", tipoEntrega = "morada") {
     const nome = limparTexto(cliente?.nome);
     const email = limparTexto(cliente?.email);
     const telefone = limparTexto(cliente?.telefone);
@@ -69,20 +92,27 @@ function montarLinhasClientePedido(cliente = {}, endereco = {}, notas = "") {
     const codigoPostal = limparTexto(endereco?.codigoPostal);
     const localidade = limparTexto(endereco?.localidade);
     const nota = limparTexto(notas);
+    const entrega = traduzirTipoEntrega(tipoEntrega);
+    const entregaNaOficina = limparTexto(tipoEntrega).toLowerCase() === "oficina";
 
     const linhas = [];
     if (nome) linhas.push({ label: "Nome", valor: nome });
     if (email) linhas.push({ label: "Email", valor: email });
     if (telefone) linhas.push({ label: "Telefone", valor: telefone });
-    if (morada) linhas.push({ label: "Morada", valor: morada });
-    if (codigoPostal || localidade) linhas.push({ label: "Localidade", valor: [codigoPostal, localidade].filter(Boolean).join(" ") });
+    linhas.push({ label: "Entrega", valor: entrega });
+    if (entregaNaOficina) {
+        linhas.push({ label: "Destino das pecas", valor: "PITSTOP Fast Service - Odivelas" });
+    } else {
+        if (morada) linhas.push({ label: "Morada", valor: morada });
+        if (codigoPostal || localidade) linhas.push({ label: "Localidade", valor: [codigoPostal, localidade].filter(Boolean).join(" ") });
+    }
     if (nota) linhas.push({ label: "Notas", valor: nota });
 
     return linhas;
 }
 
-function montarTextoDadosPedido(cliente = {}, endereco = {}, notas = "") {
-    const linhas = montarLinhasClientePedido(cliente, endereco, notas);
+function montarTextoDadosPedido(cliente = {}, endereco = {}, notas = "", tipoEntrega = "morada") {
+    const linhas = montarLinhasClientePedido(cliente, endereco, notas, tipoEntrega);
     if (!linhas.length) return [];
     return [
         "Dados do cliente:",
@@ -90,12 +120,62 @@ function montarTextoDadosPedido(cliente = {}, endereco = {}, notas = "") {
     ];
 }
 
-function montarHtmlDadosPedido(cliente = {}, endereco = {}, notas = "") {
-    const linhas = montarLinhasClientePedido(cliente, endereco, notas);
+function montarHtmlDadosPedido(cliente = {}, endereco = {}, notas = "", tipoEntrega = "morada") {
+    const linhas = montarLinhasClientePedido(cliente, endereco, notas, tipoEntrega);
     if (!linhas.length) return "";
 
     return `
         <p><strong>Dados do cliente:</strong></p>
+        <ul>
+            ${linhas.map(linha => `<li><strong>${escaparHtml(linha.label)}:</strong> ${escaparHtml(linha.valor)}</li>`).join("")}
+        </ul>
+    `;
+}
+
+function montarLinhasMarcacao(dadosMarcacao = {}) {
+    const servicoNome = limparTexto(dadosMarcacao?.servicoNome);
+    const referencia = limparTexto(dadosMarcacao?.referencia);
+    const dataHora = formatarDataHora(dadosMarcacao?.data, dadosMarcacao?.hora);
+    const metodoPagamento = traduzirMetodoPagamento(dadosMarcacao?.metodoPagamento);
+    const valorServico = formatarMoeda(dadosMarcacao?.valorServico);
+    const nome = limparTexto(dadosMarcacao?.nome);
+    const telefone = limparTexto(dadosMarcacao?.telefone);
+    const email = limparTexto(dadosMarcacao?.email);
+    const matricula = limparTexto(dadosMarcacao?.matricula);
+    const modelo = limparTexto(dadosMarcacao?.modelo);
+    const notas = limparTexto(dadosMarcacao?.notas);
+
+    const linhas = [];
+    if (referencia) linhas.push({ label: "Referencia", valor: referencia });
+    if (servicoNome) linhas.push({ label: "Servico", valor: servicoNome });
+    if (dataHora) linhas.push({ label: "Data/Hora", valor: dataHora });
+    if (metodoPagamento) linhas.push({ label: "Metodo de pagamento", valor: metodoPagamento });
+    if (valorServico) linhas.push({ label: "Valor estimado", valor: valorServico });
+    if (nome) linhas.push({ label: "Nome", valor: nome });
+    if (telefone) linhas.push({ label: "Telefone", valor: telefone });
+    if (email) linhas.push({ label: "Email", valor: email });
+    if (matricula) linhas.push({ label: "Matricula", valor: matricula });
+    if (modelo) linhas.push({ label: "Moto", valor: modelo });
+    if (notas) linhas.push({ label: "Notas", valor: notas });
+
+    return linhas;
+}
+
+function montarTextoDadosMarcacao(dadosMarcacao = {}) {
+    const linhas = montarLinhasMarcacao(dadosMarcacao);
+    if (!linhas.length) return [];
+    return [
+        "Resumo da marcacao:",
+        ...linhas.map(linha => `${linha.label}: ${linha.valor}`)
+    ];
+}
+
+function montarHtmlDadosMarcacao(dadosMarcacao = {}) {
+    const linhas = montarLinhasMarcacao(dadosMarcacao);
+    if (!linhas.length) return "";
+
+    return `
+        <p><strong>Resumo da marcacao:</strong></p>
         <ul>
             ${linhas.map(linha => `<li><strong>${escaparHtml(linha.label)}:</strong> ${escaparHtml(linha.valor)}</li>`).join("")}
         </ul>
@@ -110,34 +190,55 @@ async function enviarConfirmacaoMarcacao({
     data,
     hora,
     metodoPagamento,
-    valorServico
+    valorServico,
+    telefone,
+    email,
+    matricula,
+    modelo,
+    notas
 }) {
     const emailDestino = limparTexto(para);
     if (!emailDestino) return { enviado: false, motivo: "sem_destino" };
 
-    const assunto = `Marcacao confirmada - ${referencia || "PITSTOP"}`;
-    const dataHora = formatarDataHora(data, hora);
-    const pagamento = traduzirMetodoPagamento(metodoPagamento);
-    const valor = formatarMoeda(valorServico);
+    const assunto = `Resumo da sua marcacao - ${referencia || "PITSTOP"}`;
     const texto = [
         `Ola ${nome || "cliente"},`,
         "",
-        "A sua marcacao foi confirmada com sucesso.",
-        `Referencia: ${referencia || "-"}`,
-        `Servico: ${servicoNome || "Servico PITSTOP"}`,
-        `Data/Hora: ${dataHora}`,
-        `Metodo de pagamento: ${pagamento}`,
-        `Valor estimado: ${valor}`
+        "Recebemos a sua marcacao com sucesso.",
+        "",
+        ...montarTextoDadosMarcacao({
+            referencia,
+            servicoNome,
+            data,
+            hora,
+            metodoPagamento,
+            valorServico,
+            nome,
+            telefone,
+            email,
+            matricula,
+            modelo,
+            notas
+        })
     ].join("\n");
 
     const html = `
-        <p>Ola ${nome || "cliente"},</p>
-        <p>A sua marcacao foi confirmada com sucesso.</p>
-        <p><strong>Referencia:</strong> ${referencia || "-"}</p>
-        <p><strong>Servico:</strong> ${servicoNome || "Servico PITSTOP"}</p>
-        <p><strong>Data/Hora:</strong> ${dataHora}</p>
-        <p><strong>Metodo de pagamento:</strong> ${pagamento}</p>
-        <p><strong>Valor estimado:</strong> ${valor}</p>
+        <p>Ola ${escaparHtml(nome || "cliente")},</p>
+        <p>Recebemos a sua marcacao com sucesso.</p>
+        ${montarHtmlDadosMarcacao({
+            referencia,
+            servicoNome,
+            data,
+            hora,
+            metodoPagamento,
+            valorServico,
+            nome,
+            telefone,
+            email,
+            matricula,
+            modelo,
+            notas
+        })}
     `;
 
     return enviarEmail({ para: emailDestino, assunto, texto, html });
@@ -291,6 +392,7 @@ async function enviarConfirmacaoPedido({
     itens,
     total,
     metodoPagamento,
+    tipoEntrega,
     cliente,
     endereco,
     notas
@@ -299,39 +401,74 @@ async function enviarConfirmacaoPedido({
     if (!emailDestino) return { enviado: false, motivo: "sem_destino" };
 
     const referencia = String(idPedido || "").slice(-6).toUpperCase() || "PEDIDO";
-    const assunto = `Pedido recebido - ${referencia}`;
+    const assunto = `Resumo da sua compra - ${referencia}`;
     const pagamento = traduzirMetodoPagamento(metodoPagamento);
+    const entrega = traduzirTipoEntrega(tipoEntrega);
     const totalFormatado = formatarMoeda(total);
-    const itensTexto = (Array.isArray(itens) ? itens : []).map(item => {
-        const nomeItem = limparTexto(item?.nome) || "Item";
-        const quantidade = Math.max(1, Number(item?.quantidade) || 1);
-        const preco = formatarMoeda(Number(item?.preco) || 0);
-        return `- ${nomeItem} | ${quantidade} x ${preco}`;
-    });
+    const itensTexto = montarTextoListaItens(itens);
 
     const texto = [
         `Ola ${nome || "cliente"},`,
         "",
-        "Recebemos o seu pedido com sucesso.",
+        "Recebemos a sua compra com sucesso.",
         `Referencia: ${referencia}`,
-        "Itens:",
+        "",
+        "Produtos:",
         ...itensTexto,
         "",
         `Metodo de pagamento: ${pagamento}`,
+        `Entrega: ${entrega}`,
         `Total: ${totalFormatado}`,
         "",
-        ...montarTextoDadosPedido(cliente, endereco, notas)
+        ...montarTextoDadosPedido(cliente, endereco, notas, tipoEntrega)
     ].join("\n");
 
     const html = `
         <p>Ola ${escaparHtml(nome || "cliente")},</p>
-        <p>Recebemos o seu pedido com sucesso.</p>
+        <p>Recebemos a sua compra com sucesso.</p>
         <p><strong>Referencia:</strong> ${escaparHtml(referencia)}</p>
-        <p><strong>Itens:</strong></p>
+        <p><strong>Produtos:</strong></p>
         ${montarHtmlListaItens(itens)}
         <p><strong>Metodo de pagamento:</strong> ${escaparHtml(pagamento)}</p>
+        <p><strong>Entrega:</strong> ${escaparHtml(entrega)}</p>
         <p><strong>Total:</strong> ${escaparHtml(totalFormatado)}</p>
-        ${montarHtmlDadosPedido(cliente, endereco, notas)}
+        ${montarHtmlDadosPedido(cliente, endereco, notas, tipoEntrega)}
+    `;
+
+    return enviarEmail({ para: emailDestino, assunto, texto, html });
+}
+
+async function enviarPecasChegaramOficina({
+    para,
+    nome,
+    idPedido,
+    itens
+}) {
+    const emailDestino = limparTexto(para);
+    if (!emailDestino) return { enviado: false, motivo: "sem_destino" };
+
+    const referencia = String(idPedido || "").slice(-6).toUpperCase() || "PEDIDO";
+    const itensTexto = montarTextoListaItens(itens);
+    const assunto = `As suas pecas ja chegaram a oficina - ${referencia}`;
+    const texto = [
+        `Ola ${nome || "cliente"},`,
+        "",
+        "As pecas do seu pedido ja chegaram a oficina PITSTOP.",
+        `Referencia: ${referencia}`,
+        "",
+        "Produtos recebidos:",
+        ...itensTexto,
+        "",
+        "Pode responder a este email ou falar connosco para combinar a montagem."
+    ].join("\n");
+
+    const html = `
+        <p>Ola ${escaparHtml(nome || "cliente")},</p>
+        <p>As pecas do seu pedido ja chegaram a oficina PITSTOP.</p>
+        <p><strong>Referencia:</strong> ${escaparHtml(referencia)}</p>
+        <p><strong>Produtos recebidos:</strong></p>
+        ${montarHtmlListaItens(itens)}
+        <p>Pode responder a este email ou falar connosco para combinar a montagem.</p>
     `;
 
     return enviarEmail({ para: emailDestino, assunto, texto, html });
@@ -466,6 +603,7 @@ module.exports = {
     enviarPagamentoMarcacao,
     enviarReciboMarcacao,
     enviarConfirmacaoPedido,
+    enviarPecasChegaramOficina,
     enviarPagamentoPedido,
     enviarReciboPedido,
     enviarPedidoFeedback,
