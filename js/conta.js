@@ -24,7 +24,9 @@ const elementosConta = {
     botaoToggleMoto: document.getElementById("botaoToggleMoto"),
     botaoGuardarMoto: document.getElementById("botaoGuardarMoto"),
     listaMarcacoes: document.getElementById("marcacoesLista"),
+    listaCompras: document.getElementById("comprasLista"),
     listaHistorico: document.getElementById("historicoLista"),
+    contadorCompras: document.getElementById("contadorCompras"),
     botaoAdminPainel: document.getElementById("botaoAdminPainel"),
     botaoLogout: document.getElementById("botaoLogout")
 };
@@ -32,6 +34,7 @@ const elementosConta = {
 let dadosSessaoConta = null;
 let listaMotosCache = [];
 let listaMarcacoesFuturasCache = [];
+let listaPedidosCache = [];
 let listaHistoricoCache = [];
 
 // Lida com JSON guardado no localStorage de forma segura.
@@ -148,6 +151,14 @@ function escaparHtml(textoOriginal) {
         .replaceAll("'", "&#39;");
 }
 
+function traduzirConta(chaveTraducao, textoFallback, parametros = null) {
+    const textoTraduzido = window.i18n?.t?.(chaveTraducao, parametros);
+    if (!textoTraduzido || textoTraduzido === chaveTraducao) {
+        return textoFallback;
+    }
+    return textoTraduzido;
+}
+
 // Preenche cabecalho do perfil com dados da sessao.
 function preencherDadosPerfil(usuarioAtual) {
     if (!usuarioAtual) return;
@@ -189,7 +200,7 @@ function atualizarEstatisticasConta() {
     }
 
     if (elementosConta.estatisticaHistorico) {
-        elementosConta.estatisticaHistorico.textContent = String(listaHistoricoCache.length);
+        elementosConta.estatisticaHistorico.textContent = String(listaHistoricoCache.length + listaPedidosCache.length);
     }
 }
 
@@ -214,6 +225,16 @@ function formatarDataHoraVisual(dataTexto, horaTexto) {
     const dataFormatada = formatarDataVisual(dataTexto);
     const horaFormatada = horaTexto || "--:--";
     return `${dataFormatada} as ${horaFormatada}`;
+}
+
+function formatarMoeda(valorNumero) {
+    const idiomaAtual = window.i18n?.getLang?.() || document.documentElement.lang || "pt";
+    const localeMoeda = idiomaAtual === "en" ? "en-GB" : idiomaAtual === "hi" ? "hi-IN" : "pt-PT";
+
+    return new Intl.NumberFormat(localeMoeda, {
+        style: "currency",
+        currency: "EUR"
+    }).format(Number(valorNumero || 0));
 }
 
 // Cliente HTTP privado com token Bearer e tratamento basico de erro.
@@ -331,6 +352,73 @@ function textoStatusMarcacao(statusMarcacao) {
     if (statusMarcacao === "pending") return "Pendente";
     if (statusMarcacao === "cancelled") return "Cancelada";
     return "Confirmada";
+}
+
+function classeStatusPedido(statusPedido) {
+    if (statusPedido === "concluido") return "status-confirmed";
+    if (statusPedido === "cancelado") return "status-cancelled";
+    if (statusPedido === "em_processamento") return "status-processing";
+    return "status-pending";
+}
+
+function textoStatusPedido(statusPedido) {
+    if (statusPedido === "concluido") {
+        return traduzirConta("account.orderStatusCompleted", "Concluido");
+    }
+
+    if (statusPedido === "cancelado") {
+        return traduzirConta("account.orderStatusCancelled", "Cancelado");
+    }
+
+    if (statusPedido === "em_processamento") {
+        return traduzirConta("account.orderStatusProcessing", "Em processamento");
+    }
+
+    return traduzirConta("account.orderStatusPending", "Pendente");
+}
+
+function classeStatusPagamento(statusPagamento) {
+    if (statusPagamento === "pago") return "status-confirmed";
+    if (statusPagamento === "falhou") return "status-cancelled";
+    return "status-pending";
+}
+
+function textoStatusPagamento(statusPagamento) {
+    if (statusPagamento === "pago") {
+        return traduzirConta("account.paymentStatusPaid", "Pago");
+    }
+
+    if (statusPagamento === "falhou") {
+        return traduzirConta("account.paymentStatusFailed", "Falhou");
+    }
+
+    return traduzirConta("account.paymentStatusPending", "Pendente");
+}
+
+function textoEntregaPedido(tipoEntrega) {
+    return tipoEntrega === "oficina"
+        ? traduzirConta("account.orderDeliveryWorkshop", "Oficina para montagem")
+        : traduzirConta("account.orderDeliveryAddress", "Morada");
+}
+
+function textoMetodoPagamentoPedido(metodoPagamento) {
+    if (metodoPagamento === "mbway") {
+        return traduzirConta("account.orderPaymentMethodMbway", "MBWay");
+    }
+
+    if (metodoPagamento === "cartao") {
+        return traduzirConta("account.orderPaymentMethodCard", "Cartao");
+    }
+
+    if (metodoPagamento === "transferencia") {
+        return traduzirConta("account.orderPaymentMethodTransfer", "Transferencia");
+    }
+
+    return traduzirConta("account.orderPaymentMethodCounter", "Balcao");
+}
+
+function obterReferenciaPedido(pedidoItem) {
+    return String(pedidoItem?._id || "").slice(-6).toUpperCase() || "PEDIDO";
 }
 
 // Fabrica botoes reutilizaveis das acoes das marcacoes.
@@ -453,6 +541,105 @@ function renderizarMarcacoesFuturas(listaMarcacoesFuturas) {
     });
 }
 
+function criarCardPedido(pedidoItem) {
+    const cartaoPedido = document.createElement("article");
+    cartaoPedido.className = "pedido-card";
+
+    const topoPedido = document.createElement("div");
+    topoPedido.className = "pedido-topo";
+
+    const tituloPedido = document.createElement("div");
+    tituloPedido.className = "pedido-titulo";
+    tituloPedido.innerHTML = `
+        <p class="pedido-ref">${escaparHtml(traduzirConta("account.orderRef", "Pedido"))} #${escaparHtml(obterReferenciaPedido(pedidoItem))}</p>
+        <p class="pedido-data">${escaparHtml(formatarDataVisual(pedidoItem?.data))}</p>
+    `;
+
+    const badgesPedido = document.createElement("div");
+    badgesPedido.className = "pedido-badges";
+    badgesPedido.innerHTML = `
+        <span class="status-pill ${classeStatusPedido(pedidoItem?.estado)}">${escaparHtml(textoStatusPedido(pedidoItem?.estado))}</span>
+        <span class="status-pill ${classeStatusPagamento(pedidoItem?.estadoPagamento)}">${escaparHtml(textoStatusPagamento(pedidoItem?.estadoPagamento))}</span>
+    `;
+
+    topoPedido.appendChild(tituloPedido);
+    topoPedido.appendChild(badgesPedido);
+
+    const metaPedido = document.createElement("div");
+    metaPedido.className = "pedido-meta";
+    metaPedido.innerHTML = `
+        <span><strong>${escaparHtml(traduzirConta("account.orderMetaTotal", "Total"))}:</strong> ${escaparHtml(formatarMoeda(pedidoItem?.total || 0))}</span>
+        <span><strong>${escaparHtml(traduzirConta("account.orderMetaPayment", "Pagamento"))}:</strong> ${escaparHtml(textoMetodoPagamentoPedido(pedidoItem?.metodoPagamento))}</span>
+        <span><strong>${escaparHtml(traduzirConta("account.orderMetaDelivery", "Entrega"))}:</strong> ${escaparHtml(textoEntregaPedido(pedidoItem?.tipoEntrega))}</span>
+    `;
+
+    const listaItens = document.createElement("div");
+    listaItens.className = "pedido-itens";
+
+    if (Array.isArray(pedidoItem?.itens) && pedidoItem.itens.length) {
+        pedidoItem.itens.forEach(itemPedido => {
+            const linhaItem = document.createElement("div");
+            linhaItem.className = "pedido-item";
+            linhaItem.innerHTML = `
+                <span>${escaparHtml(itemPedido?.nome || traduzirConta("account.orderFallbackItem", "Peca"))}</span>
+                <strong>x${Math.max(1, Number(itemPedido?.quantidade) || 1)}</strong>
+            `;
+            listaItens.appendChild(linhaItem);
+        });
+    } else {
+        listaItens.innerHTML = `<p class="estado-vazio">${escaparHtml(traduzirConta("account.orderEmptyItems", "Sem produtos registados neste pedido."))}</p>`;
+    }
+
+    const notaPedido = document.createElement("p");
+    notaPedido.className = "pedido-nota";
+    if (pedidoItem?.tipoEntrega === "oficina") {
+        notaPedido.textContent = pedidoItem?.pecasRecebidasNaOficinaEm
+            ? traduzirConta(
+                "account.orderWorkshopReceived",
+                "Pecas recebidas na oficina em {{date}}.",
+                { date: formatarDataVisual(pedidoItem.pecasRecebidasNaOficinaEm) }
+            )
+            : traduzirConta(
+                "account.orderWorkshopPending",
+                "As pecas seguem para a oficina. Vais receber um email quando chegarem."
+            );
+    } else {
+        notaPedido.textContent = traduzirConta(
+            "account.orderAddressNote",
+            "Entrega para a morada indicada no checkout."
+        );
+    }
+
+    cartaoPedido.appendChild(topoPedido);
+    cartaoPedido.appendChild(metaPedido);
+    cartaoPedido.appendChild(listaItens);
+    cartaoPedido.appendChild(notaPedido);
+
+    return cartaoPedido;
+}
+
+function renderizarPedidos(listaPedidos) {
+    if (!elementosConta.listaCompras) return;
+
+    elementosConta.listaCompras.innerHTML = "";
+
+    if (elementosConta.contadorCompras) {
+        elementosConta.contadorCompras.textContent = `${Array.isArray(listaPedidos) ? listaPedidos.length : 0}`;
+    }
+
+    if (!Array.isArray(listaPedidos) || listaPedidos.length === 0) {
+        renderizarEstadoLista(
+            elementosConta.listaCompras,
+            traduzirConta("account.noOrdersHistory", "Ainda nao existem compras registadas.")
+        );
+        return;
+    }
+
+    listaPedidos.forEach(pedidoItem => {
+        elementosConta.listaCompras.appendChild(criarCardPedido(pedidoItem));
+    });
+}
+
 // Cria item de historico de servico.
 function criarItemHistorico(marcacaoHistorico) {
     const itemHistorico = document.createElement("div");
@@ -529,6 +716,31 @@ async function carregarMarcacoes() {
         if (!redirecionado) {
             renderizarEstadoLista(elementosConta.listaMarcacoes, "Não foi possível carregar marcações.");
             renderizarEstadoLista(elementosConta.listaHistorico, "Não foi possível carregar histórico.");
+        }
+    }
+}
+
+async function carregarPedidos() {
+    renderizarEstadoLista(
+        elementosConta.listaCompras,
+        traduzirConta("account.loadingOrders", "A carregar compras...")
+    );
+
+    try {
+        const respostaPedidos = await chamarApiPrivada("/api/pedidos/minhas");
+        listaPedidosCache = Array.isArray(respostaPedidos) ? respostaPedidos : [];
+        renderizarPedidos(listaPedidosCache);
+        atualizarEstatisticasConta();
+    } catch (erroPedidos) {
+        const redirecionado = lidarComErroApi(
+            erroPedidos,
+            traduzirConta("account.ordersLoadError", "Nao foi possivel carregar as compras.")
+        );
+        if (!redirecionado) {
+            renderizarEstadoLista(
+                elementosConta.listaCompras,
+                traduzirConta("account.ordersLoadError", "Nao foi possivel carregar as compras.")
+            );
         }
     }
 }
@@ -628,6 +840,10 @@ function registarEventosPagina() {
     if (elementosConta.botaoLogout) {
         elementosConta.botaoLogout.addEventListener("click", terminarSessao);
     }
+
+    document.addEventListener("langchange", function aoMudarIdioma() {
+        renderizarPedidos(listaPedidosCache);
+    });
 }
 
 // Confere sessao antes de carregar dados privados.
@@ -655,7 +871,8 @@ async function iniciarPaginaConta() {
 
     await Promise.all([
         carregarMotos(),
-        carregarMarcacoes()
+        carregarMarcacoes(),
+        carregarPedidos()
     ]);
 }
 

@@ -151,6 +151,22 @@ module.exports = {
         }
     },
 
+    async listarMinhas(requisicaoHttp, respostaHttp) {
+        try {
+            if (!requisicaoHttp.userId) {
+                return respostaHttp.status(401).json({ erro: "Utilizador nao autenticado." });
+            }
+
+            const listaPedidos = await Pedido.find({ userId: requisicaoHttp.userId }).sort({ data: -1 });
+            return respostaHttp.json(listaPedidos);
+        } catch (erroListarPedidosCliente) {
+            console.error("Erro ao listar pedidos do cliente:", erroListarPedidosCliente);
+            return respostaHttp.status(500).json({
+                erro: "Nao foi possivel carregar o historico de compras."
+            });
+        }
+    },
+
     async listar(requisicaoHttp, respostaHttp) {
         try {
             // Lista todos os pedidos guardados na base.

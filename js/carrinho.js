@@ -26,6 +26,22 @@ function tCarrinho(chave, fallback) {
   return fallback;
 }
 
+function configurarBotaoContinuarCompras() {
+  const botaoContinuar = document.querySelector('[data-i18n="cart.continueServices"], [data-i18n="cart.continueProducts"]');
+  if (!botaoContinuar) return;
+
+  const idiomaAtual = window.i18n?.getLang?.() || localStorage.getItem("pitstop_lang") || document.documentElement.lang || "pt";
+  const textosBotao = {
+    pt: "Continuar a ver pecas",
+    en: "Continue viewing parts",
+    hi: "पुर्जे देखते रहें"
+  };
+
+  botaoContinuar.href = "produtos.html";
+  botaoContinuar.removeAttribute("data-i18n");
+  botaoContinuar.textContent = textosBotao[idiomaAtual] || textosBotao.pt;
+}
+
 function renderCart() {
   // Renderiza tabela do carrinho e handlers de quantidade/remocao.
   const listaItensCarrinho = getCart();
@@ -106,5 +122,11 @@ async function checkout() {
 }
 
 document.getElementById("btnCheckout").addEventListener("click", checkout);
-document.addEventListener("DOMContentLoaded", renderCart);
-document.addEventListener("langchange", renderCart);
+document.addEventListener("DOMContentLoaded", () => {
+  configurarBotaoContinuarCompras();
+  renderCart();
+});
+document.addEventListener("langchange", () => {
+  configurarBotaoContinuarCompras();
+  renderCart();
+});

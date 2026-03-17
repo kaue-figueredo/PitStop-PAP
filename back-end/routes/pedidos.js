@@ -7,6 +7,9 @@ const admin = require("../middleware/admin");
 // Lista pedidos (apenas administrador).
 router.get("/", auth, admin, ctrl.listar);
 
+// Lista pedidos do utilizador autenticado.
+router.get("/minhas", auth, ctrl.listarMinhas);
+
 // Cria pedido para utilizador autenticado.
 router.post("/", auth, ctrl.criar);
 

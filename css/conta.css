@@ -153,6 +153,29 @@
   font-size: 1.03rem;
 }
 
+.card-topo-texto {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.card-subtitulo {
+  color: #97a0be;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.card-contador {
+  min-width: 42px;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f6f8ff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 .conta-btn {
   border: 1px solid transparent;
   border-radius: 999px;
@@ -336,6 +359,11 @@
   color: #ff9f95;
 }
 
+.status-pill.status-processing {
+  background: rgba(67, 120, 255, 0.22);
+  color: #a9c7ff;
+}
+
 .marcacao-detalhes {
   display: flex;
   flex-wrap: wrap;
@@ -375,6 +403,76 @@
   font-size: 0.82rem;
   color: #a6adc8;
   white-space: nowrap;
+}
+
+.pedido-card {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  padding: 0.82rem;
+  background: rgba(255, 255, 255, 0.02);
+  display: grid;
+  gap: 0.7rem;
+}
+
+.pedido-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  align-items: flex-start;
+}
+
+.pedido-ref {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #f4f7ff;
+}
+
+.pedido-data {
+  margin-top: 0.15rem;
+  color: #9ca5c2;
+  font-size: 0.82rem;
+}
+
+.pedido-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+.pedido-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  color: #c3c9de;
+  font-size: 0.86rem;
+}
+
+.pedido-itens {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.pedido-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.58rem 0.66rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #edf0ff;
+  font-size: 0.88rem;
+}
+
+.pedido-item strong {
+  color: #ffb4b4;
+  white-space: nowrap;
+}
+
+.pedido-nota {
+  color: #98a2bf;
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 .conta-page button::after {
@@ -437,6 +535,14 @@
 
   .marcacao-topo {
     flex-direction: column;
+  }
+
+  .pedido-topo {
+    flex-direction: column;
+  }
+
+  .pedido-badges {
+    justify-content: flex-start;
   }
 
   .marcacao-acoes .conta-btn {
