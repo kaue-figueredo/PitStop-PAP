@@ -2,6 +2,7 @@
 const Moto = require("../models/Motos");
 
 module.exports = {
+    // Lista as motos do cliente autenticado para a area de conta.
     async minhas(requisicaoHttp, respostaHttp) {
         try {
             // O userId e injetado pelo middleware de autenticacao.
@@ -14,6 +15,7 @@ module.exports = {
         }
     },
 
+    // Regista uma nova moto associada ao cliente autenticado.
     async adicionar(requisicaoHttp, respostaHttp) {
         try {
             const { modelo, matricula, ano } = requisicaoHttp.body;

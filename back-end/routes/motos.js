@@ -4,7 +4,7 @@ const router = express.Router();
 const motoController = require("../controllers/motoController");
 const auth = require("../middleware/auth");
 
-// Lista motos associadas ao cliente logado.
+// Lista motos associadas ao cliente logado para preencher a area de conta.
 router.get("/minhas", auth, motoController.minhas);
 
 // Adiciona nova moto a conta do cliente.

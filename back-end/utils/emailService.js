@@ -1,5 +1,8 @@
+// Camada unica de envio de email da aplicacao.
+// Resolve automaticamente o provider ativo entre Brevo e SMTP.
 const https = require("https");
 
+// O nodemailer e opcional em alguns ambientes, por isso o require e protegido.
 let nodemailer = null;
 try {
     nodemailer = require("nodemailer");
@@ -20,6 +23,7 @@ const {
     SMTP_FROM_EMAIL
 } = require("../config/env");
 
+// Reutiliza o transportador SMTP entre envios para reduzir overhead.
 let transportadorCache = null;
 
 function smtpAtivado() {
@@ -66,6 +70,7 @@ function brevoAtivado() {
     return Boolean(BREVO_API_KEY && remetente.email);
 }
 
+// Decide o provider final com base no .env e no que esta realmente configurado.
 function obterProviderEmail() {
     if (EMAIL_PROVIDER === "brevo") return brevoAtivado() ? "brevo" : "none";
     if (EMAIL_PROVIDER === "smtp") return smtpAtivado() ? "smtp" : "none";
@@ -85,6 +90,7 @@ function obterEstadoEmail() {
     };
 }
 
+// Helper minimo para POST JSON sem depender de fetch no runtime atual.
 function pedidoJsonHttps(urlString, cabecalhos, payload) {
     return new Promise((resolve, reject) => {
         const url = new URL(urlString);

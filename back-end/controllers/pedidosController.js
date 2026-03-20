@@ -3,6 +3,7 @@ const Pedido = require("../models/Pedido");
 const User = require("../models/User");
 const { enviarConfirmacaoPedido } = require("../utils/notificacoesEmail");
 
+// --- Helpers locais de normalizacao do payload vindo do checkout ---
 function normalizarTexto(valorTexto) {
     return typeof valorTexto === "string" ? valorTexto.trim() : "";
 }
@@ -66,7 +67,9 @@ async function enviarNotificacaoSegura(fnNotificacao, etiqueta) {
     }
 }
 
+// Endpoints do fluxo de checkout e historico de pedidos.
 module.exports = {
+    // Cria o pedido, valida entrega e envia a confirmacao por email.
     async criar(requisicaoHttp, respostaHttp) {
         try {
             if (!requisicaoHttp.userId) {
@@ -151,6 +154,7 @@ module.exports = {
         }
     },
 
+    // Lista apenas os pedidos do utilizador autenticado.
     async listarMinhas(requisicaoHttp, respostaHttp) {
         try {
             if (!requisicaoHttp.userId) {
@@ -167,6 +171,7 @@ module.exports = {
         }
     },
 
+    // Lista todos os pedidos para consulta administrativa.
     async listar(requisicaoHttp, respostaHttp) {
         try {
             // Lista todos os pedidos guardados na base.

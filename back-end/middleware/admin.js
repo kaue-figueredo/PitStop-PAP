@@ -4,6 +4,7 @@ const { isUserAdmin, roleEfetivaUtilizador } = require("../utils/authRoles");
 
 module.exports = async (requisicaoHttp, respostaHttp, proximo) => {
     try {
+        // Carrega apenas os campos necessarios para decidir permissao.
         const utilizador = await User.findById(requisicaoHttp.userId).select("nome email role");
 
         if (!utilizador) {
@@ -14,6 +15,7 @@ module.exports = async (requisicaoHttp, respostaHttp, proximo) => {
             return respostaHttp.status(403).json({ erro: "Acesso restrito a administradores." });
         }
 
+        // Guarda a role efetiva e o utilizador admin para os controllers seguintes.
         requisicaoHttp.userRole = roleEfetivaUtilizador(utilizador);
         requisicaoHttp.userAdmin = utilizador;
         return proximo();

@@ -1,9 +1,11 @@
 // Model de produtos para a loja.
 const mongoose = require("mongoose");
 
+// Categorias expostas no catalogo e validadas no admin.
 const CATEGORIAS_VALIDAS = ["Travões", "Motor", "Suspensão", "Elétrica", "Carroçaria", "Outros"];
 
 const ProdutoSchema = new mongoose.Schema({
+    // Campos usados tanto no catalogo publico como no painel admin.
     nome:            { type: String, required: true, trim: true },
     descricao:       { type: String, default: "" },
     categoria:       { type: String, enum: CATEGORIAS_VALIDAS, required: true },

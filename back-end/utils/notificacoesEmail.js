@@ -1,4 +1,7 @@
+// Templates e helpers de email para pedidos e marcacoes.
 const { enviarEmail } = require("./emailService");
+
+// Helpers de formatacao e sanitizacao reutilizados por todos os templates.
 
 function limparTexto(valorOriginal) {
     return typeof valorOriginal === "string" ? valorOriginal.trim() : "";
@@ -52,6 +55,7 @@ function gerarCodigoRecibo(prefixo, idEntidade, dataReferencia = new Date()) {
     return `${prefixo}-${ano}${mes}${dia}-${sufixo}`;
 }
 
+// --- Helpers de listas e blocos reutilizados pelos emails de pedido ---
 function montarHtmlListaItens(itens = []) {
     if (!Array.isArray(itens) || !itens.length) {
         return "<p>Sem itens associados.</p>";
@@ -132,6 +136,7 @@ function montarHtmlDadosPedido(cliente = {}, endereco = {}, notas = "", tipoEntr
     `;
 }
 
+// --- Helpers de resumo usados pelos emails de marcacao ---
 function montarLinhasMarcacao(dadosMarcacao = {}) {
     const servicoNome = limparTexto(dadosMarcacao?.servicoNome);
     const referencia = limparTexto(dadosMarcacao?.referencia);
@@ -182,6 +187,7 @@ function montarHtmlDadosMarcacao(dadosMarcacao = {}) {
     `;
 }
 
+// Emails associados a marcacoes.
 async function enviarConfirmacaoMarcacao({
     para,
     nome,
@@ -244,6 +250,7 @@ async function enviarConfirmacaoMarcacao({
     return enviarEmail({ para: emailDestino, assunto, texto, html });
 }
 
+// Emails de acompanhamento e pagamento ligados a marcacoes.
 async function enviarLembreteMarcacao({
     para,
     nome,
@@ -385,6 +392,7 @@ async function enviarReciboMarcacao({
     return enviarEmail({ para: emailDestino, assunto, texto, html });
 }
 
+// Emails associados a pedidos.
 async function enviarConfirmacaoPedido({
     para,
     nome,
@@ -438,6 +446,7 @@ async function enviarConfirmacaoPedido({
     return enviarEmail({ para: emailDestino, assunto, texto, html });
 }
 
+// Emails operacionais de pedido apos a criacao inicial.
 async function enviarPecasChegaramOficina({
     para,
     nome,

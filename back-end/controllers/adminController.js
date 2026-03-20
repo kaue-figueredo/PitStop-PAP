@@ -18,6 +18,7 @@ const STATUS_MARCACAO_VALIDOS = new Set(["pending", "confirmed", "cancelled"]);
 const STATUS_PAGAMENTO_VALIDOS = new Set(["pendente", "pago", "falhou"]);
 const STATUS_PEDIDO_VALIDOS = new Set(["pendente", "em_processamento", "concluido", "cancelado"]);
 
+// --- Helpers locais de normalizacao, limites e destinatarios de notificacao ---
 function limparTexto(valorOriginal) {
     return typeof valorOriginal === "string" ? valorOriginal.trim() : "";
 }
@@ -119,7 +120,9 @@ async function enviarNotificacaoSegura(fnNotificacao, etiqueta) {
     }
 }
 
+// Endpoints do painel administrativo usados pelo backoffice.
 module.exports = {
+    // Consolida indicadores principais do dashboard administrativo.
     async resumo(req, res) {
         try {
             const hojeInicio = inicioDoDia();
@@ -214,6 +217,7 @@ module.exports = {
         }
     },
 
+    // Lista marcacoes recentes com dados do servico e do cliente.
     async listarMarcacoes(req, res) {
         try {
             const limite = obterLimiteConsulta(req);
@@ -230,6 +234,7 @@ module.exports = {
         }
     },
 
+    // Atualiza estado/pagamento de uma marcacao e dispara emails necessarios.
     async atualizarMarcacao(req, res) {
         try {
             const { id } = req.params;
@@ -356,6 +361,7 @@ module.exports = {
         }
     },
 
+    // Lista pedidos recentes para a tabela do admin.
     async listarPedidos(req, res) {
         try {
             const limite = obterLimiteConsulta(req);
@@ -371,6 +377,7 @@ module.exports = {
         }
     },
 
+    // Atualiza estado de pedidos e trata notificacoes associadas.
     async atualizarPedido(req, res) {
         try {
             const { id } = req.params;
@@ -501,6 +508,7 @@ module.exports = {
         }
     },
 
+    // CRUD de servicos exibidos no site e usados nas marcacoes.
     async listarServicos(req, res) {
         try {
             const listaServicos = await Servico.find().sort({ nome: 1 });
@@ -511,6 +519,7 @@ module.exports = {
         }
     },
 
+    // Cria um novo servico com validacao minima do payload.
     async criarServico(req, res) {
         try {
             const { dados, erro } = normalizarServicoPayload(req.body);
@@ -524,6 +533,7 @@ module.exports = {
         }
     },
 
+    // Atualiza nome, descricao, preco e duracao de um servico.
     async atualizarServico(req, res) {
         try {
             const { id } = req.params;
@@ -540,6 +550,7 @@ module.exports = {
         }
     },
 
+    // Remove um servico apenas quando nao ha marcacoes associadas.
     async removerServico(req, res) {
         try {
             const { id } = req.params;
@@ -568,6 +579,7 @@ module.exports = {
 
     // ── PRODUTOS ──────────────────────────────────────────────────────────────
 
+    // CRUD de produtos vendidos na loja e geridos no backoffice.
     async listarProdutos(req, res) {
         try {
             const produtos = await Produto.find().sort({ categoria: 1, nome: 1 });
@@ -577,6 +589,7 @@ module.exports = {
         }
     },
 
+    // Cria um produto novo para o catalogo.
     async criarProduto(req, res) {
         try {
             const { nome, descricao, categoria, preco, compatibilidade, referencia, imagem, emStock, destaque } = req.body;
@@ -589,6 +602,7 @@ module.exports = {
         }
     },
 
+    // Atualiza os dados de um produto existente.
     async atualizarProduto(req, res) {
         try {
             const { id } = req.params;
@@ -604,6 +618,7 @@ module.exports = {
         }
     },
 
+    // Remove definitivamente um produto do catalogo.
     async removerProduto(req, res) {
         try {
             const { id } = req.params;

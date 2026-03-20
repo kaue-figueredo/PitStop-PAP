@@ -4,12 +4,14 @@ const { CloudinaryStorage } = require("multer-storage-cloudinary");
 const multer = require("multer");
 const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = require("../config/env");
 
+// Configura o cliente Cloudinary com as credenciais do ambiente atual.
 cloudinary.config({
     cloud_name: CLOUDINARY_CLOUD_NAME,
     api_key: CLOUDINARY_API_KEY,
     api_secret: CLOUDINARY_API_SECRET
 });
 
+// Define a pasta, formatos permitidos e transformacao padrao das imagens.
 const storage = new CloudinaryStorage({
     cloudinary,
     params: {
@@ -20,6 +22,7 @@ const storage = new CloudinaryStorage({
     }
 });
 
+// Middleware final usado nas rotas admin para receber uma unica imagem.
 const upload = multer({
     storage,
     limits: { fileSize: 5 * 1024 * 1024 } // 5MB máximo

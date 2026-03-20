@@ -2,6 +2,7 @@
 const mongoose = require("mongoose");
 
 const ServicoSchema = new mongoose.Schema({
+    // Estrutura minima exibida no site e reutilizada nas marcacoes.
     nome: String,
     descricao: String,
     preco: Number,

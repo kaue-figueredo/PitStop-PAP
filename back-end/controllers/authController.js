@@ -18,6 +18,7 @@ const DURACAO_TOKEN_VERIFICACAO_MS = Math.max(Number(EMAIL_VERIFICATION_TOKEN_HO
 const DURACAO_TOKEN_RESET_MS = Math.max(Number(PASSWORD_RESET_TOKEN_MINUTES) || 30, 1) * 60 * 1000;
 const AMBIENTE_PRODUCAO = String(process.env.NODE_ENV || "").trim().toLowerCase() === "production";
 
+// --- Helpers locais de validacao, serializacao e construcao de URLs ---
 function limparTexto(valorOriginal) {
     return typeof valorOriginal === "string" ? valorOriginal.trim() : "";
 }
@@ -199,7 +200,9 @@ function criarRespostaEmail(resultadoEmail, mensagens = {}) {
     };
 }
 
+// Endpoints publicos/privados do ciclo de autenticacao e conta.
 module.exports = {
+    // Regista um novo utilizador e prepara o fluxo de verificacao por email.
     async register(req, res) {
         try {
             const nome = limparTexto(req.body?.nome);
@@ -267,6 +270,7 @@ module.exports = {
         }
     },
 
+    // Valida credenciais e devolve token JWT + perfil publico.
     async login(req, res) {
         try {
             const email = normalizarEmail(req.body?.email);
@@ -312,6 +316,7 @@ module.exports = {
         }
     },
 
+    // Permite ao utilizador autenticado trocar a propria password.
     async alterarPassword(req, res) {
         try {
             const passwordAtual = limparTexto(req.body?.passwordAtual);
@@ -348,6 +353,7 @@ module.exports = {
         }
     },
 
+    // Consome o token de verificacao e marca o email como confirmado.
     async verificarEmail(req, res) {
         try {
             const token = limparTexto(req.query?.token || req.body?.token);
@@ -380,6 +386,7 @@ module.exports = {
         }
     },
 
+    // Reemite um novo link de verificacao para contas pendentes.
     async reenviarVerificacaoEmail(req, res) {
         try {
             const email = normalizarEmail(req.body?.email);
@@ -416,6 +423,7 @@ module.exports = {
         }
     },
 
+    // Endpoint de polling usado pelo frontend apos o registo.
     async statusVerificacaoEmail(req, res) {
         try {
             const email = normalizarEmail(req.body?.email || req.query?.email);
@@ -435,6 +443,7 @@ module.exports = {
         }
     },
 
+    // Gera um token temporario e envia o link de recuperacao de password.
     async pedirResetPassword(req, res) {
         try {
             const email = normalizarEmail(req.body?.email);
@@ -467,6 +476,7 @@ module.exports = {
         }
     },
 
+    // Consome o token de reset e grava a nova password do utilizador.
     async resetPassword(req, res) {
         try {
             const token = limparTexto(req.body?.token);

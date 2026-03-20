@@ -1,3 +1,5 @@
+// Job de notificacoes automaticas por email.
+// Processa lembretes de marcacao e pedidos de feedback apos o servico.
 const Marcacao = require("../models/Marcacao");
 const {
     EMAIL_AUTOMATION_ENABLED,
@@ -10,10 +12,12 @@ const {
     enviarMarcacaoFeedback
 } = require("../utils/notificacoesEmail");
 
+// Janelas temporais derivadas da configuracao do projeto.
 const INTERVALO_EXECUCAO_MS = Math.max(Number(EMAIL_AUTOMATION_INTERVAL_MINUTES) || 15, 1) * 60 * 1000;
 const JANELA_LEMBRETE_MS = Math.max(Number(EMAIL_REMINDER_WINDOW_HOURS) || 24, 1) * 60 * 60 * 1000;
 const ESPERA_FEEDBACK_MS = Math.max(Number(EMAIL_FEEDBACK_DELAY_HOURS) || 2, 1) * 60 * 60 * 1000;
 
+// Evita ciclos concorrentes quando o setInterval dispara antes do fim do anterior.
 let cicloEmExecucao = false;
 
 function limparTexto(valorOriginal) {
@@ -32,6 +36,7 @@ function obterNomeMarcacao(marcacao) {
     return limparTexto(marcacao?.clienteId?.nome) || "cliente";
 }
 
+// Procura marcacoes proximas que ainda nao receberam lembrete.
 async function processarLembretesMarcacao() {
     const agora = new Date();
     const limiteLembrete = new Date(agora.getTime() + JANELA_LEMBRETE_MS);
@@ -73,6 +78,7 @@ async function processarLembretesMarcacao() {
     }
 }
 
+// Procura marcacoes antigas que ainda nao receberam pedido de feedback.
 async function processarFeedbackMarcacao() {
     const agora = new Date();
     const limiteFeedback = new Date(agora.getTime() - ESPERA_FEEDBACK_MS);

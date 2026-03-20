@@ -4,16 +4,21 @@ const auth = require("../middleware/auth");
 const admin = require("../middleware/admin");
 const adminController = require("../controllers/adminController");
 
+// Protege todo o grupo de rotas com autenticacao e permissao admin.
 router.use(auth, admin);
 
+// Resumo agregado usado pelos cards do dashboard.
 router.get("/resumo", adminController.resumo);
 
+// Gestao administrativa das marcacoes.
 router.get("/marcacoes", adminController.listarMarcacoes);
 router.patch("/marcacoes/:id", adminController.atualizarMarcacao);
 
+// Gestao administrativa dos pedidos da loja/checkout.
 router.get("/pedidos", adminController.listarPedidos);
 router.patch("/pedidos/:id", adminController.atualizarPedido);
 
+// CRUD administrativo dos servicos.
 router.get("/servicos", adminController.listarServicos);
 router.post("/servicos", adminController.criarServico);
 router.patch("/servicos/:id", adminController.atualizarServico);
@@ -26,6 +31,7 @@ router.post("/produtos/upload-imagem", upload.single("imagem"), (req, res) => {
     return res.json({ url: req.file.path });
 });
 
+// CRUD administrativo dos produtos.
 router.get("/produtos", adminController.listarProdutos);
 router.post("/produtos", adminController.criarProduto);
 router.patch("/produtos/:id", adminController.atualizarProduto);
