@@ -1,3 +1,4 @@
+// Catalogo publico de produtos com filtro por categoria.
 // Carrega produtos da API com filtro por categoria.
 function obterUrlApiBase() {
     const h = window.location.hostname;
@@ -8,6 +9,7 @@ let categoriaAtiva = "";
 let todosOsProdutos = [];
 let estadoProdutos = "idle";
 
+// --- Traducoes e renderizacao do catalogo ---
 function tProdutos(chave, fallback) {
     try {
         if (window.i18n && typeof window.i18n.t === "function") {
@@ -75,6 +77,7 @@ function renderizarMensagemProdutos(chave, fallback, cor = "#aaa") {
     container.innerHTML = `<p style="color:${cor};grid-column:1/-1;text-align:center;padding:2rem;">${tProdutos(chave, fallback)}</p>`;
 }
 
+// --- Filtro local e carga inicial dos produtos ---
 function filtrarEMostrar() {
     const texto = (document.getElementById("produtosSearch")?.value || "").toLowerCase().trim();
     const cat = categoriaAtiva;

@@ -32,6 +32,7 @@
 
 <body>
 
+<!-- Cabecalho global com menu, sessao e acessos rapidos. -->
 <header class="header">
   <div class="container row">
     <div class="brand">
@@ -61,6 +62,7 @@
   </div>
 </header>
 
+<!-- Script rapido para trocar o botao de login pelo acesso a conta quando existe sessao local. -->
 <script>
   (function() {
     try {
@@ -74,13 +76,17 @@
   })();
 </script>
 
+<!-- Conteudo principal da pagina de contactos. -->
 <main class="section container contact-page">
+  <!-- Introducao da pagina e promessa de resposta rapida. -->
   <section class="contact-header">
     <h1 class="contact-title" data-i18n="contact.title">Contactos</h1>
     <p class="contact-subtitle" data-i18n="contact.subtitle">Fale diretamente com a oficina para pedidos, dúvidas técnicas e agendamentos. Respondemos mais rápido por WhatsApp.</p>
   </section>
 
+  <!-- Grelha principal com dados da oficina e mapa. -->
   <section class="contact-grid">
+    <!-- Cartao com canais de contacto e CTA imediatos. -->
     <article class="card contact-card contact-details">
       <h2 data-i18n="contact.infoTitle">Informações da oficina</h2>
       <ul class="contact-list">
@@ -110,6 +116,7 @@
       </div>
     </article>
 
+    <!-- Cartao com mapa incorporado da oficina. -->
     <article class="card contact-card contact-map">
       <iframe
         title="Mapa da oficina PITSTOP"
@@ -124,6 +131,7 @@
     </article>
   </section>
 
+  <!-- Blocos complementares com horario e formulario rapido via WhatsApp. -->
   <section class="contact-quick-grid">
     <article class="card contact-card contact-schedule">
       <h2 data-i18n="contact.hoursTitle">Horário</h2>
@@ -158,6 +166,7 @@
   </section>
 </main>
 
+<!-- Rodape institucional comum do site. -->
 <footer>
   <div class="container footer-row">
     <div data-i18n="footer.copyAlt">(c) 2025 PITSTOP - Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
@@ -167,10 +176,12 @@
 
 <a href="https://wa.me/351924911520" class="whatsapp-float" target="_blank" rel="noreferrer" aria-label="WhatsApp PITSTOP"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tZXNzYWdlLWNpcmNsZS1tb3JlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLW1vcmUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSIvPjxwYXRoIGQ9Ik04IDEyaC4wMSIvPjxwYXRoIGQ9Ik0xMiAxMmguMDEiLz48cGF0aCBkPSJNMTYgMTJoLjAxIi8+PC9zdmc+" alt="WhatsApp" style="width:24px;height:24px;vertical-align:middle"></a>
 
+<!-- Scripts base partilhados pela pagina de contactos. -->
 <script src="js/cart.js"></script>
 <script src="js/guard.js"></script>
 <script src="js/main.js"></script>
 
+<!-- Comportamentos locais: header shrink e construcao da mensagem de WhatsApp. -->
 <script>
   (function(){
     const cabecalho = document.querySelector('.header');
@@ -210,6 +221,7 @@
   })();
 </script>
 
+<!-- Camada de traducao da pagina. -->
 <script src="js/i18n.js"></script>
 </body>
 </html>

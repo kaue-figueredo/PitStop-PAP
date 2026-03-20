@@ -1,3 +1,5 @@
+// Controla a pagina do carrinho e a passagem para o checkout.
+// --- Sessao e traducoes auxiliares ---
 function obterUtilizadorSessao() {
   // Recupera utilizador autenticado, com suporte a formato legado.
   try {
@@ -15,6 +17,7 @@ function obterUtilizadorSessao() {
   }
 }
 
+// Resolve traducoes sem quebrar a pagina caso o i18n ainda nao esteja pronto.
 function tCarrinho(chave, fallback) {
   try {
     if (window.i18n && typeof window.i18n.t === "function") {
@@ -26,6 +29,7 @@ function tCarrinho(chave, fallback) {
   return fallback;
 }
 
+// Ajusta o CTA secundario para apontar para a pagina de pecas.
 function configurarBotaoContinuarCompras() {
   const botaoContinuar = document.querySelector('[data-i18n="cart.continueServices"], [data-i18n="cart.continueProducts"]');
   if (!botaoContinuar) return;
@@ -42,6 +46,7 @@ function configurarBotaoContinuarCompras() {
   botaoContinuar.textContent = textosBotao[idiomaAtual] || textosBotao.pt;
 }
 
+// --- Renderizacao do carrinho e interacoes da tabela ---
 function renderCart() {
   // Renderiza tabela do carrinho e handlers de quantidade/remocao.
   const listaItensCarrinho = getCart();
@@ -95,6 +100,7 @@ function renderCart() {
   });
 }
 
+// --- Validacao final antes de entrar no checkout ---
 async function checkout() {
   // Valida sessao/carrinho e envia utilizador para pagina de pagamento.
   const utilizadorSessao = obterUtilizadorSessao();
@@ -121,6 +127,7 @@ async function checkout() {
   window.location.href = "pagamento.html";
 }
 
+// --- Arranque e atualizacao da pagina ---
 document.getElementById("btnCheckout").addEventListener("click", checkout);
 document.addEventListener("DOMContentLoaded", () => {
   configurarBotaoContinuarCompras();

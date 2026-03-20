@@ -28,6 +28,7 @@
 </style>
 </head><body>
 
+<!-- Cabecalho global com menu, sessao e acessos rapidos. -->
 <header class="header">
   <div class="container row">
     <div class="brand">
@@ -54,6 +55,7 @@
     </div>
   </div>
 </header>
+<!-- Script rapido para trocar o botao de login pelo acesso a conta quando existe sessao local. -->
 <script>
   (function(){
     try {
@@ -67,7 +69,9 @@
   })();
 </script>
 
+<!-- Conteudo principal da loja/catalogo de produtos. -->
 <main>
+<!-- Introducao da pagina com pesquisa, filtros e grelha dinamica. -->
 <section class="section container reveal">
   <h1 data-i18n="products.title">Peças e Produtos</h1>
   <p class="small" data-i18n="products.subtitle">Peças originais e de qualidade para Honda PCX, Yamaha NMAX e Honda Vision.</p>
@@ -93,6 +97,7 @@
 </section>
 </main>
 
+<!-- Rodape institucional comum do site. -->
 <footer>
   <div class="container footer-row">
     <div data-i18n="footer.copy">© 2025 PITSTOP — Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
@@ -101,11 +106,13 @@
 </footer>
 <a href="https://wa.me/351924911520" class="whatsapp-float" target="_blank" rel="noreferrer" aria-label="WhatsApp PITSTOP"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tZXNzYWdlLWNpcmNsZS1tb3JlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLW1vcmUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSIvPjxwYXRoIGQ9Ik04IDEyaC4wMSIvPjxwYXRoIGQ9Ik0xMiAxMmguMDEiLz48cGF0aCBkPSJNMTYgMTJoLjAxIi8+PC9zdmc+" alt="WhatsApp" style="width:24px;height:24px;vertical-align:middle"></a>
 
+<!-- Scripts base e script especifico do catalogo de produtos. -->
 <script src="js/cart.js"></script>
 <script src="js/guard.js"></script>
 <script src="js/main.js"></script>
 <script src="js/produtos.js"></script>
 
+<!-- Comportamentos visuais locais da pagina: header shrink e reveal on scroll. -->
 <script>
   (function(){
     var header = document.querySelector('.header');
@@ -126,5 +133,6 @@
   })();
 </script>
 
+<!-- Camada de traducao da pagina. -->
 <script src="js/i18n.js"></script>
 </body></html>

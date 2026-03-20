@@ -27,6 +27,7 @@
 </style>
 </head><body>
 
+<!-- Cabecalho global com identidade da oficina, navegacao e atalhos rapidos. -->
 <header class="header">
   <div class="container row">
     <div class="brand">
@@ -53,6 +54,7 @@
     </div>
   </div>
 </header>
+<!-- Script rapido que troca o botao de login pelo acesso a conta quando existe sessao local. -->
 <script>
   (function(){
     try {
@@ -68,7 +70,9 @@
 
 
 
+<!-- Conteudo principal da homepage com apresentacao da oficina e principais secoes institucionais. -->
 <main>
+<!-- Hero principal com proposta de valor e CTA para marcacao. -->
 <section class="hero">
   <div class="surface"></div>
   <div class="container content">
@@ -83,6 +87,7 @@
 
 
 
+<!-- Bloco de motivos para escolher a oficina. -->
 <section class="section container reveal">
   <h2 data-i18n="home.whyTitle">Por que escolher a PITSTOP</h2>
   <div class="grid grid-3" style="margin-top:1rem;">
@@ -91,6 +96,7 @@
     <div class="card"><strong data-i18n="home.feature3Title">Transparência</strong><p class="small" data-i18n="home.feature3Desc">Aprovamos qualquer extra consigo antes de executar.</p></div>
   </div>
 </section>
+<!-- Resumo institucional com imagem da equipa. -->
 <section class="section container reveal">
   <h2 data-i18n="home.aboutTitle">Sobre a PITSTOP Fast Service</h2>
   <div class="grid about-grid" style="margin-top:1rem;">
@@ -105,6 +111,7 @@
 </section>
 
 
+<!-- Testemunhos destacados para reforco de prova social. -->
 <section class="section container reveal">
   <h2 data-i18n="home.testimonialsTitle">O que dizem os clientes</h2>
   <div class="grid grid-3" style="margin-top:1rem;">
@@ -114,6 +121,7 @@
   </div>
 </section>
 
+<!-- Lista rapida de marcas com que a oficina trabalha. -->
 <section class="section container reveal">
   <h2 data-i18n="home.brandsTitle">Marcas com que trabalhamos</h2>
   <div class="grid grid-4" style="margin-top:1rem;">
@@ -125,6 +133,7 @@
 </section>
 
 
+<!-- Galeria resumida de servicos em destaque. -->
 <section class="section container reveal">
   <h2 data-i18n="home.servicesTitle">Serviços em destaque</h2>
   <p class="small" data-i18n="home.servicesSubtitle">Alguns dos serviços mais pedidos na PITSTOP Fast Service.</p>
@@ -139,6 +148,7 @@
 
 
 
+<!-- Mapa e dados fisicos da localizacao da oficina. -->
 <section class="section container reveal">
   <h2 data-i18n="home.locationTitle">Onde estamos</h2>
   <div class="card">
@@ -148,6 +158,7 @@
 </section>
 </main>
 
+<!-- Rodape institucional comum do site. -->
 <footer>
   <div class="container footer-row">
     <div data-i18n="footer.copy">© 2025 PITSTOP — Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
@@ -156,10 +167,12 @@
 </footer>
 <a href="https://wa.me/351924911520" class="whatsapp-float" target="_blank" rel="noreferrer" aria-label="WhatsApp PITSTOP"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tZXNzYWdlLWNpcmNsZS1tb3JlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLW1vcmUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSIvPjxwYXRoIGQ9Ik04IDEyaC4wMSIvPjxwYXRoIGQ9Ik0xMiAxMmguMDEiLz48cGF0aCBkPSJNMTYgMTJoLjAxIi8+PC9zdmc+" alt="WhatsApp" style="width:24px;height:24px;vertical-align:middle"></a>
 
+<!-- Scripts base partilhados por contagem do carrinho, guardas e interacoes globais. -->
 <script src="js/cart.js"></script>
 <script src="js/guard.js"></script>
 <script src="js/main.js"></script>
 
+<!-- Comportamentos visuais locais da homepage: header shrink e reveal on scroll. -->
 <script>
   (function(){
     // Header shrink
@@ -185,5 +198,6 @@
   })();
 </script>
 
+<!-- Camada de traducao da pagina. -->
 <script src="js/i18n.js"></script>
 </body></html>

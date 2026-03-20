@@ -31,6 +31,7 @@
 
 <body>
 
+<!-- Cabecalho global com menu, sessao e acessos rapidos. -->
 <header class="header">
   <div class="container row">
     <div class="brand">
@@ -60,6 +61,7 @@
   </div>
 </header>
 
+<!-- Script rapido para trocar o botao de login pelo acesso a conta quando existe sessao local. -->
 <script>
   (function(){
     try {
@@ -73,13 +75,17 @@
   })();
 </script>
 
+<!-- Conteudo principal do checkout/pagamento. -->
 <main class="section container pagamento-page">
+  <!-- Cabecalho textual que adapta o contexto entre pedido de pecas e marcacao. -->
   <section class="pagamento-header">
     <h1 id="pagamentoTitulo" class="pagamento-title" data-i18n="payment.title">Pagamento do pedido</h1>
     <p id="pagamentoSubtitle" class="pagamento-subtitle" data-i18n="payment.subtitle">Confirme os seus dados, selecione o método e finalize o pedido da oficina.</p>
   </section>
 
+  <!-- Layout principal com formulario de checkout e resumo lateral. -->
   <section class="pagamento-layout">
+    <!-- Formulario principal com dados do cliente, entrega e metodo de pagamento. -->
     <form id="paymentForm" class="pagamento-card pagamento-form" novalidate>
       <div class="pagamento-grid">
         <div class="pagamento-field">
@@ -202,6 +208,7 @@
       <p id="paymentMsg" class="payment-message" role="status" aria-live="polite"></p>
     </form>
 
+    <!-- Painel lateral com resumo financeiro do fluxo atual. -->
     <aside class="pagamento-card pagamento-resumo">
       <h2 data-i18n="payment.orderSummary">Resumo do pedido</h2>
       <p id="resumoSubtitle" class="resumo-subtitle" data-i18n="payment.resumeSubtitle">Itens selecionados no carrinho.</p>
@@ -232,6 +239,7 @@
   </section>
 </main>
 
+<!-- Rodape institucional comum do site. -->
 <footer>
   <div class="container footer-row">
     <div data-i18n="footer.copyAlt">(c) 2025 PITSTOP - Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
@@ -241,11 +249,13 @@
 
 <a href="https://wa.me/351924911520" class="whatsapp-float" target="_blank" rel="noreferrer" aria-label="WhatsApp PITSTOP"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tZXNzYWdlLWNpcmNsZS1tb3JlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLW1vcmUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSIvPjxwYXRoIGQ9Ik04IDEyaC4wMSIvPjxwYXRoIGQ9Ik0xMiAxMmguMDEiLz48cGF0aCBkPSJNMTYgMTJoLjAxIi8+PC9zdmc+" alt="WhatsApp" style="width:24px;height:24px;vertical-align:middle"></a>
 
+<!-- Scripts base e script especifico do checkout. -->
 <script src="js/cart.js"></script>
 <script src="js/guard.js"></script>
 <script src="js/main.js"></script>
 <script src="js/pagamento.js"></script>
 
+<!-- Comportamento visual local para reduzir o header ao fazer scroll. -->
 <script>
   (function(){
     const cabecalho = document.querySelector(".header");
@@ -256,6 +266,7 @@
   })();
 </script>
 
+<!-- Camada de traducao da pagina. -->
 <script src="js/i18n.js"></script>
 </body>
 </html>

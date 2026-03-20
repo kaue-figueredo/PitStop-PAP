@@ -1,10 +1,13 @@
+// Efeitos visuais leves usados apenas na pagina Sobre.
 (function () {
+  // Encolhe o header quando o utilizador comeca a descer a pagina.
   function atualizarEstadoHeader() {
     const cabecalho = document.querySelector(".header");
     if (!cabecalho) return;
     cabecalho.classList.toggle("shrink", window.scrollY > 50);
   }
 
+  // Revela elementos com animacao assim que entram no viewport.
   function iniciarReveal() {
     const elementosReveal = document.querySelectorAll(".reveal");
     if (!elementosReveal.length) return;
@@ -25,6 +28,7 @@
     elementosReveal.forEach(elemento => observador.observe(elemento));
   }
 
+  // Incrementa contadores numericos de forma progressiva.
   function animarContador(elemento) {
     const alvo = Number(elemento.dataset.counter || 0);
     if (!Number.isFinite(alvo) || alvo <= 0) return;
@@ -44,6 +48,7 @@
     requestAnimationFrame(passo);
   }
 
+  // Ativa os contadores apenas quando eles ficam visiveis.
   function iniciarContadores() {
     const contadores = document.querySelectorAll("[data-counter]");
     if (!contadores.length) return;

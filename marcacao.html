@@ -32,6 +32,7 @@
 
 <body>
 
+<!-- Cabecalho global com menu, sessao e acessos rapidos. -->
 <header class="header">
   <div class="container row">
     <div class="brand">
@@ -61,6 +62,7 @@
   </div>
 </header>
 
+<!-- Script rapido para trocar o botao de login pelo acesso a conta quando existe sessao local. -->
 <script>
   (function(){
     try {
@@ -74,13 +76,17 @@
   })();
 </script>
 
+<!-- Conteudo principal da marcacao de servicos. -->
 <main class="section container booking-page">
+  <!-- Introducao curta que contextualiza o formulario de agendamento. -->
   <section class="booking-intro">
     <h1 class="booking-title" data-i18n="booking.title">Marcação de serviço</h1>
     <p class="booking-subtitle" data-i18n="booking.subtitle">Selecione serviço, data e horário. A confirmação fica associada à sua conta de cliente.</p>
   </section>
 
+  <!-- Layout principal com formulario de marcacao e painel lateral de apoio. -->
   <section class="booking-layout">
+    <!-- Formulario completo com dados do cliente, moto, servico e agenda. -->
     <form class="booking-card" id="bookingForm" novalidate>
       <div class="booking-grid">
         <div class="booking-field">
@@ -157,6 +163,7 @@
       <p id="bookingMsg" class="booking-message" role="status" aria-live="polite"></p>
     </form>
 
+    <!-- Painel lateral com informacao rapida da oficina. -->
     <aside class="card booking-side-panel">
       <h2 data-i18n="booking.quickInfo">Informação rápida</h2>
       <ul class="booking-side-list">
@@ -176,6 +183,7 @@
   </section>
 </main>
 
+<!-- Rodape institucional comum do site. -->
 <footer>
   <div class="container footer-row">
     <div data-i18n="footer.copyAlt">(c) 2025 PITSTOP - Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
@@ -185,11 +193,13 @@
 
 <a href="https://wa.me/351924911520" class="whatsapp-float" target="_blank" rel="noreferrer" aria-label="WhatsApp PITSTOP"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tZXNzYWdlLWNpcmNsZS1tb3JlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLW1vcmUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSIvPjxwYXRoIGQ9Ik04IDEyaC4wMSIvPjxwYXRoIGQ9Ik0xMiAxMmguMDEiLz48cGF0aCBkPSJNMTYgMTJoLjAxIi8+PC9zdmc+" alt="WhatsApp" style="width:24px;height:24px;vertical-align:middle"></a>
 
+<!-- Scripts base e script especifico da marcacao. -->
 <script src="js/cart.js"></script>
 <script src="js/guard.js"></script>
 <script src="js/main.js"></script>
 <script src="js/marcacao.js"></script>
 
+<!-- Comportamento visual local para reduzir o header ao fazer scroll. -->
 <script>
   (function(){
     const cabecalho = document.querySelector('.header');
@@ -200,6 +210,7 @@
   })();
 </script>
 
+<!-- Camada de traducao da pagina. -->
 <script src="js/i18n.js"></script>
 </body>
 </html>

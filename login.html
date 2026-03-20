@@ -24,7 +24,9 @@
 </head>
 
 <body>
+  <!-- Seletor de idioma fixo para as paginas de autenticacao. -->
   <div style="position:fixed;top:12px;right:16px;z-index:9999"><div class="lang-switcher"><button class="lang-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="lang-current-text">Português</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="lang-dropdown" role="listbox"><button class="lang-option" data-lang="pt" role="option"><span class="lang-flag">🇵🇹</span>Português</button><button class="lang-option" data-lang="en" role="option"><span class="lang-flag">🇬🇧</span>English</button><button class="lang-option" data-lang="hi" role="option"><span class="lang-flag">🇮🇳</span>हिन्दी</button></div></div></div>
+<!-- Cartao central de autenticacao. -->
 <div class="auth-wrapper">
     <div class="auth-card">
       <!-- LOGO + TEXTO CENTRALIZADOS -->
@@ -36,6 +38,7 @@
       <h1 class="auth-title" data-i18n="login.title">Bem-vindo de volta</h1>
       <p class="auth-subtitle" data-i18n="login.subtitle">Entra na sua conta para prosseguir.</p>
 
+      <!-- Formulario principal de login. -->
       <form id="loginForm">
         <div class="form-group">
           <label for="email" data-i18n="login.emailLabel">Email</label>
@@ -55,6 +58,7 @@
         <div id="loginMsg"></div>
       </form>
 
+      <!-- Atalho para registo de nova conta. -->
       <div class="bottom-text">
         <span data-i18n="login.noAccount">Ainda não tens conta?</span>
         <a href="criarConta.html" data-i18n="login.createAccount">Criar conta</a>
@@ -62,8 +66,10 @@
     </div>
   </div>
 
+  <!-- Logica de autenticacao desta pagina. -->
   <script src="js/login.js"></script>
 
+  <!-- Camada de traducao da pagina. -->
 <script src="js/i18n.js"></script>
 </body>
 </html>

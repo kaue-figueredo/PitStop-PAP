@@ -28,6 +28,7 @@
 
 <body>
 
+<!-- Cabecalho global com menu, sessao e acessos rapidos da area do cliente. -->
 <header class="header">
   <div class="container row">
     <div class="brand">
@@ -57,6 +58,7 @@
   </div>
 </header>
 
+<!-- Script rapido para trocar o botao de login pelo acesso a conta quando existe sessao local. -->
 <script>
   (function(){
     try {
@@ -70,7 +72,9 @@
   })();
 </script>
 
+<!-- Conteudo principal da area de cliente. -->
 <main class="section container conta-page">
+  <!-- Faixa de resumo e mensagem geral da conta. -->
   <section class="conta-header">
     <div>
       <h1 class="conta-title" data-i18n="account.title">Conta do cliente</h1>
@@ -79,6 +83,7 @@
     <p id="contaMensagem" class="conta-mensagem" role="status" aria-live="polite"></p>
   </section>
 
+  <!-- Cartoes de indicadores rapidos da conta. -->
   <section class="conta-insights">
     <div class="conta-summary-grid">
       <article class="conta-card resumo-card destaque-card">
@@ -104,7 +109,9 @@
     </div>
   </section>
 
+  <!-- Layout principal com perfil lateral e paineis de detalhe. -->
   <section class="conta-layout">
+    <!-- Coluna lateral do perfil e atalhos principais. -->
     <aside class="conta-card perfil-card">
       <div class="perfil-topo">
         <img class="perfil-avatar" src="media/icon.jfif" alt="Avatar do cliente">
@@ -138,6 +145,7 @@
     </aside>
 
     <div class="conta-principal">
+      <!-- Bloco de acoes rapidas para navegacao frequente. -->
       <article class="conta-card conta-quick-card">
         <div class="card-topo">
           <div class="card-topo-texto">
@@ -153,6 +161,7 @@
         </div>
       </article>
 
+      <!-- Tabs visuais usadas para filtrar as areas da conta. -->
       <div class="conta-tabs" role="tablist" aria-label="Secoes da conta">
         <button type="button" class="conta-tab is-active" data-account-tab="all" data-i18n="account.tabOverview">Visao geral</button>
         <button type="button" class="conta-tab" data-account-tab="bikes" data-i18n="account.tabBikes">Motos</button>
@@ -161,6 +170,7 @@
         <button type="button" class="conta-tab" data-account-tab="history" data-i18n="account.tabHistory">Historico</button>
       </div>
 
+      <!-- Painel de atividade recente consolidada. -->
       <article class="conta-card" data-account-panel="activity">
         <div class="card-topo">
           <div class="card-topo-texto">
@@ -172,6 +182,7 @@
           <p class="estado-vazio" data-i18n="account.loadingActivity">A carregar atividade...</p>
         </div>
       </article>
+      <!-- Painel de motos registadas pelo cliente. -->
       <article class="conta-card" data-account-panel="bikes">
         <div class="card-topo">
           <h3 data-i18n="account.myBikes">Minhas motos</h3>
@@ -207,6 +218,7 @@
         </div>
       </article>
 
+      <!-- Painel de proximas marcacoes. -->
       <article class="conta-card" data-account-panel="bookings">
         <div class="card-topo">
           <h3 data-i18n="account.upcomingBookings">Próximas marcações</h3>
@@ -216,6 +228,7 @@
         </div>
       </article>
 
+      <!-- Painel de historico de servicos. -->
       <article class="conta-card" data-account-panel="history">
         <div class="card-topo">
           <h3 data-i18n="account.serviceHistory">Histórico de serviços</h3>
@@ -225,6 +238,7 @@
         </div>
       </article>
 
+      <!-- Painel de compras e encomendas da loja. -->
       <article class="conta-card" data-account-panel="orders">
         <div class="card-topo">
           <div class="card-topo-texto">
@@ -241,6 +255,7 @@
   </section>
 </main>
 
+<!-- Rodape institucional comum do site. -->
 <footer>
   <div class="container footer-row">
     <div data-i18n="footer.copyAlt">(c) 2025 PITSTOP - Praceta Augusto Castilho 20B, 2675-340 Odivelas</div>
@@ -250,11 +265,13 @@
 
 <a href="https://wa.me/351924911520" class="whatsapp-float" target="_blank" rel="noreferrer" aria-label="WhatsApp PITSTOP"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1tZXNzYWdlLWNpcmNsZS1tb3JlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLW1vcmUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSIvPjxwYXRoIGQ9Ik04IDEyaC4wMSIvPjxwYXRoIGQ9Ik0xMiAxMmguMDEiLz48cGF0aCBkPSJNMTYgMTJoLjAxIi8+PC9zdmc+" alt="WhatsApp" style="width:24px;height:24px;vertical-align:middle"></a>
 
+<!-- Scripts base e script especifico da area de cliente. -->
 <script src="js/cart.js"></script>
 <script src="js/guard.js"></script>
 <script src="js/main.js"></script>
 <script src="js/conta.js"></script>
 
+<!-- Comportamento visual local para reduzir o header ao fazer scroll. -->
 <script>
   (function(){
     const cabecalho = document.querySelector(".header");
@@ -265,6 +282,7 @@
   })();
 </script>
 
+<!-- Camada de traducao da pagina. -->
 <script src="js/i18n.js"></script>
 </body>
 </html>

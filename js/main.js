@@ -1,5 +1,7 @@
+// Comportamentos globais reutilizados no cabecalho das paginas publicas.
 // Interceta cliques em links marcados com data-requires-login
 // e obriga autenticacao antes de navegar.
+// --- Estado do botao de login/conta no cabecalho ---
 function atualizarBotaoLoginHeader() {
   const botaoLogin = document.getElementById("btnLogin");
   if (!botaoLogin || typeof isLoggedIn !== "function" || typeof getStoredUser !== "function") return;
@@ -24,6 +26,7 @@ function atualizarBotaoLoginHeader() {
   botaoLogin.title = "Login";
 }
 
+// --- Preparacao do menu mobile/hamburger ---
 function prepararMenuHamburger() {
   const header = document.querySelector(".header");
   const row = header?.querySelector(".row");
@@ -55,10 +58,12 @@ function prepararMenuHamburger() {
   return { header, nav, toggle };
 }
 
+// --- Arranque global das paginas publicas ---
 document.addEventListener("DOMContentLoaded", () => {
   document.documentElement.classList.add("js");
   atualizarBotaoLoginHeader();
 
+  // Interceta elementos marcados como protegidos e leva para login quando preciso.
   document.querySelectorAll('[data-requires-login="true"]').forEach(elementoProtegido => {
     elementoProtegido.addEventListener("click", eventoClique => {
       if (!isLoggedIn()) {
@@ -74,6 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const { toggle, header, nav } = prepararMenuHamburger();
 
+  // Controla abertura/fecho do menu mobile e respetivos atalhos de acessibilidade.
   if (toggle && header && nav) {
     const setMenuOpen = (open) => {
       header.classList.toggle("nav-open", open);
@@ -110,4 +116,5 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+// Reaplica o estado do cabecalho quando o idioma muda.
 document.addEventListener("langchange", atualizarBotaoLoginHeader);

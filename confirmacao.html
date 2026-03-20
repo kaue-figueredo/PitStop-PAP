@@ -23,10 +23,13 @@
 </head>
 
 <body>
+<!-- Seletor de idioma fixo para a pagina de confirmacao. -->
 <div style="position:fixed;top:12px;right:16px;z-index:9999"><div class="lang-switcher"><button class="lang-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="lang-current-text">Português</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="lang-dropdown" role="listbox"><button class="lang-option" data-lang="pt" role="option"><span class="lang-flag">🇵🇹</span>Português</button><button class="lang-option" data-lang="en" role="option"><span class="lang-flag">🇬🇧</span>English</button><button class="lang-option" data-lang="hi" role="option"><span class="lang-flag">🇮🇳</span>हिन्दी</button></div></div></div>
+    <!-- Container que alterna entre estado de carregamento e confirmacao final. -->
     <div class="confirmation-container">
         <div class="loading" id="loading" data-i18n="confirmation.loading">Carregando confirmação</div>
 
+        <!-- Bloco visivel apenas quando a ultima marcacao existe no storage. -->
         <div id="confirmation" class="is-hidden">
             <div class="success-icon">
                 <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/check.svg" style="width:40px;height:40px;filter:invert(1)">
@@ -53,6 +56,7 @@
         </div>
     </div>
 
+    <!-- Script que le a ultima marcacao do storage e monta o resumo visual. -->
     <script>
         const LUCIDE = 'https://cdn.jsdelivr.net/npm/lucide-static@latest/icons';
         const iconStyle = 'width:15px;height:15px;vertical-align:middle;filter:invert(0.6)';
@@ -110,6 +114,7 @@
             document.getElementById('confirmation').style.display = 'block';
         });
     </script>
+<!-- Camada de traducao da pagina. -->
 <script src="js/i18n.js"></script>
 </body>
 

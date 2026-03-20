@@ -1,12 +1,16 @@
+// Pagina de pagamento unificada.
+// Suporta checkout do carrinho e confirmacao de marcacoes.
 function obterUrlApiBase() {
   const hostnameAtual = window.location.hostname;
   const emAmbienteLocal = hostnameAtual === "localhost" || hostnameAtual === "127.0.0.1";
   return emAmbienteLocal ? "http://localhost:3000" : "https://pitstop-pap.onrender.com";
 }
 
+// Configuracao base do modulo e chave do rascunho partilhado com marcacao.
 const URL_API_BASE = obterUrlApiBase();
 const CHAVE_RASCUNHO_MARCACAO = "pagamentoMarcacaoDraft";
 
+// Enum simples para distinguir os dois fluxos suportados pela pagina.
 const TIPOS_FLUXO = {
   CARRINHO: "carrinho",
   MARCACAO: "marcacao"
@@ -14,6 +18,7 @@ const TIPOS_FLUXO = {
 
 const tipoFluxoAtual = obterTipoFluxoAtual();
 
+// Referencias DOM centralizadas para manter a interface previsivel.
 const elementosPagamento = {
   formulario: document.getElementById("paymentForm"),
   mensagem: document.getElementById("paymentMsg"),
@@ -48,10 +53,12 @@ const elementosPagamento = {
   notaResumo: document.getElementById("summaryNoteText")
 };
 
+// Cache em memoria do que foi lido do storage.
 let itensCarrinhoCache = [];
 let totalCarrinhoCache = 0;
 let rascunhoMarcacaoCache = null;
 
+// --- Sessao, storage e normalizacao base ---
 function obterTipoFluxoAtual() {
   const parametrosPagina = new URLSearchParams(window.location.search);
   const tipoFluxo = parametrosPagina.get("tipo");
@@ -162,6 +169,7 @@ function formatarDataVisual(dataTexto) {
   });
 }
 
+// --- Leitura do estado atual do carrinho/marcacao e mensagens de UI ---
 function obterItensCarrinho() {
   if (typeof getCart === "function") {
     return getCart();
@@ -227,6 +235,7 @@ function limparMensagem() {
   definirMensagem("", "");
 }
 
+// --- Regras dinamicas do formulario conforme entrega e metodo de pagamento ---
 function obterMetodoSelecionado() {
   const radioSelecionado = document.querySelector("input[name='metodoPagamento']:checked");
   return radioSelecionado ? radioSelecionado.value : "";
@@ -405,6 +414,7 @@ function definirTotaisResumo(subtotal, taxaServico = 0, total = null) {
   }
 }
 
+// --- Renderizacao do resumo lateral para cada tipo de fluxo ---
 function renderizarResumoCarrinho() {
   if (!elementosPagamento.resumoItens) return;
 
@@ -478,6 +488,7 @@ function renderizarResumoMarcacao() {
   definirTotaisResumo(precoValido, 0, precoValido);
 }
 
+// --- Preenchimento automatico e recolha de dados do formulario ---
 function preencherFormularioSessao(utilizadorAtual) {
   if (!utilizadorAtual) return;
 
@@ -580,6 +591,7 @@ function validarFormularioPagamento(dadosFormulario) {
   return "";
 }
 
+// --- Montagem dos payloads enviados para a API ---
 function mapearItensParaPedido() {
   const nomeServicoFallback = tPagamento("payment.serviceFallback", "Servico");
 
@@ -627,6 +639,7 @@ function construirPayloadMarcacao(dadosFormulario) {
   };
 }
 
+// --- Submissao final para pedidos e marcacoes com pagamento ---
 function definirEstadoBotaoConfirmar(emCarregamento) {
   if (!elementosPagamento.botaoConfirmar) return;
 
@@ -794,6 +807,7 @@ async function submeterPagamento(eventoSubmit) {
   }
 }
 
+// --- Arranque da pagina e atualizacao de textos dinamicos ---
 function bloquearFluxoComMensagem(chaveTraducao, fallbackTraducao) {
   if (elementosPagamento.botaoConfirmar) {
     elementosPagamento.botaoConfirmar.dataset.blocked = "true";
