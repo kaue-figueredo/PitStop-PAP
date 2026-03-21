@@ -36,7 +36,7 @@ function configurarBotaoContinuarCompras() {
 
   const idiomaAtual = window.i18n?.getLang?.() || localStorage.getItem("pitstop_lang") || document.documentElement.lang || "pt";
   const textosBotao = {
-    pt: "Continuar a ver pecas",
+    pt: "Continuar a ver peças",
     en: "Continue viewing parts",
     hi: "पुर्जे देखते रहें"
   };
@@ -57,7 +57,7 @@ function renderCart() {
   elementoMensagem.textContent = "";
 
   if (listaItensCarrinho.length === 0) {
-    corpoTabelaCarrinho.innerHTML = `<tr><td colspan="5" style="text-align:center;">${tCarrinho("cart.empty", "O carrinho esta vazio")}</td></tr>`;
+    corpoTabelaCarrinho.innerHTML = `<tr><td colspan="5" style="text-align:center;">${tCarrinho("cart.empty", "O carrinho está vazio")}</td></tr>`;
     document.getElementById("grandTotal").textContent = "0.00";
     return;
   }
@@ -114,13 +114,13 @@ async function checkout() {
   }
 
   if (listaItensCarrinho.length === 0) {
-    elementoMensagem.textContent = tCarrinho("cart.empty", "O carrinho esta vazio");
+    elementoMensagem.textContent = tCarrinho("cart.empty", "O carrinho está vazio");
     return;
   }
 
   const utilizadorId = utilizadorSessao.id || utilizadorSessao._id || "";
   if (!utilizadorId) {
-    elementoMensagem.textContent = tCarrinho("cart.invalidSession", "Sessao invalida. Faca login novamente.");
+    elementoMensagem.textContent = tCarrinho("cart.invalidSession", "Sessão inválida. Faça login novamente.");
     return;
   }
 

@@ -26,6 +26,45 @@ function atualizarBotaoLoginHeader() {
   botaoLogin.title = "Login";
 }
 
+function normalizarNomePagina(caminho = "") {
+  const pagina = String(caminho || "").split("/").pop() || "index.html";
+  return pagina.toLowerCase();
+}
+
+function obterPaginaAtivaNoMenu() {
+  const paginaAtual = normalizarNomePagina(window.location.pathname);
+  const aliasPaginas = {
+    "": "index.html",
+    "index.html": "index.html",
+    "servicos.html": "servicos.html",
+    "produtos.html": "produtos.html",
+    "carrinho.html": "produtos.html",
+    "sobre.html": "sobre.html",
+    "contactos.html": "contactos.html",
+    "marcacao.html": "marcacao.html",
+    "admin.html": "admin.html"
+  };
+
+  return aliasPaginas[paginaAtual] || paginaAtual;
+}
+
+function destacarPaginaAtualNoMenu() {
+  const paginaAtiva = obterPaginaAtivaNoMenu();
+
+  document.querySelectorAll("header nav a").forEach(linkNavegacao => {
+    const paginaLink = normalizarNomePagina(linkNavegacao.getAttribute("href"));
+    const estaAtivo = paginaLink === paginaAtiva;
+
+    linkNavegacao.classList.toggle("active", estaAtivo);
+
+    if (estaAtivo) {
+      linkNavegacao.setAttribute("aria-current", "page");
+    } else {
+      linkNavegacao.removeAttribute("aria-current");
+    }
+  });
+}
+
 // --- Preparacao do menu mobile/hamburger ---
 function prepararMenuHamburger() {
   const header = document.querySelector(".header");
@@ -62,6 +101,7 @@ function prepararMenuHamburger() {
 document.addEventListener("DOMContentLoaded", () => {
   document.documentElement.classList.add("js");
   atualizarBotaoLoginHeader();
+  destacarPaginaAtualNoMenu();
 
   // Interceta elementos marcados como protegidos e leva para login quando preciso.
   document.querySelectorAll('[data-requires-login="true"]').forEach(elementoProtegido => {

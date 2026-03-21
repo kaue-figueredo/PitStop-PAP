@@ -6,6 +6,45 @@ function obterUrlApiBase() {
     return emAmbienteLocal ? "http://localhost:3000" : "https://pitstop-pap.onrender.com";
 }
 
+function normalizarTextoServico(textoOriginal) {
+    if (!textoOriginal) return "";
+
+    const idiomaAtual = window.i18n?.getLang?.() || localStorage.getItem("pitstop_lang") || document.documentElement.lang || "pt";
+    if (idiomaAtual !== "pt") return String(textoOriginal);
+
+    const substituicoes = [
+        [/\bPre-Inspecao\b/g, "Pré-Inspeção"],
+        [/\bpre-inspecao\b/g, "pré-inspeção"],
+        [/\bDiagnostico\b/g, "Diagnóstico"],
+        [/\bdiagnostico\b/g, "diagnóstico"],
+        [/\bEletrico\b/g, "Elétrico"],
+        [/\beletrico\b/g, "elétrico"],
+        [/\bRevisao\b/g, "Revisão"],
+        [/\brevisao\b/g, "revisão"],
+        [/\bManutencao\b/g, "Manutenção"],
+        [/\bmanutencao\b/g, "manutenção"],
+        [/\bTravoes\b/g, "Travões"],
+        [/\btravoes\b/g, "travões"],
+        [/\bSuspensao\b/g, "Suspensão"],
+        [/\bsuspensao\b/g, "suspensão"],
+        [/\bEquilibrio\b/g, "Equilíbrio"],
+        [/\bequilibrio\b/g, "equilíbrio"],
+        [/\bInspecao\b/g, "Inspeção"],
+        [/\binspecao\b/g, "inspeção"],
+        [/\bOleo\b/g, "Óleo"],
+        [/\boleo\b/g, "óleo"],
+        [/\bAfinacao\b/g, "Afinação"],
+        [/\bafinacao\b/g, "afinação"],
+        [/\bReparacao\b/g, "Reparação"],
+        [/\breparacao\b/g, "reparação"]
+    ];
+
+    return substituicoes.reduce(
+        (textoAtual, [padrao, substituicao]) => textoAtual.replace(padrao, substituicao),
+        String(textoOriginal)
+    );
+}
+
 // Busca servicos na API e desenha os cards publicos da pagina.
 // --- Carga e renderizacao da listagem publica ---
 async function carregarServicos() {
@@ -34,8 +73,8 @@ async function carregarServicos() {
 
             containerServicos.innerHTML += `
                 <div class="card">
-                    <h3>${servicoItem.nome}</h3>
-                    <p>${servicoItem.descricao || ""}</p>
+                    <h3>${normalizarTextoServico(servicoItem.nome)}</h3>
+                    <p>${normalizarTextoServico(servicoItem.descricao)}</p>
                     ${precoTexto}
                     ${duracaoTexto}
                     <a href="marcacao.html?servico=${servicoItem._id}" class="btn">Agendar</a>

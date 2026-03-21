@@ -207,6 +207,16 @@ nav a:hover::after {
   width: 100%;
 }
 
+nav a.active,
+nav a[aria-current="page"] {
+  color: #ff4d4d;
+}
+
+nav a.active::after,
+nav a[aria-current="page"]::after {
+  width: 100%;
+}
+
 .nav-toggle {
   display: none;
   width: 46px;
