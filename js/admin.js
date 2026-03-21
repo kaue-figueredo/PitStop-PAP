@@ -431,6 +431,21 @@ function obterBadgeStatusGeral(statusGeral) {
     return "admin-status-badge is-pending";
 }
 
+function obterRotuloEstadoAdmin(valorEstado) {
+    const estadoNormalizado = textoMinusculo(valorEstado);
+
+    if (estadoNormalizado === "pending" || estadoNormalizado === "pendente") return "Pendente";
+    if (estadoNormalizado === "confirmed") return "Confirmada";
+    if (estadoNormalizado === "cancelled") return "Cancelada";
+    if (estadoNormalizado === "concluido") return "Concluído";
+    if (estadoNormalizado === "cancelado") return "Cancelado";
+    if (estadoNormalizado === "em_processamento") return "Em processamento";
+    if (estadoNormalizado === "pago") return "Pago";
+    if (estadoNormalizado === "falhou") return "Falhou";
+
+    return normalizarTexto(valorEstado) || "-";
+}
+
 function limparCamposFormularioServico() {
     if (elementosAdmin.campoServicoNome) elementosAdmin.campoServicoNome.value = "";
     if (elementosAdmin.campoServicoPreco) elementosAdmin.campoServicoPreco.value = "";
@@ -643,7 +658,7 @@ function obterRotuloEntregaPedido(pedido) {
 function obterDetalheEntregaPedido(pedido) {
     if (pedidoVaiParaOficina(pedido)) {
         if (pedidoTemPecasRecebidasNaOficina(pedido)) {
-            return `Pecas recebidas em ${formatarDataVisual(pedido?.pecasRecebidasNaOficinaEm)}`;
+            return `Peças recebidas em ${formatarDataVisual(pedido?.pecasRecebidasNaOficinaEm)}`;
         }
         return "A aguardar chegada das pecas";
     }
@@ -808,7 +823,7 @@ function renderizarOpsPedidosEmCurso() {
                     <div class="admin-ops-actions">
                         <button type="button" class="admin-ops-btn" data-ops-action="processar_pedido" data-id="${idPedido}">Processar</button>
                         <button type="button" class="admin-ops-btn is-success" data-ops-action="concluir_pedido" data-id="${idPedido}">Concluir</button>
-                        ${podeMarcarChegada ? `<button type="button" class="admin-ops-btn" data-ops-action="receber_oficina" data-id="${idPedido}">Pecas chegaram</button>` : ""}
+                        ${podeMarcarChegada ? `<button type="button" class="admin-ops-btn" data-ops-action="receber_oficina" data-id="${idPedido}">Peças chegaram</button>` : ""}
                         <button type="button" class="admin-ops-btn is-danger" data-ops-action="cancelar_pedido" data-id="${idPedido}">Cancelar</button>
                     </div>
                 </article>
@@ -869,7 +884,7 @@ function montarOpcoesSelect(valorAtual, opcoes) {
     return opcoes
         .map(opcao => {
             const selecionado = valorNormalizado === opcao ? " selected" : "";
-            return `<option value="${opcao}"${selecionado}>${opcao}</option>`;
+            return `<option value="${opcao}"${selecionado}>${escaparHtml(obterRotuloEstadoAdmin(opcao))}</option>`;
         })
         .join("");
 }
@@ -1096,8 +1111,8 @@ function renderizarTabelaMarcacoes() {
                         ${escaparHtml(dataHora)}<br/>
                         <small>${metodoPagamento}</small>
                     </td>
-                    <td><span class="${obterBadgeStatusGeral(statusMarcacao)}">${escaparHtml(statusMarcacao)}</span></td>
-                    <td><span class="${obterBadgeStatusPagamento(statusPagamento)}">${escaparHtml(statusPagamento)}</span></td>
+                    <td><span class="${obterBadgeStatusGeral(statusMarcacao)}">${escaparHtml(obterRotuloEstadoAdmin(statusMarcacao))}</span></td>
+                    <td><span class="${obterBadgeStatusPagamento(statusPagamento)}">${escaparHtml(obterRotuloEstadoAdmin(statusPagamento))}</span></td>
                     <td>
                         <div class="admin-row-actions">
                             <div class="admin-quick-actions">
@@ -1170,12 +1185,12 @@ function renderizarTabelaPedidos() {
                     <td>
                         <strong>${clienteNome}</strong><br/>
                         <small>${clienteEmail} | ${clienteTelefone}</small><br/>
-                        <small class="admin-order-items">Pecas: ${resumoItens}</small>
+                        <small class="admin-order-items">Peças: ${resumoItens}</small>
                     </td>
                     <td>${escaparHtml(totalPedido)}</td>
-                    <td><span class="${obterBadgeStatusGeral(estadoPedido)}">${escaparHtml(estadoPedido)}</span></td>
+                    <td><span class="${obterBadgeStatusGeral(estadoPedido)}">${escaparHtml(obterRotuloEstadoAdmin(estadoPedido))}</span></td>
                     <td>
-                        <span class="${obterBadgeStatusPagamento(estadoPagamento)}">${escaparHtml(estadoPagamento)}</span><br/>
+                        <span class="${obterBadgeStatusPagamento(estadoPagamento)}">${escaparHtml(obterRotuloEstadoAdmin(estadoPagamento))}</span><br/>
                         <small>${metodoPagamento}</small>
                     </td>
                     <td>
@@ -1188,7 +1203,7 @@ function renderizarTabelaPedidos() {
                                 <button type="button" class="admin-quick-btn" data-acao-pedido="concluir_pagar" data-id="${idPedido}">
                                     Concluir + Pago
                                 </button>
-                                ${podeMarcarChegada ? `<button type="button" class="admin-quick-btn" data-acao-pedido="receber_oficina" data-id="${idPedido}">Pecas chegaram</button>` : ""}
+                                ${podeMarcarChegada ? `<button type="button" class="admin-quick-btn" data-acao-pedido="receber_oficina" data-id="${idPedido}">Peças chegaram</button>` : ""}
                                 <button type="button" class="admin-quick-btn is-danger" data-acao-pedido="cancelar" data-id="${idPedido}">
                                     Cancelar
                                 </button>
