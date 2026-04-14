@@ -44,11 +44,13 @@ const elementosAdmin = {
     filtroMarcacoesPagamento: document.getElementById("filtroMarcacoesPagamento"),
     filtroMarcacoesDataDe: document.getElementById("filtroMarcacoesDataDe"),
     filtroMarcacoesDataAte: document.getElementById("filtroMarcacoesDataAte"),
+    filtroMarcacoesFinalizados: document.getElementById("filtroMarcacoesFinalizados"),
     filtroPedidosTexto: document.getElementById("filtroPedidosTexto"),
     filtroPedidosEstado: document.getElementById("filtroPedidosEstado"),
     filtroPedidosPagamento: document.getElementById("filtroPedidosPagamento"),
     filtroPedidosTotalMin: document.getElementById("filtroPedidosTotalMin"),
     filtroPedidosTotalMax: document.getElementById("filtroPedidosTotalMax"),
+    filtroPedidosFinalizados: document.getElementById("filtroPedidosFinalizados"),
     contadorServicos: document.getElementById("servicosContador"),
     contadorMarcacoes: document.getElementById("marcacoesContador"),
     contadorPedidos: document.getElementById("pedidosContador"),
@@ -459,6 +461,7 @@ function limparFiltrosMarcacoes() {
     if (elementosAdmin.filtroMarcacoesPagamento) elementosAdmin.filtroMarcacoesPagamento.value = "";
     if (elementosAdmin.filtroMarcacoesDataDe) elementosAdmin.filtroMarcacoesDataDe.value = "";
     if (elementosAdmin.filtroMarcacoesDataAte) elementosAdmin.filtroMarcacoesDataAte.value = "";
+    if (elementosAdmin.filtroMarcacoesFinalizados) elementosAdmin.filtroMarcacoesFinalizados.checked = false;
 }
 
 function limparFiltrosPedidos() {
@@ -467,6 +470,7 @@ function limparFiltrosPedidos() {
     if (elementosAdmin.filtroPedidosPagamento) elementosAdmin.filtroPedidosPagamento.value = "";
     if (elementosAdmin.filtroPedidosTotalMin) elementosAdmin.filtroPedidosTotalMin.value = "";
     if (elementosAdmin.filtroPedidosTotalMax) elementosAdmin.filtroPedidosTotalMax.value = "";
+    if (elementosAdmin.filtroPedidosFinalizados) elementosAdmin.filtroPedidosFinalizados.checked = false;
 }
 
 function pararAutoRefreshAdmin() {
@@ -530,8 +534,14 @@ function listaFiltradaMarcacoes() {
     const filtroPagamento = textoMinusculo(elementosAdmin.filtroMarcacoesPagamento?.value);
     const filtroDataDe = normalizarTexto(elementosAdmin.filtroMarcacoesDataDe?.value);
     const filtroDataAte = normalizarTexto(elementosAdmin.filtroMarcacoesDataAte?.value);
+    const mostrarFinalizados = elementosAdmin.filtroMarcacoesFinalizados?.checked;
 
     return estadoAdmin.marcacoes.filter(marcacao => {
+        const status = textoMinusculo(marcacao?.status);
+        const pagamento = textoMinusculo(marcacao?.estadoPagamento);
+        const finalizado = status === "cancelled" || (status === "confirmed" && pagamento === "pago");
+        if (!mostrarFinalizados && finalizado) return false;
+
         const referencia = textoMinusculo(marcacao?.referenceNumber);
         const clienteNome = textoMinusculo(marcacao?.nome || marcacao?.clienteId?.nome);
         const clienteTelefone = textoMinusculo(marcacao?.telefone || marcacao?.clienteId?.telefone);
@@ -539,8 +549,8 @@ function listaFiltradaMarcacoes() {
         const bucketTexto = `${referencia} ${clienteNome} ${clienteTelefone} ${servicoNome}`;
 
         if (textoPesquisa && !bucketTexto.includes(textoPesquisa)) return false;
-        if (filtroStatus && textoMinusculo(marcacao?.status) !== filtroStatus) return false;
-        if (filtroPagamento && textoMinusculo(marcacao?.estadoPagamento) !== filtroPagamento) return false;
+        if (filtroStatus && status !== filtroStatus) return false;
+        if (filtroPagamento && pagamento !== filtroPagamento) return false;
 
         const dataMarcacao = normalizarTexto(marcacao?.data);
         if (filtroDataDe && dataMarcacao && dataMarcacao < filtroDataDe) return false;
@@ -556,8 +566,13 @@ function listaFiltradaPedidos() {
     const filtroPagamento = textoMinusculo(elementosAdmin.filtroPedidosPagamento?.value);
     const totalMin = normalizarNumero(elementosAdmin.filtroPedidosTotalMin?.value);
     const totalMax = normalizarNumero(elementosAdmin.filtroPedidosTotalMax?.value);
+    const mostrarFinalizados = elementosAdmin.filtroPedidosFinalizados?.checked;
 
     return estadoAdmin.pedidos.filter(pedido => {
+        const estado = textoMinusculo(pedido?.estado);
+        const finalizado = estado === "cancelado" || estado === "concluido";
+        if (!mostrarFinalizados && finalizado) return false;
+
         const clienteNome = textoMinusculo(pedido?.cliente?.nome || pedido?.userId?.nome);
         const clienteEmail = textoMinusculo(pedido?.cliente?.email || pedido?.userId?.email);
         const metodoPagamento = textoMinusculo(pedido?.metodoPagamento);
@@ -569,7 +584,7 @@ function listaFiltradaPedidos() {
         const bucketTexto = `${clienteNome} ${clienteEmail} ${metodoPagamento} ${tipoEntrega} ${itensTexto}`;
         if (textoPesquisa && !bucketTexto.includes(textoPesquisa)) return false;
 
-        if (filtroEstado && textoMinusculo(pedido?.estado) !== filtroEstado) return false;
+        if (filtroEstado && estado !== filtroEstado) return false;
         if (filtroPagamento && textoMinusculo(pedido?.estadoPagamento) !== filtroPagamento) return false;
 
         const totalPedido = Number(pedido?.total || 0);
@@ -1090,16 +1105,17 @@ function renderizarTabelaMarcacoes() {
             const statusPagamento = normalizarTexto(marcacao?.estadoPagamento || "pendente");
             const metodoPagamento = escaparHtml(marcacao?.metodoPagamento || "-");
 
-            const desativarConfirmar = statusMarcacao === "confirmed";
-            const desativarPagar = statusPagamento === "pago" || statusMarcacao === "cancelled";
-            const desativarCancelar = statusMarcacao === "cancelled";
+            const finalizado = statusMarcacao === "cancelled" || (statusMarcacao === "confirmed" && statusPagamento === "pago");
 
-            const labelConfirmar = desativarConfirmar ? "Confirmada" : "Confirmar";
-            const labelPagar = statusPagamento === "pago" ? "Pago" : "Marcar pago";
-            const labelCancelar = desativarCancelar ? "Cancelada" : "Cancelar";
+            const acoesHtml = finalizado ? "" : `
+                <div class="admin-quick-actions">
+                    ${statusMarcacao !== "confirmed" ? `<button type="button" class="admin-quick-btn" data-acao-marcacao="confirmar" data-id="${idMarcacao}">Confirmar</button>` : ""}
+                    ${statusPagamento !== "pago" ? `<button type="button" class="admin-quick-btn is-success" data-acao-marcacao="marcar_pago" data-id="${idMarcacao}">Marcar pago</button>` : ""}
+                    <button type="button" class="admin-quick-btn is-danger" data-acao-marcacao="cancelar" data-id="${idMarcacao}">Cancelar</button>
+                </div>`;
 
             return `
-                <tr data-id="${idMarcacao}">
+                <tr data-id="${idMarcacao}" data-status="${statusMarcacao}" data-pagamento="${statusPagamento}">
                     <td>${referencia}</td>
                     <td>
                         <strong>${clienteNome}</strong><br/>
@@ -1113,28 +1129,7 @@ function renderizarTabelaMarcacoes() {
                     </td>
                     <td><span class="${obterBadgeStatusGeral(statusMarcacao)}">${escaparHtml(obterRotuloEstadoAdmin(statusMarcacao))}</span></td>
                     <td><span class="${obterBadgeStatusPagamento(statusPagamento)}">${escaparHtml(obterRotuloEstadoAdmin(statusPagamento))}</span></td>
-                    <td>
-                        <div class="admin-row-actions">
-                            <div class="admin-quick-actions">
-                                <button type="button" class="admin-quick-btn" data-acao-marcacao="confirmar" data-id="${idMarcacao}" ${desativarConfirmar ? "disabled" : ""}>
-                                    ${labelConfirmar}
-                                </button>
-                                <button type="button" class="admin-quick-btn is-success" data-acao-marcacao="marcar_pago" data-id="${idMarcacao}" ${desativarPagar ? "disabled" : ""}>
-                                    ${labelPagar}
-                                </button>
-                                <button type="button" class="admin-quick-btn is-danger" data-acao-marcacao="cancelar" data-id="${idMarcacao}" ${desativarCancelar ? "disabled" : ""}>
-                                    ${labelCancelar}
-                                </button>
-                            </div>
-                            <select class="admin-select admin-select-sm" data-campo="status">
-                                ${montarOpcoesSelect(statusMarcacao, ["pending", "confirmed", "cancelled"])}
-                            </select>
-                            <select class="admin-select admin-select-sm" data-campo="pagamento">
-                                ${montarOpcoesSelect(statusPagamento, ["pendente", "pago", "falhou"])}
-                            </select>
-                            <button type="button" class="admin-action-btn" data-acao-marcacao="guardar" data-id="${idMarcacao}">Guardar</button>
-                        </div>
-                    </td>
+                    <td>${acoesHtml}</td>
                 </tr>
             `;
         })
@@ -1198,23 +1193,10 @@ function renderizarTabelaPedidos() {
                         <small>${detalheEntrega}</small>
                     </td>
                     <td>
-                        <div class="admin-row-actions">
-                            <div class="admin-quick-actions">
-                                <button type="button" class="admin-quick-btn" data-acao-pedido="concluir_pagar" data-id="${idPedido}">
-                                    Concluir + Pago
-                                </button>
-                                ${podeMarcarChegada ? `<button type="button" class="admin-quick-btn" data-acao-pedido="receber_oficina" data-id="${idPedido}">Peças chegaram</button>` : ""}
-                                <button type="button" class="admin-quick-btn is-danger" data-acao-pedido="cancelar" data-id="${idPedido}">
-                                    Cancelar
-                                </button>
-                            </div>
-                            <select class="admin-select admin-select-sm" data-campo="estado">
-                                ${montarOpcoesSelect(estadoPedido, ["pendente", "em_processamento", "concluido", "cancelado"])}
-                            </select>
-                            <select class="admin-select admin-select-sm" data-campo="pagamento">
-                                ${montarOpcoesSelect(estadoPagamento, ["pendente", "pago", "falhou"])}
-                            </select>
-                            <button type="button" class="admin-action-btn" data-acao-pedido="guardar" data-id="${idPedido}">Guardar</button>
+                        <div class="admin-quick-actions">
+                            <button type="button" class="admin-quick-btn is-success" data-acao-pedido="concluir_pagar" data-id="${idPedido}">Concluir + Pago</button>
+                            ${podeMarcarChegada ? `<button type="button" class="admin-quick-btn" data-acao-pedido="receber_oficina" data-id="${idPedido}">Peças chegaram</button>` : ""}
+                            <button type="button" class="admin-quick-btn is-danger" data-acao-pedido="cancelar" data-id="${idPedido}">Cancelar</button>
                         </div>
                     </td>
                 </tr>
@@ -1635,7 +1617,8 @@ function registarEventosFiltros() {
         elementosAdmin.filtroMarcacoesStatus,
         elementosAdmin.filtroMarcacoesPagamento,
         elementosAdmin.filtroMarcacoesDataDe,
-        elementosAdmin.filtroMarcacoesDataAte
+        elementosAdmin.filtroMarcacoesDataAte,
+        elementosAdmin.filtroMarcacoesFinalizados
     ];
 
     filtrosMarcacoes.forEach(filtro => {
@@ -1649,7 +1632,8 @@ function registarEventosFiltros() {
         elementosAdmin.filtroPedidosEstado,
         elementosAdmin.filtroPedidosPagamento,
         elementosAdmin.filtroPedidosTotalMin,
-        elementosAdmin.filtroPedidosTotalMax
+        elementosAdmin.filtroPedidosTotalMax,
+        elementosAdmin.filtroPedidosFinalizados
     ];
 
     filtrosPedidos.forEach(filtro => {
@@ -1803,11 +1787,12 @@ function registarEventosPagina() {
             }
 
             if (acaoMarcacao === "confirmar") {
+                const pagamentoAtual = linhaTabela?.dataset?.pagamento || "pendente";
                 const ok = await atualizarRapidaMarcacao(
                     idMarcacao,
                     botaoAcao,
                     "confirmed",
-                    linhaTabela?.querySelector("[data-campo='pagamento']")?.value || "pendente",
+                    pagamentoAtual,
                     "Marcação confirmada."
                 );
                 if (ok) registarAtividadeAdmin("Marcação confirmada", `Registo ${idMarcacao.slice(-6)} concluído.`);
@@ -1815,7 +1800,7 @@ function registarEventosPagina() {
             }
 
             if (acaoMarcacao === "marcar_pago") {
-                const statusAtual = linhaTabela?.querySelector("[data-campo='status']")?.value || "confirmed";
+                const statusAtual = linhaTabela?.dataset?.status || "confirmed";
                 const ok = await atualizarRapidaMarcacao(
                     idMarcacao,
                     botaoAcao,
@@ -1828,8 +1813,8 @@ function registarEventosPagina() {
             }
 
             if (acaoMarcacao === "cancelar") {
-                const estadoPagamentoAtual = linhaTabela?.querySelector("[data-campo='pagamento']")?.value || "pendente";
-                const proximoEstadoPagamento = estadoPagamentoAtual === "pago" ? "pago" : "falhou";
+                const pagamentoAtual = linhaTabela?.dataset?.pagamento || "pendente";
+                const proximoEstadoPagamento = pagamentoAtual === "pago" ? "pago" : "falhou";
                 const ok = await atualizarRapidaMarcacao(
                     idMarcacao,
                     botaoAcao,
@@ -2238,10 +2223,14 @@ function renderizarProdutosAdmin() {
                     </div>
                     <input data-campo="compatibilidade" class="admin-input" style="margin-top:.4rem;width:100%" value="${escaparHtml(p.compatibilidade||"")}" placeholder="Compatibilidade"/>
                     <input data-campo="imagem" class="admin-input" style="margin-top:.4rem;width:100%" value="${escaparHtml(p.imagem||"")}" placeholder="URL imagem"/>
+                    <div style="display:flex;gap:.6rem;align-items:center;margin-top:.4rem">
+                        <input type="number" data-campo="stock" min="0" step="1"
+                            class="admin-input" style="width:110px"
+                            value="${Number(p.stock)||0}"
+                            placeholder="Stock"/>
+                        <span style="font-size:.8rem;color:#888">un. em armazém</span>
+                    </div>
                     <div style="display:flex;gap:1rem;margin-top:.4rem;align-items:center">
-                        <label style="display:flex;align-items:center;gap:.3rem;font-size:.85rem;color:#aaa">
-                            <input type="checkbox" data-campo="emStock" ${p.emStock!==false?"checked":""}> Em stock
-                        </label>
                         <label style="display:flex;align-items:center;gap:.3rem;font-size:.85rem;color:#aaa">
                             <input type="checkbox" data-campo="destaque" ${p.destaque?"checked":""}> Destaque
                         </label>
@@ -2279,8 +2268,8 @@ async function criarProdutoAdmin(e) {
             referencia: document.getElementById("produtoReferencia")?.value?.trim(),
             imagem: imagemUrl || "",
             descricao: document.getElementById("produtoDescricao")?.value?.trim(),
-            destaque: document.getElementById("produtoDestaque")?.checked || false,
-            emStock: true
+            stock: Math.max(0, parseInt(document.getElementById("produtoStock")?.value || "0", 10) || 0),
+            destaque: document.getElementById("produtoDestaque")?.checked || false
         };
         definirEstadoBotao(btn, true, "A guardar...");
         await chamarApiAdmin("/api/admin/produtos", "POST", body);
@@ -2305,7 +2294,7 @@ async function guardarAlteracoesProduto(id, item, btn) {
             categoria: item.querySelector("[data-campo='categoria']")?.value,
             compatibilidade: item.querySelector("[data-campo='compatibilidade']")?.value?.trim(),
             imagem: item.querySelector("[data-campo='imagem']")?.value?.trim(),
-            emStock: item.querySelector("[data-campo='emStock']")?.checked,
+            stock: Math.max(0, parseInt(item.querySelector("[data-campo='stock']")?.value || "0", 10) || 0),
             destaque: item.querySelector("[data-campo='destaque']")?.checked
         };
         await chamarApiAdmin(`/api/admin/produtos/${id}`, "PATCH", update);

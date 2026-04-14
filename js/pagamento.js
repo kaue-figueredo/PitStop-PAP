@@ -43,8 +43,7 @@ const elementosPagamento = {
   metodoExtra: document.getElementById("metodoExtra"),
   campoMbway: document.getElementById("fieldMbway"),
   inputMbway: document.getElementById("paymentMbway"),
-  campoCartao: document.getElementById("fieldCardLast4"),
-  inputCartao: document.getElementById("paymentCardLast4"),
+  campoCartao: document.getElementById("fieldCartaoStripe"),
   campoQrCode: document.getElementById("fieldQrCode"),
   resumoItens: document.getElementById("summaryItems"),
   resumoSubtotal: document.getElementById("summarySubtotal"),
@@ -57,6 +56,12 @@ const elementosPagamento = {
 let itensCarrinhoCache = [];
 let totalCarrinhoCache = 0;
 let rascunhoMarcacaoCache = null;
+
+// Stripe — inicializado apos carregar config do backend.
+let stripeInstance = null;
+let cardElement = null;
+let cardElementMontado = false;
+let configPagamento = {};
 
 // --- Sessao, storage e normalizacao base ---
 function obterTipoFluxoAtual() {
@@ -382,6 +387,11 @@ function atualizarCamposMetodo() {
 
   if (elementosPagamento.campoCartao) {
     elementosPagamento.campoCartao.classList.toggle("escondido", !deveMostrarCartao);
+
+    if (deveMostrarCartao && !cardElementMontado && stripeInstance && cardElement) {
+      cardElement.mount("#stripe-card-element");
+      cardElementMontado = true;
+    }
   }
 
   if (elementosPagamento.campoQrCode) {
@@ -536,7 +546,6 @@ function recolherDadosFormulario() {
     metodoPagamento: obterMetodoSelecionado(),
     tipoEntrega: tipoFluxoAtual === TIPOS_FLUXO.CARRINHO ? obterTipoEntregaSelecionado() : "morada",
     mbway: normalizarNumeros(elementosPagamento.inputMbway?.value),
-    cartaoUltimos4: normalizarNumeros(elementosPagamento.inputCartao?.value),
     notas: normalizarTexto(elementosPagamento.notas?.value),
     termosAceites: Boolean(elementosPagamento.termos?.checked)
   };
@@ -556,8 +565,8 @@ function validarFormularioPagamento(dadosFormulario) {
     return tPagamento("payment.validationMbway", "Introduza um numero MB WAY valido (9 digitos).");
   }
 
-  if (dadosFormulario.metodoPagamento === "cartao" && dadosFormulario.cartaoUltimos4.length !== 4) {
-    return tPagamento("payment.validationCardLast4", "Introduza os ultimos 4 digitos do cartao.");
+  if (dadosFormulario.metodoPagamento === "cartao" && !stripeInstance) {
+    return tPagamento("payment.cardUnavailable", "Pagamento com cartao nao disponivel. Escolha outro metodo.");
   }
 
   if (!dadosFormulario.termosAceites) {
@@ -639,6 +648,185 @@ function construirPayloadMarcacao(dadosFormulario) {
   };
 }
 
+// --- Stripe e config de pagamento ---
+
+async function obterConfigPagamento() {
+  try {
+    const res = await fetch(`${URL_API_BASE}/api/pagamento/config`);
+    if (res.ok) configPagamento = await res.json();
+  } catch (e) {
+    console.warn("[PitStop] Config de pagamento indisponivel:", e);
+  }
+}
+
+async function inicializarStripe() {
+  await obterConfigPagamento();
+
+  const publishableKey = configPagamento?.publishableKey;
+  if (!publishableKey || !window.Stripe) return;
+
+  try {
+    stripeInstance = Stripe(publishableKey);
+    const elementos = stripeInstance.elements();
+
+    cardElement = elementos.create("card", {
+      style: {
+        base: {
+          color: "#ffffff",
+          fontSize: "15px",
+          fontFamily: "Poppins, system-ui, sans-serif",
+          "::placeholder": { color: "rgba(255,255,255,0.4)" },
+          iconColor: "#ff4d4d"
+        },
+        invalid: { color: "#ff6b6b", iconColor: "#ff6b6b" }
+      },
+      hidePostalCode: true
+    });
+
+    cardElement.on("change", function (evento) {
+      const erros = document.getElementById("stripe-card-errors");
+      if (erros) erros.textContent = evento.error ? evento.error.message : "";
+    });
+  } catch (e) {
+    console.error("[Stripe] Erro ao inicializar:", e);
+  }
+}
+
+// Mostra instrucoes pos-pagamento conforme o metodo escolhido.
+function mostrarInstrucoesPosPayment(metodoPagamento, pedido) {
+  const idCurto = String(pedido._id || "").slice(-6).toUpperCase() || "------";
+  const totalFormatado = pedido.total ? `EUR ${Number(pedido.total).toFixed(2)}` : "";
+
+  if (metodoPagamento === "cartao") {
+    definirMensagem("sucesso", `Pagamento processado com sucesso! Pedido confirmado. A redirecionar...`);
+    return;
+  }
+
+  if (metodoPagamento === "mbway") {
+    const tel = configPagamento?.mbwayTelefone || "";
+    const telTexto = tel ? ` para ${tel}` : "";
+    definirMensagem("sucesso",
+      `Pedido registado! Envie ${totalFormatado} via MB WAY${telTexto}. Na descricao indique a referencia: ${idCurto}. A redirecionar...`
+    );
+    return;
+  }
+
+  if (metodoPagamento === "transferencia" || metodoPagamento === "qrcode") {
+    const iban = configPagamento?.ibanTransferencia || "";
+    const ibanTexto = iban ? ` para IBAN ${iban}` : "";
+    definirMensagem("sucesso",
+      `Pedido registado! Transfira ${totalFormatado}${ibanTexto}. Na referencia indique: ${idCurto}. A redirecionar...`
+    );
+    return;
+  }
+
+  definirMensagemTraduzida("sucesso", "payment.orderSuccessRedirect", "Pedido confirmado com sucesso. A redirecionar para a sua conta...");
+}
+
+// Envia o pedido para a API e trata a resposta — partilhado por todos os metodos.
+async function enviarPedidoParaApi(payloadPedido, tokenAutenticacao, metodoPagamento) {
+  const respostaHttp = await fetch(`${URL_API_BASE}/api/pedidos`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${tokenAutenticacao}`
+    },
+    body: JSON.stringify(payloadPedido)
+  });
+
+  const textoResposta = await respostaHttp.text();
+  let respostaApi = null;
+  try { respostaApi = textoResposta ? JSON.parse(textoResposta) : null; } catch { respostaApi = null; }
+
+  if (!respostaHttp.ok) {
+    definirMensagem("erro", respostaApi?.erro || tPagamento("payment.orderError", "Nao foi possivel confirmar o pedido."));
+    return false;
+  }
+
+  if (typeof clearCart === "function") clearCart();
+  else localStorage.removeItem("pitstop_cart");
+
+  localStorage.setItem("ultimoPedido", JSON.stringify(respostaApi || {}));
+  localStorage.setItem("configPagamento", JSON.stringify(configPagamento || {}));
+
+  window.location.href = "confirmacao.html?tipo=pedido";
+
+  return true;
+}
+
+// Fluxo de pagamento com cartao via Stripe.
+async function processarPagamentoStripe(dadosFormulario, tokenAutenticacao) {
+  if (!stripeInstance || !cardElement) {
+    definirMensagem("erro", "Pagamento com cartao nao disponivel. Escolha outro metodo.");
+    return false;
+  }
+
+  // Passo 1: criar PaymentIntent no backend (precos validados la).
+  const itensParaIntencao = itensCarrinhoCache.map(function (item) {
+    return {
+      produtoId: String(item.slug || ""),
+      quantidade: Math.max(1, Number(item.qty) || 1)
+    };
+  });
+
+  let clientSecret, paymentIntentId;
+
+  try {
+    const respostaIntencao = await fetch(`${URL_API_BASE}/api/pagamento/criar-intencao`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${tokenAutenticacao}`
+      },
+      body: JSON.stringify({ itens: itensParaIntencao })
+    });
+
+    if (!respostaIntencao.ok) {
+      const erroApi = await respostaIntencao.json().catch(function () { return {}; });
+      definirMensagem("erro", erroApi.erro || "Erro ao iniciar pagamento. Tente novamente.");
+      return false;
+    }
+
+    const dados = await respostaIntencao.json();
+    clientSecret = dados.clientSecret;
+    paymentIntentId = dados.paymentIntentId;
+  } catch (e) {
+    definirMensagem("erro", "Erro de ligacao ao iniciar pagamento. Verifique a sua ligacao e tente novamente.");
+    return false;
+  }
+
+  // Passo 2: confirmar o pagamento com o cartao via Stripe.js.
+  definirMensagem("", "A processar pagamento com cartao...");
+
+  const { error, paymentIntent } = await stripeInstance.confirmCardPayment(clientSecret, {
+    payment_method: {
+      card: cardElement,
+      billing_details: {
+        name: dadosFormulario.nome || undefined,
+        email: dadosFormulario.email || undefined,
+        phone: dadosFormulario.telefone || undefined
+      }
+    }
+  });
+
+  if (error) {
+    definirMensagem("erro", error.message || "Pagamento recusado. Verifique os dados do cartao.");
+    return false;
+  }
+
+  if (paymentIntent.status !== "succeeded") {
+    definirMensagem("erro", "Pagamento nao concluido. Tente novamente.");
+    return false;
+  }
+
+  // Passo 3: criar o pedido com o ID do PaymentIntent confirmado.
+  const payloadPedido = Object.assign({}, construirPayloadPedido(dadosFormulario), {
+    stripePaymentIntentId: paymentIntentId
+  });
+
+  return await enviarPedidoParaApi(payloadPedido, tokenAutenticacao, "cartao");
+}
+
 // --- Submissao final para pedidos e marcacoes com pagamento ---
 function definirEstadoBotaoConfirmar(emCarregamento) {
   if (!elementosPagamento.botaoConfirmar) return;
@@ -666,49 +854,16 @@ async function submeterPedidoCarrinho(dadosFormulario, tokenAutenticacao) {
     return false;
   }
 
-  const payloadPedido = construirPayloadPedido(dadosFormulario);
-
-  const respostaHttp = await fetch(`${URL_API_BASE}/api/pedidos`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${tokenAutenticacao}`
-    },
-    body: JSON.stringify(payloadPedido)
-  });
-
-  const textoResposta = await respostaHttp.text();
-  let respostaApi = null;
-
-  try {
-    respostaApi = textoResposta ? JSON.parse(textoResposta) : null;
-  } catch {
-    respostaApi = null;
+  // Cartao usa fluxo Stripe — os outros metodos sao manuais.
+  if (dadosFormulario.metodoPagamento === "cartao") {
+    return await processarPagamentoStripe(dadosFormulario, tokenAutenticacao);
   }
 
-  if (!respostaHttp.ok) {
-    definirMensagem("erro", respostaApi?.erro || tPagamento("payment.orderError", "Nao foi possivel confirmar o pedido."));
-    return false;
-  }
-
-  if (typeof clearCart === "function") {
-    clearCart();
-  } else {
-    localStorage.removeItem("pitstop_cart");
-  }
-
-  localStorage.setItem("ultimoPedido", JSON.stringify(respostaApi || {}));
-  definirMensagemTraduzida(
-    "sucesso",
-    "payment.orderSuccessRedirect",
-    "Pedido confirmado com sucesso. A redirecionar para a sua conta..."
+  return await enviarPedidoParaApi(
+    construirPayloadPedido(dadosFormulario),
+    tokenAutenticacao,
+    dadosFormulario.metodoPagamento
   );
-
-  setTimeout(function redirecionarConta() {
-    window.location.href = "conta.html";
-  }, 900);
-
-  return true;
 }
 
 async function submeterMarcacaoComPagamento(dadosFormulario, tokenAutenticacao) {
@@ -885,6 +1040,8 @@ function iniciarPaginaPagamento() {
       return;
     }
   }
+
+  inicializarStripe();
 
   atualizarCamposMetodo();
 

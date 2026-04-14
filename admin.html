@@ -260,6 +260,7 @@
           </div>
         </div>
         <input id="produtoDescricao" type="text" class="admin-input admin-form-full" placeholder="Descrição (opcional)"/>
+        <input id="produtoStock" type="number" min="0" step="1" class="admin-input" placeholder="Quantidade em stock (0 = esgotado)"/>
         <label class="admin-checkbox-label">
           <input id="produtoDestaque" type="checkbox"/> <span data-i18n="admin.featured">Produto em destaque</span>
         </label>
@@ -333,8 +334,10 @@
           <option value="falhou">Falhou</option>
         </select>
         <input id="filtroMarcacoesDataDe" type="date" class="admin-input" title="Data de início"/>
-        <input id="filtroMarcacoesDataAte" type="date" class="admin-input" title="Data de fim"/>
         <button id="btnLimparFiltroMarcacoes" type="button" class="btn btn-ghost">Limpar filtros</button>
+        <label style="display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:#aaa;cursor:pointer;white-space:nowrap">
+          <input type="checkbox" id="filtroMarcacoesFinalizados"/> Mostrar finalizados
+        </label>
       </div>
 
       <p id="marcacoesContador" class="admin-counter">0 resultados</p>
@@ -397,6 +400,9 @@
         <input id="filtroPedidosTotalMin" type="number" min="0" step="0.01" class="admin-input" placeholder="Total mínimo (EUR)"/>
         <input id="filtroPedidosTotalMax" type="number" min="0" step="0.01" class="admin-input" placeholder="Total máximo (EUR)"/>
         <button id="btnLimparFiltroPedidos" type="button" class="btn btn-ghost">Limpar filtros</button>
+        <label style="display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:#aaa;cursor:pointer;white-space:nowrap">
+          <input type="checkbox" id="filtroPedidosFinalizados"/> Mostrar finalizados
+        </label>
       </div>
 
       <p id="pedidosContador" class="admin-counter">0 resultados</p>

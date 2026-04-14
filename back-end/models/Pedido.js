@@ -25,7 +25,12 @@ const PedidoSchema = new mongoose.Schema({
         enum: ["balcao", "mbway", "cartao", "transferencia"],
         default: "balcao"
     },
-    estadoPagamento: { type: String, default: "pendente" },
+    estadoPagamento: {
+        type: String,
+        enum: ["pendente", "pago", "falhou", "reembolsado"],
+        default: "pendente"
+    },
+    stripePaymentIntentId: { type: String, default: "" },
     estado: { type: String, default: "pendente" },
     cliente: {
         nome: { type: String, trim: true, default: "" },

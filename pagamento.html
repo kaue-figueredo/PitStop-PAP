@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="css/main.css"/>
   <link rel="stylesheet" href="css/pagamento.css"/>
+  <script src="https://js.stripe.com/v3/" defer></script>
 <style>
 .lang-switcher{position:relative;display:flex;align-items:center}
 .lang-trigger{display:flex;align-items:center;gap:.4rem;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:.3rem .65rem;background:transparent;color:rgba(255,255,255,.8);font-size:.78rem;font-weight:600;cursor:pointer;letter-spacing:.01em;transition:all .15s;white-space:nowrap;font-family:inherit}
@@ -26,6 +27,10 @@
 .lang-option:hover{background:rgba(255,255,255,.09);color:#fff}
 .lang-option.is-active{background:rgba(255,77,77,.18);color:#ff9090;font-weight:700}
 .lang-flag{font-size:.95rem;line-height:1;flex-shrink:0}
+.stripe-card-wrapper{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:14px 12px;transition:border-color .2s;min-height:44px}
+.stripe-card-wrapper.StripeElement--focus{border-color:#ff4d4d}
+.stripe-card-wrapper.StripeElement--invalid{border-color:#ff6b6b}
+.stripe-card-errors{color:#ff6b6b;font-size:.82rem;margin-top:6px;min-height:18px}
 </style>
 </head>
 
@@ -177,9 +182,10 @@
           <input id="paymentMbway" class="pagamento-input" type="tel" inputmode="numeric" placeholder="9 dígitos"/>
         </div>
 
-        <div id="fieldCardLast4" class="pagamento-field escondido">
-          <label for="paymentCardLast4" data-i18n="payment.cardLast4Label">Últimos 4 dígitos do cartão</label>
-          <input id="paymentCardLast4" class="pagamento-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000"/>
+        <div id="fieldCartaoStripe" class="pagamento-field pagamento-field-full escondido">
+          <label data-i18n="payment.cardLabel">Dados do cartão</label>
+          <div id="stripe-card-element" class="stripe-card-wrapper"></div>
+          <p id="stripe-card-errors" class="stripe-card-errors" role="alert"></p>
         </div>
 
         <div id="fieldQrCode" class="escondido qr-pagamento-wrap">

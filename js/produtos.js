@@ -33,7 +33,7 @@ function renderizarProdutos(lista) {
     }
 
     lista.forEach(p => {
-        const semStock = !p.emStock;
+        const semStock = !p.emStock || p.stock === 0;
         const badgeDestaque = p.destaque
             ? `<span class="produto-badge destaque">${tProdutos("products.featured", "Destaque")}</span>`
             : "";

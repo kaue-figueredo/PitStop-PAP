@@ -579,6 +579,46 @@ async function enviarPedidoFeedback({
     return enviarEmail({ para: emailDestino, assunto, texto, html });
 }
 
+async function enviarCancelamentoPedido({
+    para,
+    nome,
+    idPedido,
+    itens,
+    total
+}) {
+    const emailDestino = limparTexto(para);
+    if (!emailDestino) return { enviado: false, motivo: "sem_destino" };
+
+    const referencia = String(idPedido || "").slice(-6).toUpperCase() || "PEDIDO";
+    const totalFormatado = formatarMoeda(total);
+    const assunto = `Pedido cancelado - ${referencia}`;
+    const texto = [
+        `Ola ${nome || "cliente"},`,
+        "",
+        "O seu pedido foi cancelado pela equipa PITSTOP.",
+        `Referencia: ${referencia}`,
+        "",
+        "Produtos:",
+        ...montarTextoListaItens(itens),
+        "",
+        `Total: ${totalFormatado}`,
+        "",
+        "Se tiver alguma duvida, entre em contacto connosco."
+    ].join("\n");
+
+    const html = `
+        <p>Ola ${escaparHtml(nome || "cliente")},</p>
+        <p>O seu pedido foi <strong>cancelado</strong> pela equipa PITSTOP.</p>
+        <p><strong>Referencia:</strong> ${escaparHtml(referencia)}</p>
+        <p><strong>Produtos:</strong></p>
+        ${montarHtmlListaItens(itens)}
+        <p><strong>Total:</strong> ${escaparHtml(totalFormatado)}</p>
+        <p>Se tiver alguma duvida, entre em contacto connosco.</p>
+    `;
+
+    return enviarEmail({ para: emailDestino, assunto, texto, html });
+}
+
 async function enviarMarcacaoFeedback({
     para,
     nome,
@@ -612,6 +652,7 @@ module.exports = {
     enviarPagamentoMarcacao,
     enviarReciboMarcacao,
     enviarConfirmacaoPedido,
+    enviarCancelamentoPedido,
     enviarPecasChegaramOficina,
     enviarPagamentoPedido,
     enviarReciboPedido,

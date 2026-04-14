@@ -44,7 +44,16 @@ const CONFIG = {
     SMTP_FROM_EMAIL: (process.env.SMTP_FROM_EMAIL || "").trim(),
     CLOUDINARY_CLOUD_NAME: (process.env.CLOUDINARY_CLOUD_NAME || "").trim(),
     CLOUDINARY_API_KEY: (process.env.CLOUDINARY_API_KEY || "").trim(),
-    CLOUDINARY_API_SECRET: (process.env.CLOUDINARY_API_SECRET || "").trim()
+    CLOUDINARY_API_SECRET: (process.env.CLOUDINARY_API_SECRET || "").trim(),
+
+    // Stripe (pagamento com cartao)
+    STRIPE_SECRET_KEY: (process.env.STRIPE_SECRET_KEY || "").trim(),
+    STRIPE_PUBLISHABLE_KEY: (process.env.STRIPE_PUBLISHABLE_KEY || "").trim(),
+    STRIPE_WEBHOOK_SECRET: (process.env.STRIPE_WEBHOOK_SECRET || "").trim(),
+
+    // Dados de pagamento manual (MB WAY e Transferencia)
+    MBWAY_TELEFONE: (process.env.MBWAY_TELEFONE || "").trim(),
+    IBAN_TRANSFERENCIA: (process.env.IBAN_TRANSFERENCIA || "").trim()
 };
 
 if (!CONFIG.JWT_SECRET) {

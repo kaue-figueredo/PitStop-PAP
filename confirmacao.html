@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Confirmação da Marcação - Pitstop</title>
+    <title>Confirmação - Pitstop</title>
     <link rel="stylesheet" href="css/confirmacao.css">
 <style>
 .lang-switcher{position:relative;display:flex;align-items:center}
@@ -19,103 +18,178 @@
 .lang-option:hover{background:rgba(255,255,255,.09);color:#fff}
 .lang-option.is-active{background:rgba(255,77,77,.18);color:#ff9090;font-weight:700}
 .lang-flag{font-size:.95rem;line-height:1;flex-shrink:0}
+.payment-instructions{background:rgba(255,77,77,.08);border:1px solid rgba(255,77,77,.25);border-radius:10px;padding:1rem 1.2rem;margin:1rem 0;text-align:left}
+.payment-instructions p{margin:.3rem 0;font-size:.9rem;color:#ddd}
+.payment-instructions strong{color:#ff9090}
+.items-list{text-align:left;margin:.5rem 0}
+.items-list .item-row{display:flex;justify-content:space-between;align-items:center;padding:.4rem 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:.9rem;color:#ccc}
+.items-list .item-row:last-child{border-bottom:none}
+.items-list .item-name{flex:1}
+.items-list .item-qty{color:#888;margin:0 .8rem;white-space:nowrap}
+.items-list .item-price{color:#fff;font-weight:600;white-space:nowrap}
+.total-row{display:flex;justify-content:space-between;padding:.6rem 0;font-size:1rem;font-weight:700;color:#fff;border-top:1px solid rgba(255,255,255,.15);margin-top:.3rem}
 </style>
 </head>
-
 <body>
-<!-- Seletor de idioma fixo para a pagina de confirmacao. -->
 <div style="position:fixed;top:12px;right:16px;z-index:9999"><div class="lang-switcher"><button class="lang-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="lang-current-text">Português</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="lang-dropdown" role="listbox"><button class="lang-option" data-lang="pt" role="option"><span class="lang-flag">🇵🇹</span>Português</button><button class="lang-option" data-lang="en" role="option"><span class="lang-flag">🇬🇧</span>English</button><button class="lang-option" data-lang="hi" role="option"><span class="lang-flag">🇮🇳</span>हिन्दी</button></div></div></div>
-    <!-- Container que alterna entre estado de carregamento e confirmacao final. -->
-    <div class="confirmation-container">
-        <div class="loading" id="loading" data-i18n="confirmation.loading">Carregando confirmação</div>
 
-        <!-- Bloco visivel apenas quando a ultima marcacao existe no storage. -->
+    <div class="confirmation-container">
+        <div class="loading" id="loading">A carregar confirmação...</div>
+
         <div id="confirmation" class="is-hidden">
             <div class="success-icon">
                 <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/check.svg" style="width:40px;height:40px;filter:invert(1)">
             </div>
-
-            <h1 class="success-title" data-i18n="confirmation.successTitle">Marcação Confirmada!</h1>
-            <p class="success-subtitle" data-i18n="confirmation.successSubtitle">A sua marcação foi agendada com sucesso. Guarde este número para referência.</p>
+            <h1 class="success-title" id="pageTitle">Confirmado!</h1>
+            <p class="success-subtitle" id="pageSubtitle"></p>
 
             <div class="reference-box">
-                <div class="reference-label" data-i18n="confirmation.refLabel">Número de Referência</div>
-                <div class="reference-number" id="refNumber">BOOK-2025-0000</div>
+                <div class="reference-label">Número de Referência</div>
+                <div class="reference-number" id="refNumber">------</div>
             </div>
 
             <div class="details" id="details"></div>
 
             <div class="info-text">
-                <strong><img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/map-pin.svg" style="width:14px;height:14px;vertical-align:middle;filter:invert(1)"> <span data-i18n="confirmation.noteLabel">Nota:</span></strong> <span data-i18n="confirmation.infoNote">Receberá um email com a confirmação da marcação. Se tiver dúvidas, contacte-nos através do WhatsApp.</span>
+                <strong><img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/mail.svg" style="width:14px;height:14px;vertical-align:middle;filter:invert(1)"> Nota:</strong>
+                Receberá um email com a confirmação. Se tiver dúvidas, contacte-nos.
             </div>
 
-            <div class="actions">
-                <a href="/conta.html" class="btn btn-primary" data-i18n="confirmation.viewBookings">Ver Minhas Marcações</a>
-                <a href="/marcacao.html" class="btn btn-secondary" data-i18n="confirmation.bookAnother">Agendar Outra</a>
-            </div>
+            <div class="actions" id="actions"></div>
         </div>
     </div>
 
-    <!-- Script que le a ultima marcacao do storage e monta o resumo visual. -->
     <script>
         const LUCIDE = 'https://cdn.jsdelivr.net/npm/lucide-static@latest/icons';
         const iconStyle = 'width:15px;height:15px;vertical-align:middle;filter:invert(0.6)';
+        function icon(name) { return `<img src="${LUCIDE}/${name}.svg" style="${iconStyle}">`; }
 
-        function icon(name) {
-            return `<img src="${LUCIDE}/${name}.svg" style="${iconStyle}">`;
+        function formatarMoeda(valor) {
+            return Number(valor || 0).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' });
+        }
+
+        function traduzirMetodo(metodo) {
+            const map = { cartao: 'Cartão', mbway: 'MB WAY', transferencia: 'Transferência', balcao: 'Pagamento na oficina', qrcode: 'QR Code' };
+            return map[metodo] || metodo || '-';
+        }
+
+        function mostrarPedido(pedido, config) {
+            const idCurto = String(pedido._id || '').slice(-6).toUpperCase() || '------';
+            document.getElementById('refNumber').textContent = idCurto;
+            document.getElementById('pageTitle').textContent = 'Pedido Confirmado!';
+            document.getElementById('pageSubtitle').textContent = 'O seu pedido de peças foi registado com sucesso.';
+
+            const metodo = (pedido.metodoPagamento || '').toLowerCase();
+            const total = formatarMoeda(pedido.total);
+
+            // Lista de peças
+            const itens = Array.isArray(pedido.itens) ? pedido.itens : [];
+            const itensHtml = itens.length ? `
+                <div class="items-list">
+                    ${itens.map(i => `
+                        <div class="item-row">
+                            <span class="item-name">${i.nome || 'Peça'}</span>
+                            <span class="item-qty">x${i.quantidade || 1}</span>
+                            <span class="item-price">${formatarMoeda((i.preco || 0) * (i.quantidade || 1))}</span>
+                        </div>
+                    `).join('')}
+                    <div class="total-row"><span>Total</span><span>${total}</span></div>
+                </div>` : '';
+
+            // Instruções de pagamento
+            let instrucoes = '';
+            if (metodo === 'mbway') {
+                const tel = config?.mbwayTelefone || '';
+                instrucoes = `<div class="payment-instructions">
+                    <p>${icon('smartphone')} <strong>Envie ${total} via MB WAY</strong>${tel ? ` para <strong>${tel}</strong>` : ''}</p>
+                    <p>${icon('hash')} Na descrição indique a referência: <strong>${idCurto}</strong></p>
+                </div>`;
+            } else if (metodo === 'transferencia' || metodo === 'qrcode') {
+                const iban = config?.ibanTransferencia || '';
+                instrucoes = `<div class="payment-instructions">
+                    <p>${icon('landmark')} <strong>Transfira ${total}</strong>${iban ? ` para IBAN <strong>${iban}</strong>` : ''}</p>
+                    <p>${icon('hash')} Na referência indique: <strong>${idCurto}</strong></p>
+                </div>`;
+            } else if (metodo === 'balcao') {
+                instrucoes = `<div class="payment-instructions">
+                    <p>${icon('store')} Pagamento efetuado <strong>na oficina</strong> na entrega/montagem das peças.</p>
+                </div>`;
+            } else if (metodo === 'cartao') {
+                instrucoes = `<div class="payment-instructions">
+                    <p>${icon('credit-card')} <strong>Pagamento com cartão processado com sucesso.</strong></p>
+                </div>`;
+            }
+
+            // Entrega
+            let entregaHtml = '';
+            const tipoEntrega = (pedido.tipoEntrega || '').toLowerCase();
+            if (tipoEntrega === 'oficina') {
+                entregaHtml = `<div class="detail-row"><span class="detail-label">${icon('store')} Entrega</span><span class="detail-value">Na oficina PITSTOP (para montagem)</span></div>`;
+            } else if (pedido.endereco?.morada) {
+                const morada = [pedido.endereco.morada, pedido.endereco.codigoPostal, pedido.endereco.localidade].filter(Boolean).join(', ');
+                entregaHtml = `<div class="detail-row"><span class="detail-label">${icon('map-pin')} Entrega</span><span class="detail-value">${morada}</span></div>`;
+            }
+
+            document.getElementById('details').innerHTML = `
+                ${itensHtml}
+                ${instrucoes}
+                <div class="detail-row"><span class="detail-label">${icon('credit-card')} Pagamento</span><span class="detail-value">${traduzirMetodo(metodo)}</span></div>
+                ${entregaHtml}
+            `;
+
+            document.getElementById('actions').innerHTML = `
+                <a href="conta.html" class="btn btn-primary">Ver os meus pedidos</a>
+                <a href="produtos.html" class="btn btn-secondary">Continuar a comprar</a>
+            `;
+        }
+
+        function mostrarMarcacao(marcacao) {
+            document.getElementById('refNumber').textContent = marcacao.referenceNumber || '------';
+            document.getElementById('pageTitle').textContent = 'Marcação Confirmada!';
+            document.getElementById('pageSubtitle').textContent = 'A sua marcação foi agendada com sucesso. Guarde este número para referência.';
+
+            const data = new Date(marcacao.inicio);
+            const dataFormatada = data.toLocaleDateString('pt-PT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            document.getElementById('details').innerHTML = `
+                <div class="detail-row"><span class="detail-label">${icon('calendar')} Data e Hora</span><span class="detail-value">${dataFormatada} às ${marcacao.hora}</span></div>
+                <div class="detail-row"><span class="detail-label">${icon('wrench')} Serviço</span><span class="detail-value">${marcacao.servicoId?.nome || 'Serviço'}</span></div>
+                <div class="detail-row"><span class="detail-label">${icon('bike')} Modelo</span><span class="detail-value">${marcacao.modelo || '-'}</span></div>
+                <div class="detail-row"><span class="detail-label">${icon('car')} Matrícula</span><span class="detail-value">${marcacao.matricula || '-'}</span></div>
+                <div class="detail-row"><span class="detail-label">${icon('smartphone')} Telemóvel</span><span class="detail-value">${marcacao.telefone || '-'}</span></div>
+            `;
+
+            document.getElementById('actions').innerHTML = `
+                <a href="conta.html" class="btn btn-primary">Ver Minhas Marcações</a>
+                <a href="marcacao.html" class="btn btn-secondary">Agendar Outra</a>
+            `;
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            const marcacao = JSON.parse(localStorage.getItem('ultimaMarcacao'));
+            const params = new URLSearchParams(window.location.search);
+            const tipo = params.get('tipo');
 
-            if (!marcacao) {
-                document.getElementById('loading').innerHTML = 'Nenhuma marcação encontrada.';
-                return;
+            if (tipo === 'pedido') {
+                const pedido = JSON.parse(localStorage.getItem('ultimoPedido') || 'null');
+                const config = JSON.parse(localStorage.getItem('configPagamento') || '{}');
+                if (!pedido) {
+                    document.getElementById('loading').textContent = 'Nenhum pedido encontrado.';
+                    return;
+                }
+                mostrarPedido(pedido, config);
+            } else {
+                const marcacao = JSON.parse(localStorage.getItem('ultimaMarcacao') || 'null');
+                if (!marcacao) {
+                    document.getElementById('loading').textContent = 'Nenhuma marcação encontrada.';
+                    return;
+                }
+                mostrarMarcacao(marcacao);
             }
 
-            // Mostrar referência
-            document.getElementById('refNumber').textContent = marcacao.referenceNumber;
-
-            // Formatar data
-            const data = new Date(marcacao.inicio);
-            const dataFormatada = data.toLocaleDateString('pt-PT', {
-                weekday: 'long',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
-            });
-
-            // Detalhes da marcação
-            const detalhesHTML = `
-                <div class="detail-row">
-                    <span class="detail-label">${icon('calendar')} Data e Hora</span>
-                    <span class="detail-value">${dataFormatada} às ${marcacao.hora}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">${icon('wrench')} Serviço</span>
-                    <span class="detail-value">${marcacao.servicoId?.nome || 'Serviço'}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">${icon('bike')} Modelo</span>
-                    <span class="detail-value">${marcacao.modelo}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">${icon('car')} Matrícula</span>
-                    <span class="detail-value">${marcacao.matricula}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">${icon('smartphone')} Telemóvel</span>
-                    <span class="detail-value">${marcacao.telefone}</span>
-                </div>
-            `;
-
-            document.getElementById('details').innerHTML = detalhesHTML;
             document.getElementById('loading').style.display = 'none';
             document.getElementById('confirmation').style.display = 'block';
         });
     </script>
-<!-- Camada de traducao da pagina. -->
-<script src="js/i18n.js"></script>
+    <script src="js/i18n.js"></script>
 </body>
-
 </html>

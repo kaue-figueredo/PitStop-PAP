@@ -14,6 +14,7 @@ const ProdutoSchema = new mongoose.Schema({
     referencia:      { type: String, default: "" },
     imagem:          { type: String, default: "" },
     emStock:         { type: Boolean, default: true },
+    stock:           { type: Number, default: 0, min: 0 },
     destaque:        { type: Boolean, default: false }
 }, { timestamps: true });
 

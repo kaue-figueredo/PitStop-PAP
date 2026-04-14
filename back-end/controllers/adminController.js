@@ -11,7 +11,8 @@ const {
     enviarPecasChegaramOficina,
     enviarPagamentoPedido,
     enviarReciboPedido,
-    enviarPedidoFeedback
+    enviarPedidoFeedback,
+    enviarCancelamentoPedido
 } = require("../utils/notificacoesEmail");
 
 const STATUS_MARCACAO_VALIDOS = new Set(["pending", "confirmed", "cancelled"]);
@@ -497,6 +498,35 @@ module.exports = {
                 }
             }
 
+            const mudouParaCancelado = estadoAnterior !== "cancelado" && estadoAtual === "cancelado";
+            if (mudouParaCancelado) {
+                // Restaurar o stock de cada produto do pedido cancelado.
+                for (const item of pedidoAtualizado.itens) {
+                    const produtoRestaurado = await Produto.findByIdAndUpdate(
+                        item.produtoId,
+                        { $inc: { stock: item.quantidade } },
+                        { new: true }
+                    ).select("stock");
+
+                    // Reativa o produto se o stock voltou a ser positivo.
+                    if (produtoRestaurado && produtoRestaurado.stock > 0 && !produtoRestaurado.emStock) {
+                        await Produto.updateOne({ _id: item.produtoId }, { emStock: true });
+                    }
+                }
+
+                // Notificar o cliente do cancelamento.
+                await enviarNotificacaoSegura(
+                    () => enviarCancelamentoPedido({
+                        para: emailDestinoPedido,
+                        nome: nomeDestinoPedido,
+                        idPedido: pedidoAtualizado._id,
+                        itens: pedidoAtualizado.itens,
+                        total: pedidoAtualizado.total
+                    }),
+                    "cancelamento_pedido"
+                );
+            }
+
             if (requerGravacaoPedido) {
                 await pedidoAtualizado.save();
             }
@@ -592,9 +622,15 @@ module.exports = {
     // Cria um produto novo para o catalogo.
     async criarProduto(req, res) {
         try {
-            const { nome, descricao, categoria, preco, compatibilidade, referencia, imagem, emStock, destaque } = req.body;
+            const { nome, descricao, categoria, preco, compatibilidade, referencia, imagem, stock, destaque } = req.body;
             if (!nome || !categoria || preco == null) return res.status(400).json({ erro: "Nome, categoria e preco sao obrigatorios." });
-            const produto = await Produto.create({ nome, descricao, categoria, preco, compatibilidade, referencia, imagem, emStock: emStock !== false, destaque: !!destaque });
+            const stockFinal = Math.max(0, Number(stock) || 0);
+            const produto = await Produto.create({
+                nome, descricao, categoria, preco, compatibilidade, referencia, imagem,
+                stock: stockFinal,
+                emStock: stockFinal > 0,
+                destaque: !!destaque
+            });
             return res.status(201).json(produto);
         } catch (err) {
             console.error("Erro ao criar produto (admin):", err);
@@ -606,9 +642,14 @@ module.exports = {
     async atualizarProduto(req, res) {
         try {
             const { id } = req.params;
-            const campos = ["nome", "descricao", "categoria", "preco", "compatibilidade", "referencia", "imagem", "emStock", "destaque"];
+            const campos = ["nome", "descricao", "categoria", "preco", "compatibilidade", "referencia", "imagem", "stock", "destaque"];
             const update = {};
             campos.forEach(c => { if (req.body[c] !== undefined) update[c] = req.body[c]; });
+            // emStock e calculado automaticamente pelo stock — nunca aceite do frontend.
+            if (update.stock !== undefined) {
+                update.stock = Math.max(0, Number(update.stock) || 0);
+                update.emStock = update.stock > 0;
+            }
             const produto = await Produto.findByIdAndUpdate(id, update, { new: true, runValidators: true });
             if (!produto) return res.status(404).json({ erro: "Produto nao encontrado." });
             return res.json(produto);
